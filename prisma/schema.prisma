@@ -1,0 +1,103 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         String   @id @default(cuid())
+  username   String
+  email      String
+  firstName  String
+  lastName   String
+  posts      Post[]
+  followers  Follow[] @relation("follower")
+  followings Follow[] @relation("following")
+  createdAt  DateTime @default(now())
+
+  @@index([id, createdAt])
+}
+
+model Post {
+  id        String     @id @default(cuid())
+  caption   String
+  imgUrl    String
+  videoUrl  String
+  likeCount Int        @default(0)
+  authorId  String
+  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  reposts   Repost[]
+  postLikes PostLike[]
+  comments  Comment[]
+
+  @@index([authorId, createdAt])
+}
+
+model Repost {
+  id        String   @id @default(cuid())
+  authorId  String
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([authorId, createdAt])
+}
+
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment   Comment? @relation(fields: [commentId], references: [id])
+  commentId String?
+
+  @@index([postId])
+}
+
+model Comment {
+  id           String        @id @default(cuid())
+  content      String
+  postId       String
+  post         Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  likes        PostLike[]
+  createdAt    DateTime      @default(now())
+  commentLikes CommentLike[]
+
+  @@index([postId, createdAt])
+}
+
+model CommentLike {
+  id        String  @id @default(cuid())
+  commentId String
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([commentId])
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  authorId  String
+  createdAt DateTime @default(now())
+
+  @@index([authorId])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([followerId, createdAt])
+  @@index([followingId, createdAt])
+}
