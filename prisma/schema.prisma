@@ -30,9 +30,9 @@ model User {
 
 model Post {
   id        String     @id @default(cuid())
-  caption   String
-  imgUrl    String
-  videoUrl  String
+  caption   String?
+  imgUrl    String?
+  videoUrl  String?
   likeCount Int        @default(0)
   authorId  String
   author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
