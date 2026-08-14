@@ -5,7 +5,7 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "./generated/prisma"
 }
 
 datasource db {
@@ -13,16 +13,18 @@ datasource db {
 }
 
 model User {
-  id         String   @id @default(cuid())
-  username   String
-  email      String
-  firstName  String
-  lastName   String
-  posts      Post[]
-  followers  Follow[] @relation("follower")
-  followings Follow[] @relation("following")
-  createdAt  DateTime @default(now())
+  id           String   @id @default(cuid())
+  username     String
+  email        String
+  firstName    String
+  lastName     String
+  passwordHash String
+  posts        Post[]
+  followers    Follow[] @relation("follower")
+  followings   Follow[] @relation("following")
+  createdAt    DateTime @default(now())
 
+  @@unique([email, username])
   @@index([id, createdAt])
 }
 
