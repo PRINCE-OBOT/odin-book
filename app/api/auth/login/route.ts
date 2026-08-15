@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     }
 
     const user = await prisma.user.findFirst({ where: { email } });
-
+    console.log(user)
     if (!user) {
       return NextResponse.json(
         { error: "Invalid credentials" },
