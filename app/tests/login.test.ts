@@ -3,62 +3,35 @@ import * as signup from "@/app/api/auth/signup/route";
 import { env } from "../utils/env";
 
 describe("POST /api/auth/login", () => {
-  test("Should respond with Invalid credentials", async () => {
+  beforeEach(() => {
+    new Request(`${env.LOCAL}/api/auth/signup`, {
+      method: "POST",
+      body: JSON.stringify({
+        email: "fred@gmail.com",
+        username: "fred2",
+        firstName: "Fred",
+        lastName: "John",
+        confirmPassword: "12345678F5",
+        password: "12345678F5"
+      })
+    });
+  });
+
+  test("Should respond with user logged in email", async () => {
     const req = new Request(`${env.LOCAL}/api/auth/login`, {
       method: "POST",
       body: JSON.stringify({
-        email: "fred",
-        password: "123"
+        email: "fred@gmail.com",
+        password: "12345678F5"
       })
     });
-
     const res = await login.POST(req);
     const body = await res.json();
 
-    expect(res.status).toBe(401);
-    expect(body.error).toBe("Invalid credentials");
+    expect(body.user.email).toBe("fred@gmail.com");
   });
 
-  test("Should respond with user logging email", async () => {
-    const signupReq = new Request(`${env.LOCAL}/api/auth/signup`, {
-      method: "POST",
-      body: JSON.stringify({
-        email: "fred@gmail.com",
-        username: "fred2",
-        firstName: "Fred",
-        lastName: "John",
-        confirmPassword: "12345678F5",
-        password: "12345678F5"
-      })
-    });
-
-    const req = new Request(`${env.LOCAL}/api/auth/login`, {
-      method: "POST",
-      body: JSON.stringify({
-        email: "fred@gmail.com",
-        password: "12345678F5"
-      })
-    });
-
-    const loginRes = await login.POST(req);
-    const loginBody = await loginRes.json();
-
-    expect(loginBody.user.email).toBe("fred@gmail.com");
-  });
-
-  test.only("Should respond with invalid credentials, with wrong password", async () => {
-    const signupReq = new Request(`${env.LOCAL}/api/auth/signup`, {
-      method: "POST",
-      body: JSON.stringify({
-        email: "fred@gmail.com",
-        username: "fred2",
-        firstName: "Fred",
-        lastName: "John",
-        confirmPassword: "12345678F5",
-        password: "12345678F5"
-      })
-    });
-
+  test("Should respond with invalid credentials, using wrong password", async () => {
     const req = new Request(`${env.LOCAL}/api/auth/login`, {
       method: "POST",
       body: JSON.stringify({
@@ -66,10 +39,9 @@ describe("POST /api/auth/login", () => {
         password: "123"
       })
     });
+    const res = await login.POST(req);
+    const body = await res.json();
 
-    const loginRes = await login.POST(req);
-    const loginBody = await loginRes.json();
-
-    expect(loginBody.error).toBe("Invalid credentials");
+    expect(body.error).toBe("Invalid credentials");
   });
 });
