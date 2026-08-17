@@ -5,7 +5,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node", // or 'jsdom' if you test React components
-    globals: true // lets you skip importing describe/it/expect
+    globals: true, // lets you skip importing describe/it/expect
+    setupFiles: "./app/tests/setup.ts"
   },
   resolve: {
     alias: {

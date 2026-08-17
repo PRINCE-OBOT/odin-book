@@ -3,18 +3,20 @@ import * as signup from "@/app/api/auth/signup/route";
 import { env } from "../utils/env";
 
 describe("POST /api/auth/login", () => {
-  beforeEach(() => {
-    new Request(`${env.LOCAL}/api/auth/signup`, {
-      method: "POST",
-      body: JSON.stringify({
-        email: "fred@gmail.com",
-        username: "fred2",
-        firstName: "Fred",
-        lastName: "John",
-        confirmPassword: "12345678F5",
-        password: "12345678F5"
+  beforeEach(async () => {
+    await signup.POST(
+      new Request(`${env.LOCAL}/api/auth/signup`, {
+        method: "POST",
+        body: JSON.stringify({
+          email: "fred@gmail.com",
+          username: "fred2",
+          firstName: "Fred",
+          lastName: "John",
+          confirmPassword: "12345678F5",
+          password: "12345678F5"
+        })
       })
-    });
+    );
   });
 
   test("Should respond with user logged in email", async () => {
