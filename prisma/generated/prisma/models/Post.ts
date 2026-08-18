@@ -193,9 +193,9 @@ export type PostGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type PostGroupByOutputType = {
   id: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption: string | null
+  imgUrl: string | null
+  videoUrl: string | null
   likeCount: number
   authorId: string
   createdAt: Date
@@ -226,9 +226,9 @@ export type PostWhereInput = {
   OR?: Prisma.PostWhereInput[]
   NOT?: Prisma.PostWhereInput | Prisma.PostWhereInput[]
   id?: Prisma.StringFilter<"Post"> | string
-  caption?: Prisma.StringFilter<"Post"> | string
-  imgUrl?: Prisma.StringFilter<"Post"> | string
-  videoUrl?: Prisma.StringFilter<"Post"> | string
+  caption?: Prisma.StringNullableFilter<"Post"> | string | null
+  imgUrl?: Prisma.StringNullableFilter<"Post"> | string | null
+  videoUrl?: Prisma.StringNullableFilter<"Post"> | string | null
   likeCount?: Prisma.IntFilter<"Post"> | number
   authorId?: Prisma.StringFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
@@ -240,9 +240,9 @@ export type PostWhereInput = {
 
 export type PostOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  caption?: Prisma.SortOrder
-  imgUrl?: Prisma.SortOrder
-  videoUrl?: Prisma.SortOrder
+  caption?: Prisma.SortOrderInput | Prisma.SortOrder
+  imgUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   likeCount?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -257,9 +257,9 @@ export type PostWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.PostWhereInput | Prisma.PostWhereInput[]
   OR?: Prisma.PostWhereInput[]
   NOT?: Prisma.PostWhereInput | Prisma.PostWhereInput[]
-  caption?: Prisma.StringFilter<"Post"> | string
-  imgUrl?: Prisma.StringFilter<"Post"> | string
-  videoUrl?: Prisma.StringFilter<"Post"> | string
+  caption?: Prisma.StringNullableFilter<"Post"> | string | null
+  imgUrl?: Prisma.StringNullableFilter<"Post"> | string | null
+  videoUrl?: Prisma.StringNullableFilter<"Post"> | string | null
   likeCount?: Prisma.IntFilter<"Post"> | number
   authorId?: Prisma.StringFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
@@ -271,9 +271,9 @@ export type PostWhereUniqueInput = Prisma.AtLeast<{
 
 export type PostOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  caption?: Prisma.SortOrder
-  imgUrl?: Prisma.SortOrder
-  videoUrl?: Prisma.SortOrder
+  caption?: Prisma.SortOrderInput | Prisma.SortOrder
+  imgUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   likeCount?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -289,9 +289,9 @@ export type PostScalarWhereWithAggregatesInput = {
   OR?: Prisma.PostScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PostScalarWhereWithAggregatesInput | Prisma.PostScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Post"> | string
-  caption?: Prisma.StringWithAggregatesFilter<"Post"> | string
-  imgUrl?: Prisma.StringWithAggregatesFilter<"Post"> | string
-  videoUrl?: Prisma.StringWithAggregatesFilter<"Post"> | string
+  caption?: Prisma.StringNullableWithAggregatesFilter<"Post"> | string | null
+  imgUrl?: Prisma.StringNullableWithAggregatesFilter<"Post"> | string | null
+  videoUrl?: Prisma.StringNullableWithAggregatesFilter<"Post"> | string | null
   likeCount?: Prisma.IntWithAggregatesFilter<"Post"> | number
   authorId?: Prisma.StringWithAggregatesFilter<"Post"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Post"> | Date | string
@@ -299,9 +299,9 @@ export type PostScalarWhereWithAggregatesInput = {
 
 export type PostCreateInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPostsInput
@@ -312,9 +312,9 @@ export type PostCreateInput = {
 
 export type PostUncheckedCreateInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   authorId: string
   createdAt?: Date | string
@@ -325,9 +325,9 @@ export type PostUncheckedCreateInput = {
 
 export type PostUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostsNestedInput
@@ -338,9 +338,9 @@ export type PostUpdateInput = {
 
 export type PostUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -351,9 +351,9 @@ export type PostUncheckedUpdateInput = {
 
 export type PostCreateManyInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   authorId: string
   createdAt?: Date | string
@@ -361,18 +361,18 @@ export type PostCreateManyInput = {
 
 export type PostUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PostUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -525,9 +525,9 @@ export type PostUpdateOneRequiredWithoutCommentsNestedInput = {
 
 export type PostCreateWithoutAuthorInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   createdAt?: Date | string
   reposts?: Prisma.RepostCreateNestedManyWithoutPostInput
@@ -537,9 +537,9 @@ export type PostCreateWithoutAuthorInput = {
 
 export type PostUncheckedCreateWithoutAuthorInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   createdAt?: Date | string
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutPostInput
@@ -578,9 +578,9 @@ export type PostScalarWhereInput = {
   OR?: Prisma.PostScalarWhereInput[]
   NOT?: Prisma.PostScalarWhereInput | Prisma.PostScalarWhereInput[]
   id?: Prisma.StringFilter<"Post"> | string
-  caption?: Prisma.StringFilter<"Post"> | string
-  imgUrl?: Prisma.StringFilter<"Post"> | string
-  videoUrl?: Prisma.StringFilter<"Post"> | string
+  caption?: Prisma.StringNullableFilter<"Post"> | string | null
+  imgUrl?: Prisma.StringNullableFilter<"Post"> | string | null
+  videoUrl?: Prisma.StringNullableFilter<"Post"> | string | null
   likeCount?: Prisma.IntFilter<"Post"> | number
   authorId?: Prisma.StringFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
@@ -588,9 +588,9 @@ export type PostScalarWhereInput = {
 
 export type PostCreateWithoutRepostsInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPostsInput
@@ -600,9 +600,9 @@ export type PostCreateWithoutRepostsInput = {
 
 export type PostUncheckedCreateWithoutRepostsInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   authorId: string
   createdAt?: Date | string
@@ -628,9 +628,9 @@ export type PostUpdateToOneWithWhereWithoutRepostsInput = {
 
 export type PostUpdateWithoutRepostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostsNestedInput
@@ -640,9 +640,9 @@ export type PostUpdateWithoutRepostsInput = {
 
 export type PostUncheckedUpdateWithoutRepostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -652,9 +652,9 @@ export type PostUncheckedUpdateWithoutRepostsInput = {
 
 export type PostCreateWithoutPostLikesInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPostsInput
@@ -664,9 +664,9 @@ export type PostCreateWithoutPostLikesInput = {
 
 export type PostUncheckedCreateWithoutPostLikesInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   authorId: string
   createdAt?: Date | string
@@ -692,9 +692,9 @@ export type PostUpdateToOneWithWhereWithoutPostLikesInput = {
 
 export type PostUpdateWithoutPostLikesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostsNestedInput
@@ -704,9 +704,9 @@ export type PostUpdateWithoutPostLikesInput = {
 
 export type PostUncheckedUpdateWithoutPostLikesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -716,9 +716,9 @@ export type PostUncheckedUpdateWithoutPostLikesInput = {
 
 export type PostCreateWithoutCommentsInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPostsInput
@@ -728,9 +728,9 @@ export type PostCreateWithoutCommentsInput = {
 
 export type PostUncheckedCreateWithoutCommentsInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   authorId: string
   createdAt?: Date | string
@@ -756,9 +756,9 @@ export type PostUpdateToOneWithWhereWithoutCommentsInput = {
 
 export type PostUpdateWithoutCommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostsNestedInput
@@ -768,9 +768,9 @@ export type PostUpdateWithoutCommentsInput = {
 
 export type PostUncheckedUpdateWithoutCommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -780,18 +780,18 @@ export type PostUncheckedUpdateWithoutCommentsInput = {
 
 export type PostCreateManyAuthorInput = {
   id?: string
-  caption: string
-  imgUrl: string
-  videoUrl: string
+  caption?: string | null
+  imgUrl?: string | null
+  videoUrl?: string | null
   likeCount?: number
   createdAt?: Date | string
 }
 
 export type PostUpdateWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reposts?: Prisma.RepostUpdateManyWithoutPostNestedInput
@@ -801,9 +801,9 @@ export type PostUpdateWithoutAuthorInput = {
 
 export type PostUncheckedUpdateWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutPostNestedInput
@@ -813,9 +813,9 @@ export type PostUncheckedUpdateWithoutAuthorInput = {
 
 export type PostUncheckedUpdateManyWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  caption?: Prisma.StringFieldUpdateOperationsInput | string
-  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  videoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imgUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   likeCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -941,9 +941,9 @@ export type $PostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    caption: string
-    imgUrl: string
-    videoUrl: string
+    caption: string | null
+    imgUrl: string | null
+    videoUrl: string | null
     likeCount: number
     authorId: string
     createdAt: Date

@@ -1,49 +1,26 @@
-import * as login from "@/app/api/auth/login/route";
-import * as signup from "@/app/api/auth/signup/route";
-import { env } from "../utils/env";
+import { createUser } from "@/app/lib/auth/signup";
+import { authorizeCredentials } from "../lib/auth/login";
 
-describe("POST /api/auth/login", () => {
+describe("Login", () => {
   beforeEach(async () => {
-    await signup.POST(
-      new Request(`${env.LOCAL}/api/auth/signup`, {
-        method: "POST",
-        body: JSON.stringify({
-          email: "fred@gmail.com",
-          username: "fred2",
-          firstName: "Fred",
-          lastName: "John",
-          confirmPassword: "12345678F5",
-          password: "12345678F5"
-        })
-      })
-    );
+    await createUser({
+      email: "jane@example.com",
+      password: "123456",
+      username: "jane23",
+      firstName: "Jane",
+      lastName: "Strong"
+    });
   });
 
-  test("Should respond with user logged in email", async () => {
-    const req = new Request(`${env.LOCAL}/api/auth/login`, {
-      method: "POST",
-      body: JSON.stringify({
-        email: "fred@gmail.com",
-        password: "12345678F5"
-      })
-    });
-    const res = await login.POST(req);
-    const body = await res.json();
+  it("Should respond with user logged in email using correct password", async () => {
+    const result = await authorizeCredentials("jane@example.com", "123456");
 
-    expect(body.user.email).toBe("fred@gmail.com");
+    expect(result?.email).toBe("jane@example.com");
   });
 
-  test("Should respond with invalid credentials, using wrong password", async () => {
-    const req = new Request(`${env.LOCAL}/api/auth/login`, {
-      method: "POST",
-      body: JSON.stringify({
-        email: "fred@gmail.com",
-        password: "123"
-      })
-    });
-    const res = await login.POST(req);
-    const body = await res.json();
+  it("Should respond with null using invalid wrong password", async () => {
+    const result = await authorizeCredentials("jane@example.com", "12345");
 
-    expect(body.error).toBe("Invalid credentials");
+    expect(result).toBeNull();
   });
 });

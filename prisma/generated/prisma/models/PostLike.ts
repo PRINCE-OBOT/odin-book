@@ -317,10 +317,6 @@ export type PostLikeUncheckedUpdateManyWithoutPostNestedInput = {
   deleteMany?: Prisma.PostLikeScalarWhereInput | Prisma.PostLikeScalarWhereInput[]
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type PostLikeCreateNestedManyWithoutCommentInput = {
   create?: Prisma.XOR<Prisma.PostLikeCreateWithoutCommentInput, Prisma.PostLikeUncheckedCreateWithoutCommentInput> | Prisma.PostLikeCreateWithoutCommentInput[] | Prisma.PostLikeUncheckedCreateWithoutCommentInput[]
   connectOrCreate?: Prisma.PostLikeCreateOrConnectWithoutCommentInput | Prisma.PostLikeCreateOrConnectWithoutCommentInput[]
