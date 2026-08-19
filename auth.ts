@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import GitHub from "next-auth/providers/github";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
+import Google from "next-auth/providers/google";
 import { prisma } from "@/app/lib/prisma";
 import { authorizeCredentials } from "@/app/lib/auth/login";
 
@@ -14,11 +15,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/login"
   },
   providers: [
+    Google,
     GitHub({
-      allowDangerousEmailAccountLinking: true,
-      authorization: {
-        params: { prompt: "consent" }
-      }
+      allowDangerousEmailAccountLinking: true
+      // authorization: {
+      //   params: { prompt: "consent" }
+      // }
     }),
     Credentials({
       credentials: {
@@ -35,6 +37,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id;
         token.username = (user as { username?: string }).username;
+        // token.name = `${(user as { firstName?: string }).firstName} ${(user as { lastName?: string }).lastName}`;
+        token.name = `${user.name}`;
       }
       return token;
     },
@@ -43,6 +47,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.id = token.id as string;
         (session.user as { username?: string }).username =
           token.username as string;
+        (session.user as { name?: string }).name = token.name as string;
       }
       return session;
     }

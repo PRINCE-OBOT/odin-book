@@ -5,7 +5,7 @@ export function GithubSignInButton() {
     <form
       action={async () => {
         "use server";
-        await signIn("github");
+        await signIn("github", { redirectTo: "/dashboard" });
       }}
     >
       <button type="submit">Sign in with GitHub</button>
@@ -18,10 +18,23 @@ export function GithubSignOutButton() {
     <form
       action={async () => {
         "use server";
-        await signOut();
+        await signOut({ redirectTo: "/login" });
       }}
     >
       <button type="submit">Sign out</button>
+    </form>
+  );
+}
+
+export function GoogleSignInButton() {
+  return (
+    <form
+      action={async () => {
+        "use server";
+        await signIn("google", { redirectTo: "/dashboard" });
+      }}
+    >
+      <button type="submit">Sign in with Google</button>
     </form>
   );
 }
