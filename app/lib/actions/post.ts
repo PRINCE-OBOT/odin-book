@@ -7,14 +7,6 @@ import { cacheTag, updateTag } from "next/cache";
 
 export type PostState = {} | null;
 
-export const getPostFromDB = async (postId: string) => {
-  return await prisma.post.findUnique({
-    where: {
-      id: postId
-    }
-  });
-};
-
 export async function getPost(_prevState: PostState, postId: string) {
   ("use cache");
   cacheTag(`post-${postId}`);
@@ -28,7 +20,11 @@ export async function getPost(_prevState: PostState, postId: string) {
   }
 
   try {
-    const post = await getPostFromDB(postId);
+    const post = await prisma.post.findUnique({
+      where: {
+        id: postId
+      }
+    });
 
     return { success: true, post };
   } catch (error) {
@@ -53,7 +49,11 @@ export async function getPosts(_prevState: PostState) {
   }
 
   try {
-    const posts = await prisma.post.findMany();
+    const posts = await prisma.post.findMany({
+      where: {
+        authorId: session.user.id
+      }
+    });
 
     return { success: true, posts };
   } catch (error) {

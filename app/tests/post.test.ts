@@ -3,7 +3,7 @@ import {
   createPost,
   deletePost,
   getPost,
-  getPostFromDB,
+  getPosts,
   updatePost
 } from "../lib/actions/post";
 import { prisma } from "../lib/prisma";
@@ -41,7 +41,6 @@ describe("Create Post", () => {
   it("Should update a post after creation", async () => {
     const formData = new FormData();
     const fiveMB = 5 * 1024 * 1024;
-
     formData.set("caption", "Test caption");
     formData.set(
       "media",
@@ -51,12 +50,14 @@ describe("Create Post", () => {
       (await createPost(null, formData)) as { post: { id: string } }
     ).post?.id as string;
 
+    formData.set("caption", "Test caption updated");
+
     const res = await updatePost(postId, null, formData);
 
     expect(res).toEqual({
       success: true,
       post: expect.objectContaining({
-        caption: "Test caption Updated",
+        caption: "Test caption updated",
         mediaUrl: "http://foo.png",
         mediaType: "image/png"
       })
@@ -104,5 +105,32 @@ describe("Create Post", () => {
         mediaType: "image/png"
       })
     });
+  });
+  
+  it("Get posts", async () => {
+    const formData = new FormData();
+    const formDataTwo = new FormData();
+
+    const fiveMB = 5 * 1024 * 1024;
+
+    formData.set("caption", "Test caption");
+    formData.set(
+      "media",
+      new File([new Uint8Array(fiveMB)], "test.png", { type: "image/png" })
+    );
+
+    formDataTwo.set("caption", "Test caption two");
+    formDataTwo.set(
+      "media",
+      new File([new Uint8Array(fiveMB)], "test_two.png", { type: "image/png" })
+    );
+
+    await createPost(null, formData);
+    await createPost(null, formDataTwo);
+
+    const res = await getPosts(null);
+
+    expect(res.success).toBeTruthy()
+    expect(res.posts).toHaveLength(2)
   });
 });
