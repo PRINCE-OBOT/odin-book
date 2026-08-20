@@ -1167,8 +1167,8 @@ export type AccountScalarFieldEnum = (typeof AccountScalarFieldEnum)[keyof typeo
 export const PostScalarFieldEnum = {
   id: 'id',
   caption: 'caption',
-  imgUrl: 'imgUrl',
-  videoUrl: 'videoUrl',
+  mediaUrl: 'mediaUrl',
+  mediaType: 'mediaType',
   likeCount: 'likeCount',
   authorId: 'authorId',
   createdAt: 'createdAt'

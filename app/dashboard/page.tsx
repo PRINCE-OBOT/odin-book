@@ -1,10 +1,10 @@
 import { auth } from "@/auth";
-import { GithubSignOutButton } from "../components/GithubButton";
+import { PostForm } from "../components/PostForm";
 
 export default async function Home() {
   const session = await auth();
 
-  if (session && session.user) return <div>welcome {session.user.name} <GithubSignOutButton/></div>;
+  if (session && session.user) return <PostForm />;
 
   return (
     <div>

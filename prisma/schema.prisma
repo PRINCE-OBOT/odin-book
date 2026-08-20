@@ -54,8 +54,8 @@ model Account {
 model Post {
   id        String     @id @default(cuid())
   caption   String?
-  imgUrl    String?
-  videoUrl  String?
+  mediaUrl  String?
+  mediaType    String?
   likeCount Int        @default(0)
   authorId  String
   author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
