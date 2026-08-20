@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { createPost } from "../lib/actions/auth/post";
+import { createPost } from "../lib/actions/post";
 
 export function PostForm() {
   const [state, action, pending] = useActionState(createPost, null);
@@ -10,7 +10,7 @@ export function PostForm() {
     <form
       action={action}
       onSubmit={(e) => {
-        console.log(e)
+        console.log(e);
       }}
     >
       <input type="text" name="caption" placeholder="Caption" />

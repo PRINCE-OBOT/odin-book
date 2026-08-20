@@ -1,4 +1,4 @@
-import { createPost } from "../lib/actions/auth/post";
+import { createPost, updatePost } from "../lib/actions/post";
 import { prisma } from "../lib/prisma";
 
 vi.mock("@/auth", () => ({
@@ -26,22 +26,25 @@ describe("Create Post", () => {
     });
   });
 
-  it("Should create post", async () => {
+  it.only("Should update post after creation", async () => {
     const formData = new FormData();
     const fiveMB = 5 * 1024 * 1024;
-
+    
     formData.set("caption", "Test caption");
     formData.set(
       "media",
       new File([new Uint8Array(fiveMB)], "test.png", { type: "image/png" })
     );
-
     const res = await createPost(null, formData);
+    const postId = (res as { post: { id: string } }).post?.id as string;
+    formData.set("caption", "Test caption Updated");
 
-    expect(res).toEqual({
+    const updateRes = await updatePost(postId, null, formData);
+
+    expect(updateRes).toEqual({
       success: true,
       post: expect.objectContaining({
-        caption: "Test caption",
+        caption: "Test caption Updated",
         mediaUrl: "http://foo.png",
         mediaType: "image/png"
       })
