@@ -1,4 +1,11 @@
-import { createPost, deletePost, updatePost } from "../lib/actions/post";
+import { updateTag } from "next/cache";
+import {
+  createPost,
+  deletePost,
+  getPost,
+  getPostFromDB,
+  updatePost
+} from "../lib/actions/post";
 import { prisma } from "../lib/prisma";
 
 vi.mock("@/auth", () => ({
@@ -14,6 +21,11 @@ vi.mock("@/app/lib/cloudinary", () => ({
   uploadToCloudinary: vi.fn().mockResolvedValue({
     secure_url: "http://foo.png"
   })
+}));
+
+vi.mock("next/cache", () => ({
+  updateTag: vi.fn(),
+  cacheTag: vi.fn()
 }));
 
 describe("Create Post", () => {
@@ -35,13 +47,13 @@ describe("Create Post", () => {
       "media",
       new File([new Uint8Array(fiveMB)], "test.png", { type: "image/png" })
     );
-    const res = await createPost(null, formData);
-    const postId = (res as { post: { id: string } }).post?.id as string;
-    formData.set("caption", "Test caption Updated");
+    const postId = (
+      (await createPost(null, formData)) as { post: { id: string } }
+    ).post?.id as string;
 
-    const updateRes = await updatePost(postId, null, formData);
+    const res = await updatePost(postId, null, formData);
 
-    expect(updateRes).toEqual({
+    expect(res).toEqual({
       success: true,
       post: expect.objectContaining({
         caption: "Test caption Updated",
@@ -51,7 +63,7 @@ describe("Create Post", () => {
     });
   });
 
-  it.only("Should delete a post after creation", async () => {
+  it("Should delete a post after creation", async () => {
     const formData = new FormData();
     const fiveMB = 5 * 1024 * 1024;
 
@@ -60,11 +72,37 @@ describe("Create Post", () => {
       "media",
       new File([new Uint8Array(fiveMB)], "test.png", { type: "image/png" })
     );
-    const res = await createPost(null, formData);
-    const postId = (res as { post: { id: string } }).post?.id as string;
+    const postId = (
+      (await createPost(null, formData)) as { post: { id: string } }
+    ).post?.id as string;
 
-    const deleteRes = await deletePost(null, postId);
+    const res = await deletePost(null, postId);
 
-    expect(deleteRes.success).toBeTruthy();
+    expect(res.success).toBeTruthy();
+  });
+
+  it("Get post with post id", async () => {
+    const formData = new FormData();
+    const fiveMB = 5 * 1024 * 1024;
+
+    formData.set("caption", "Test caption");
+    formData.set(
+      "media",
+      new File([new Uint8Array(fiveMB)], "test.png", { type: "image/png" })
+    );
+    const postId = (
+      (await createPost(null, formData)) as { post: { id: string } }
+    ).post?.id as string;
+
+    const res = await getPost(null, postId);
+
+    expect(res).toEqual({
+      success: true,
+      post: expect.objectContaining({
+        caption: "Test caption",
+        mediaUrl: "http://foo.png",
+        mediaType: "image/png"
+      })
+    });
   });
 });
