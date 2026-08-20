@@ -1,8 +1,6 @@
 "use server";
 
-import { AuthError } from "next-auth";
-import { auth, signIn } from "@/auth";
-import { loginSchema } from "@/app/lib/validation/auth";
+import { auth } from "@/auth";
 import { prisma } from "../../prisma";
 import { uploadToCloudinary } from "../../cloudinary";
 
@@ -19,16 +17,14 @@ export async function createPost(
 
   const caption = formData.get("caption");
   const media = formData.get("media");
-  console.log("caption", caption);
 
   try {
     const mediaUrl =
-      media instanceof File && media.size > 0
+    media instanceof File && media.size > 0
         ? ((await uploadToCloudinary(media)) as { secure_url: string })
             .secure_url
-        : null;
-    console.log(mediaUrl);
-
+            : null;
+            
     try {
       const post = await prisma.post.create({
         data: {
@@ -39,7 +35,6 @@ export async function createPost(
         }
       });
 
-      console.log("post", post);
       return { success: true, post };
     } catch (error) {
       console.error("Error creating post:", error);
