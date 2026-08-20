@@ -11,7 +11,7 @@ export async function createPost(
   formData: FormData
 ): Promise<PostState> {
   const session = await auth();
-  if (!session || !session.user) {
+  if (!session?.user) {
     return { success: false, error: "You must be logged in to create a post." };
   }
 
@@ -56,8 +56,8 @@ export async function updatePost(
   formData: FormData
 ): Promise<PostState> {
   const session = await auth();
-  if (!session || !session.user) {
-    return { success: false, error: "You must be logged in to create a post." };
+  if (!session?.user) {
+    return { success: false, error: "You must be logged in to update a post." };
   }
 
   const caption = formData.get("caption");
@@ -93,5 +93,31 @@ export async function updatePost(
     }
   } else {
     return { success: false, error: "Caption or media is required." };
+  }
+}
+
+export async function deletePost(_prevState: PostState, postId: string) {
+  const session = await auth();
+  if (!session?.user) {
+    return {
+      success: false,
+      error: "You must be logged in to delete a post."
+    };
+  }
+
+  try {
+    const post = await prisma.post.delete({
+      where: {
+        id: postId
+      }
+    });
+
+    return { success: true, post };
+  } catch (error) {
+    console.error("Failed deleting post", error);
+    return {
+      success: false,
+      error: "Failed to deleting post."
+    };
   }
 }
