@@ -1,5 +1,10 @@
 import { createPost, deletePost, getPost, getPosts } from "../lib/actions/post";
-import { createRepost, getRepost, getReposts } from "../lib/actions/repost";
+import {
+  createRepost,
+  undoRepost,
+  getRepost,
+  getReposts
+} from "../lib/actions/repost";
 import { prisma } from "../lib/prisma";
 
 interface Res {
@@ -47,12 +52,14 @@ describe("Post", () => {
   it("Get the reposted post", async () => {
     // Arrange
     const formData = new FormData();
-    const fiveMB = 5 * 1024 * 1024;
+
     formData.set("caption", "Test caption");
     formData.set("media", "");
+
     const postId = (
       (await createPost(null, formData)) as { post: { id: string } }
     ).post?.id as string;
+
     const repostId = ((await createRepost(null, postId)) as { repost: Repost })
       ?.repost?.id;
 
@@ -66,7 +73,30 @@ describe("Post", () => {
     );
   });
 
-  it.only("Should get reposts of author", async () => {
+  it.only("Should undo repost", async () => {
+    // Arrange
+    const formData = new FormData();
+
+    formData.set("caption", "Test caption");
+    formData.set("media", "");
+
+    const postId = (
+      (await createPost(null, formData)) as { post: { id: string } }
+    ).post?.id as string;
+
+    const repostId = ((await createRepost(null, postId)) as { repost: Repost })
+      ?.repost?.id;
+
+    // Action
+    const repostRes = await undoRepost(null, repostId);
+    const res = await getRepost(null, repostId);
+
+    // Assert
+    expect((repostRes as Res).success).toBeTruthy();
+    expect((res as { repost: unknown }).repost).toBeNull();
+  });
+
+  it("Should get reposts of author", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");

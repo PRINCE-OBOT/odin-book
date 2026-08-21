@@ -137,6 +137,7 @@ export type RepostScalarFieldEnum = (typeof RepostScalarFieldEnum)[keyof typeof 
 
 export const PostLikeScalarFieldEnum = {
   id: 'id',
+  authorId: 'authorId',
   postId: 'postId',
   commentId: 'commentId'
 } as const

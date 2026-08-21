@@ -28,6 +28,8 @@ model User {
   emailVerified DateTime?
   image         String?
   accounts      Account[]
+  reposts       Repost[]
+  postLikes     PostLike[]
 
   @@index([id, createdAt])
 }
@@ -55,7 +57,7 @@ model Post {
   id        String     @id @default(cuid())
   caption   String?
   mediaUrl  String?
-  mediaType    String?
+  mediaType String?
   likeCount Int        @default(0)
   authorId  String
   author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -70,6 +72,7 @@ model Post {
 model Repost {
   id        String   @id @default(cuid())
   authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   postId    String
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
@@ -79,6 +82,8 @@ model Repost {
 
 model PostLike {
   id        String   @id @default(cuid())
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   postId    String
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   comment   Comment? @relation(fields: [commentId], references: [id])

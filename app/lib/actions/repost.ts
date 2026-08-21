@@ -13,7 +13,7 @@ export async function createRepost(
 ): Promise<RepostState> {
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to create a post.` };
+    return { success: false, error: `${LOGGED_IN_MSG} to create a repost.` };
   }
 
   const authorId = session.user.id as string;
@@ -46,7 +46,7 @@ export async function getRepost(_prevState: RepostState, repostId: string) {
   if (!session?.user) {
     return {
       success: false,
-      error: `${LOGGED_IN_MSG} to repost.`
+      error: `${LOGGED_IN_MSG} to get a repost.`
     };
   }
 
@@ -77,7 +77,7 @@ export async function getReposts(_prevState: RepostState) {
   if (!session?.user) {
     return {
       success: false,
-      error: `${LOGGED_IN_MSG} to get a posts.`
+      error: `${LOGGED_IN_MSG} to get reposts.`
     };
   }
 
@@ -99,6 +99,34 @@ export async function getReposts(_prevState: RepostState) {
     return {
       success: false,
       error: "Failed to get reposts."
+    };
+  }
+}
+
+export async function undoRepost(_prevState: RepostState, repostId: string) {
+  const session = await auth();
+  if (!session?.user) {
+    return {
+      success: false,
+      error: `${LOGGED_IN_MSG} to delete a repost.`
+    };
+  }
+
+  try {
+    await prisma.repost.delete({
+      where: {
+        id: repostId
+      }
+    });
+
+    updateTag(`reposts-${session.user.id}`);
+
+    return { success: true };
+  } catch (error) {
+    console.error("Failed deleting repost", error);
+    return {
+      success: false,
+      error: "Failed to deleting repost."
     };
   }
 }

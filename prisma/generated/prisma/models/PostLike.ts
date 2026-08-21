@@ -26,18 +26,21 @@ export type AggregatePostLike = {
 
 export type PostLikeMinAggregateOutputType = {
   id: string | null
+  authorId: string | null
   postId: string | null
   commentId: string | null
 }
 
 export type PostLikeMaxAggregateOutputType = {
   id: string | null
+  authorId: string | null
   postId: string | null
   commentId: string | null
 }
 
 export type PostLikeCountAggregateOutputType = {
   id: number
+  authorId: number
   postId: number
   commentId: number
   _all: number
@@ -46,18 +49,21 @@ export type PostLikeCountAggregateOutputType = {
 
 export type PostLikeMinAggregateInputType = {
   id?: true
+  authorId?: true
   postId?: true
   commentId?: true
 }
 
 export type PostLikeMaxAggregateInputType = {
   id?: true
+  authorId?: true
   postId?: true
   commentId?: true
 }
 
 export type PostLikeCountAggregateInputType = {
   id?: true
+  authorId?: true
   postId?: true
   commentId?: true
   _all?: true
@@ -137,6 +143,7 @@ export type PostLikeGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type PostLikeGroupByOutputType = {
   id: string
+  authorId: string
   postId: string
   commentId: string | null
   _count: PostLikeCountAggregateOutputType | null
@@ -164,16 +171,20 @@ export type PostLikeWhereInput = {
   OR?: Prisma.PostLikeWhereInput[]
   NOT?: Prisma.PostLikeWhereInput | Prisma.PostLikeWhereInput[]
   id?: Prisma.StringFilter<"PostLike"> | string
+  authorId?: Prisma.StringFilter<"PostLike"> | string
   postId?: Prisma.StringFilter<"PostLike"> | string
   commentId?: Prisma.StringNullableFilter<"PostLike"> | string | null
+  author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
   comment?: Prisma.XOR<Prisma.CommentNullableScalarRelationFilter, Prisma.CommentWhereInput> | null
 }
 
 export type PostLikeOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
   commentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  author?: Prisma.UserOrderByWithRelationInput
   post?: Prisma.PostOrderByWithRelationInput
   comment?: Prisma.CommentOrderByWithRelationInput
 }
@@ -183,14 +194,17 @@ export type PostLikeWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.PostLikeWhereInput | Prisma.PostLikeWhereInput[]
   OR?: Prisma.PostLikeWhereInput[]
   NOT?: Prisma.PostLikeWhereInput | Prisma.PostLikeWhereInput[]
+  authorId?: Prisma.StringFilter<"PostLike"> | string
   postId?: Prisma.StringFilter<"PostLike"> | string
   commentId?: Prisma.StringNullableFilter<"PostLike"> | string | null
+  author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
   comment?: Prisma.XOR<Prisma.CommentNullableScalarRelationFilter, Prisma.CommentWhereInput> | null
 }, "id">
 
 export type PostLikeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
   commentId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PostLikeCountOrderByAggregateInput
@@ -203,36 +217,42 @@ export type PostLikeScalarWhereWithAggregatesInput = {
   OR?: Prisma.PostLikeScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PostLikeScalarWhereWithAggregatesInput | Prisma.PostLikeScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"PostLike"> | string
+  authorId?: Prisma.StringWithAggregatesFilter<"PostLike"> | string
   postId?: Prisma.StringWithAggregatesFilter<"PostLike"> | string
   commentId?: Prisma.StringNullableWithAggregatesFilter<"PostLike"> | string | null
 }
 
 export type PostLikeCreateInput = {
   id?: string
+  author: Prisma.UserCreateNestedOneWithoutPostLikesInput
   post: Prisma.PostCreateNestedOneWithoutPostLikesInput
   comment?: Prisma.CommentCreateNestedOneWithoutLikesInput
 }
 
 export type PostLikeUncheckedCreateInput = {
   id?: string
+  authorId: string
   postId: string
   commentId?: string | null
 }
 
 export type PostLikeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  author?: Prisma.UserUpdateOneRequiredWithoutPostLikesNestedInput
   post?: Prisma.PostUpdateOneRequiredWithoutPostLikesNestedInput
   comment?: Prisma.CommentUpdateOneWithoutLikesNestedInput
 }
 
 export type PostLikeUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
   commentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PostLikeCreateManyInput = {
   id?: string
+  authorId: string
   postId: string
   commentId?: string | null
 }
@@ -243,6 +263,7 @@ export type PostLikeUpdateManyMutationInput = {
 
 export type PostLikeUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
   commentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -259,20 +280,65 @@ export type PostLikeOrderByRelationAggregateInput = {
 
 export type PostLikeCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
   commentId?: Prisma.SortOrder
 }
 
 export type PostLikeMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
   commentId?: Prisma.SortOrder
 }
 
 export type PostLikeMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
   commentId?: Prisma.SortOrder
+}
+
+export type PostLikeCreateNestedManyWithoutAuthorInput = {
+  create?: Prisma.XOR<Prisma.PostLikeCreateWithoutAuthorInput, Prisma.PostLikeUncheckedCreateWithoutAuthorInput> | Prisma.PostLikeCreateWithoutAuthorInput[] | Prisma.PostLikeUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.PostLikeCreateOrConnectWithoutAuthorInput | Prisma.PostLikeCreateOrConnectWithoutAuthorInput[]
+  createMany?: Prisma.PostLikeCreateManyAuthorInputEnvelope
+  connect?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+}
+
+export type PostLikeUncheckedCreateNestedManyWithoutAuthorInput = {
+  create?: Prisma.XOR<Prisma.PostLikeCreateWithoutAuthorInput, Prisma.PostLikeUncheckedCreateWithoutAuthorInput> | Prisma.PostLikeCreateWithoutAuthorInput[] | Prisma.PostLikeUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.PostLikeCreateOrConnectWithoutAuthorInput | Prisma.PostLikeCreateOrConnectWithoutAuthorInput[]
+  createMany?: Prisma.PostLikeCreateManyAuthorInputEnvelope
+  connect?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+}
+
+export type PostLikeUpdateManyWithoutAuthorNestedInput = {
+  create?: Prisma.XOR<Prisma.PostLikeCreateWithoutAuthorInput, Prisma.PostLikeUncheckedCreateWithoutAuthorInput> | Prisma.PostLikeCreateWithoutAuthorInput[] | Prisma.PostLikeUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.PostLikeCreateOrConnectWithoutAuthorInput | Prisma.PostLikeCreateOrConnectWithoutAuthorInput[]
+  upsert?: Prisma.PostLikeUpsertWithWhereUniqueWithoutAuthorInput | Prisma.PostLikeUpsertWithWhereUniqueWithoutAuthorInput[]
+  createMany?: Prisma.PostLikeCreateManyAuthorInputEnvelope
+  set?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+  disconnect?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+  delete?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+  connect?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+  update?: Prisma.PostLikeUpdateWithWhereUniqueWithoutAuthorInput | Prisma.PostLikeUpdateWithWhereUniqueWithoutAuthorInput[]
+  updateMany?: Prisma.PostLikeUpdateManyWithWhereWithoutAuthorInput | Prisma.PostLikeUpdateManyWithWhereWithoutAuthorInput[]
+  deleteMany?: Prisma.PostLikeScalarWhereInput | Prisma.PostLikeScalarWhereInput[]
+}
+
+export type PostLikeUncheckedUpdateManyWithoutAuthorNestedInput = {
+  create?: Prisma.XOR<Prisma.PostLikeCreateWithoutAuthorInput, Prisma.PostLikeUncheckedCreateWithoutAuthorInput> | Prisma.PostLikeCreateWithoutAuthorInput[] | Prisma.PostLikeUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.PostLikeCreateOrConnectWithoutAuthorInput | Prisma.PostLikeCreateOrConnectWithoutAuthorInput[]
+  upsert?: Prisma.PostLikeUpsertWithWhereUniqueWithoutAuthorInput | Prisma.PostLikeUpsertWithWhereUniqueWithoutAuthorInput[]
+  createMany?: Prisma.PostLikeCreateManyAuthorInputEnvelope
+  set?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+  disconnect?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+  delete?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+  connect?: Prisma.PostLikeWhereUniqueInput | Prisma.PostLikeWhereUniqueInput[]
+  update?: Prisma.PostLikeUpdateWithWhereUniqueWithoutAuthorInput | Prisma.PostLikeUpdateWithWhereUniqueWithoutAuthorInput[]
+  updateMany?: Prisma.PostLikeUpdateManyWithWhereWithoutAuthorInput | Prisma.PostLikeUpdateManyWithWhereWithoutAuthorInput[]
+  deleteMany?: Prisma.PostLikeScalarWhereInput | Prisma.PostLikeScalarWhereInput[]
 }
 
 export type PostLikeCreateNestedManyWithoutPostInput = {
@@ -359,13 +425,63 @@ export type PostLikeUncheckedUpdateManyWithoutCommentNestedInput = {
   deleteMany?: Prisma.PostLikeScalarWhereInput | Prisma.PostLikeScalarWhereInput[]
 }
 
+export type PostLikeCreateWithoutAuthorInput = {
+  id?: string
+  post: Prisma.PostCreateNestedOneWithoutPostLikesInput
+  comment?: Prisma.CommentCreateNestedOneWithoutLikesInput
+}
+
+export type PostLikeUncheckedCreateWithoutAuthorInput = {
+  id?: string
+  postId: string
+  commentId?: string | null
+}
+
+export type PostLikeCreateOrConnectWithoutAuthorInput = {
+  where: Prisma.PostLikeWhereUniqueInput
+  create: Prisma.XOR<Prisma.PostLikeCreateWithoutAuthorInput, Prisma.PostLikeUncheckedCreateWithoutAuthorInput>
+}
+
+export type PostLikeCreateManyAuthorInputEnvelope = {
+  data: Prisma.PostLikeCreateManyAuthorInput | Prisma.PostLikeCreateManyAuthorInput[]
+  skipDuplicates?: boolean
+}
+
+export type PostLikeUpsertWithWhereUniqueWithoutAuthorInput = {
+  where: Prisma.PostLikeWhereUniqueInput
+  update: Prisma.XOR<Prisma.PostLikeUpdateWithoutAuthorInput, Prisma.PostLikeUncheckedUpdateWithoutAuthorInput>
+  create: Prisma.XOR<Prisma.PostLikeCreateWithoutAuthorInput, Prisma.PostLikeUncheckedCreateWithoutAuthorInput>
+}
+
+export type PostLikeUpdateWithWhereUniqueWithoutAuthorInput = {
+  where: Prisma.PostLikeWhereUniqueInput
+  data: Prisma.XOR<Prisma.PostLikeUpdateWithoutAuthorInput, Prisma.PostLikeUncheckedUpdateWithoutAuthorInput>
+}
+
+export type PostLikeUpdateManyWithWhereWithoutAuthorInput = {
+  where: Prisma.PostLikeScalarWhereInput
+  data: Prisma.XOR<Prisma.PostLikeUpdateManyMutationInput, Prisma.PostLikeUncheckedUpdateManyWithoutAuthorInput>
+}
+
+export type PostLikeScalarWhereInput = {
+  AND?: Prisma.PostLikeScalarWhereInput | Prisma.PostLikeScalarWhereInput[]
+  OR?: Prisma.PostLikeScalarWhereInput[]
+  NOT?: Prisma.PostLikeScalarWhereInput | Prisma.PostLikeScalarWhereInput[]
+  id?: Prisma.StringFilter<"PostLike"> | string
+  authorId?: Prisma.StringFilter<"PostLike"> | string
+  postId?: Prisma.StringFilter<"PostLike"> | string
+  commentId?: Prisma.StringNullableFilter<"PostLike"> | string | null
+}
+
 export type PostLikeCreateWithoutPostInput = {
   id?: string
+  author: Prisma.UserCreateNestedOneWithoutPostLikesInput
   comment?: Prisma.CommentCreateNestedOneWithoutLikesInput
 }
 
 export type PostLikeUncheckedCreateWithoutPostInput = {
   id?: string
+  authorId: string
   commentId?: string | null
 }
 
@@ -395,22 +511,15 @@ export type PostLikeUpdateManyWithWhereWithoutPostInput = {
   data: Prisma.XOR<Prisma.PostLikeUpdateManyMutationInput, Prisma.PostLikeUncheckedUpdateManyWithoutPostInput>
 }
 
-export type PostLikeScalarWhereInput = {
-  AND?: Prisma.PostLikeScalarWhereInput | Prisma.PostLikeScalarWhereInput[]
-  OR?: Prisma.PostLikeScalarWhereInput[]
-  NOT?: Prisma.PostLikeScalarWhereInput | Prisma.PostLikeScalarWhereInput[]
-  id?: Prisma.StringFilter<"PostLike"> | string
-  postId?: Prisma.StringFilter<"PostLike"> | string
-  commentId?: Prisma.StringNullableFilter<"PostLike"> | string | null
-}
-
 export type PostLikeCreateWithoutCommentInput = {
   id?: string
+  author: Prisma.UserCreateNestedOneWithoutPostLikesInput
   post: Prisma.PostCreateNestedOneWithoutPostLikesInput
 }
 
 export type PostLikeUncheckedCreateWithoutCommentInput = {
   id?: string
+  authorId: string
   postId: string
 }
 
@@ -440,43 +549,75 @@ export type PostLikeUpdateManyWithWhereWithoutCommentInput = {
   data: Prisma.XOR<Prisma.PostLikeUpdateManyMutationInput, Prisma.PostLikeUncheckedUpdateManyWithoutCommentInput>
 }
 
+export type PostLikeCreateManyAuthorInput = {
+  id?: string
+  postId: string
+  commentId?: string | null
+}
+
+export type PostLikeUpdateWithoutAuthorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  post?: Prisma.PostUpdateOneRequiredWithoutPostLikesNestedInput
+  comment?: Prisma.CommentUpdateOneWithoutLikesNestedInput
+}
+
+export type PostLikeUncheckedUpdateWithoutAuthorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type PostLikeUncheckedUpdateManyWithoutAuthorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type PostLikeCreateManyPostInput = {
   id?: string
+  authorId: string
   commentId?: string | null
 }
 
 export type PostLikeUpdateWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  author?: Prisma.UserUpdateOneRequiredWithoutPostLikesNestedInput
   comment?: Prisma.CommentUpdateOneWithoutLikesNestedInput
 }
 
 export type PostLikeUncheckedUpdateWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   commentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PostLikeUncheckedUpdateManyWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   commentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PostLikeCreateManyCommentInput = {
   id?: string
+  authorId: string
   postId: string
 }
 
 export type PostLikeUpdateWithoutCommentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  author?: Prisma.UserUpdateOneRequiredWithoutPostLikesNestedInput
   post?: Prisma.PostUpdateOneRequiredWithoutPostLikesNestedInput
 }
 
 export type PostLikeUncheckedUpdateWithoutCommentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type PostLikeUncheckedUpdateManyWithoutCommentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -484,44 +625,54 @@ export type PostLikeUncheckedUpdateManyWithoutCommentInput = {
 
 export type PostLikeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  authorId?: boolean
   postId?: boolean
   commentId?: boolean
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
   comment?: boolean | Prisma.PostLike$commentArgs<ExtArgs>
 }, ExtArgs["result"]["postLike"]>
 
 export type PostLikeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  authorId?: boolean
   postId?: boolean
   commentId?: boolean
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
   comment?: boolean | Prisma.PostLike$commentArgs<ExtArgs>
 }, ExtArgs["result"]["postLike"]>
 
 export type PostLikeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  authorId?: boolean
   postId?: boolean
   commentId?: boolean
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
   comment?: boolean | Prisma.PostLike$commentArgs<ExtArgs>
 }, ExtArgs["result"]["postLike"]>
 
 export type PostLikeSelectScalar = {
   id?: boolean
+  authorId?: boolean
   postId?: boolean
   commentId?: boolean
 }
 
-export type PostLikeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "postId" | "commentId", ExtArgs["result"]["postLike"]>
+export type PostLikeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authorId" | "postId" | "commentId", ExtArgs["result"]["postLike"]>
 export type PostLikeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
   comment?: boolean | Prisma.PostLike$commentArgs<ExtArgs>
 }
 export type PostLikeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
   comment?: boolean | Prisma.PostLike$commentArgs<ExtArgs>
 }
 export type PostLikeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
   comment?: boolean | Prisma.PostLike$commentArgs<ExtArgs>
 }
@@ -529,11 +680,13 @@ export type PostLikeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type $PostLikePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PostLike"
   objects: {
+    author: Prisma.$UserPayload<ExtArgs>
     post: Prisma.$PostPayload<ExtArgs>
     comment: Prisma.$CommentPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    authorId: string
     postId: string
     commentId: string | null
   }, ExtArgs["result"]["postLike"]>
@@ -930,6 +1083,7 @@ readonly fields: PostLikeFieldRefs;
  */
 export interface Prisma__PostLikeClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  author<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   post<T extends Prisma.PostDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PostDefaultArgs<ExtArgs>>): Prisma.Prisma__PostClient<runtime.Types.Result.GetResult<Prisma.$PostPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   comment<T extends Prisma.PostLike$commentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PostLike$commentArgs<ExtArgs>>): Prisma.Prisma__CommentClient<runtime.Types.Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -962,6 +1116,7 @@ export interface Prisma__PostLikeClient<T, Null = never, ExtArgs extends runtime
  */
 export interface PostLikeFieldRefs {
   readonly id: Prisma.FieldRef<"PostLike", 'String'>
+  readonly authorId: Prisma.FieldRef<"PostLike", 'String'>
   readonly postId: Prisma.FieldRef<"PostLike", 'String'>
   readonly commentId: Prisma.FieldRef<"PostLike", 'String'>
 }

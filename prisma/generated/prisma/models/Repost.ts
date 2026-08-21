@@ -174,6 +174,7 @@ export type RepostWhereInput = {
   authorId?: Prisma.StringFilter<"Repost"> | string
   postId?: Prisma.StringFilter<"Repost"> | string
   createdAt?: Prisma.DateTimeFilter<"Repost"> | Date | string
+  author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
 }
 
@@ -182,6 +183,7 @@ export type RepostOrderByWithRelationInput = {
   authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  author?: Prisma.UserOrderByWithRelationInput
   post?: Prisma.PostOrderByWithRelationInput
 }
 
@@ -193,6 +195,7 @@ export type RepostWhereUniqueInput = Prisma.AtLeast<{
   authorId?: Prisma.StringFilter<"Repost"> | string
   postId?: Prisma.StringFilter<"Repost"> | string
   createdAt?: Prisma.DateTimeFilter<"Repost"> | Date | string
+  author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
 }, "id">
 
@@ -218,8 +221,8 @@ export type RepostScalarWhereWithAggregatesInput = {
 
 export type RepostCreateInput = {
   id?: string
-  authorId: string
   createdAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutRepostsInput
   post: Prisma.PostCreateNestedOneWithoutRepostsInput
 }
 
@@ -232,8 +235,8 @@ export type RepostUncheckedCreateInput = {
 
 export type RepostUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutRepostsNestedInput
   post?: Prisma.PostUpdateOneRequiredWithoutRepostsNestedInput
 }
 
@@ -253,7 +256,6 @@ export type RepostCreateManyInput = {
 
 export type RepostUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -293,6 +295,48 @@ export type RepostMinOrderByAggregateInput = {
   authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type RepostCreateNestedManyWithoutAuthorInput = {
+  create?: Prisma.XOR<Prisma.RepostCreateWithoutAuthorInput, Prisma.RepostUncheckedCreateWithoutAuthorInput> | Prisma.RepostCreateWithoutAuthorInput[] | Prisma.RepostUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.RepostCreateOrConnectWithoutAuthorInput | Prisma.RepostCreateOrConnectWithoutAuthorInput[]
+  createMany?: Prisma.RepostCreateManyAuthorInputEnvelope
+  connect?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+}
+
+export type RepostUncheckedCreateNestedManyWithoutAuthorInput = {
+  create?: Prisma.XOR<Prisma.RepostCreateWithoutAuthorInput, Prisma.RepostUncheckedCreateWithoutAuthorInput> | Prisma.RepostCreateWithoutAuthorInput[] | Prisma.RepostUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.RepostCreateOrConnectWithoutAuthorInput | Prisma.RepostCreateOrConnectWithoutAuthorInput[]
+  createMany?: Prisma.RepostCreateManyAuthorInputEnvelope
+  connect?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+}
+
+export type RepostUpdateManyWithoutAuthorNestedInput = {
+  create?: Prisma.XOR<Prisma.RepostCreateWithoutAuthorInput, Prisma.RepostUncheckedCreateWithoutAuthorInput> | Prisma.RepostCreateWithoutAuthorInput[] | Prisma.RepostUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.RepostCreateOrConnectWithoutAuthorInput | Prisma.RepostCreateOrConnectWithoutAuthorInput[]
+  upsert?: Prisma.RepostUpsertWithWhereUniqueWithoutAuthorInput | Prisma.RepostUpsertWithWhereUniqueWithoutAuthorInput[]
+  createMany?: Prisma.RepostCreateManyAuthorInputEnvelope
+  set?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+  disconnect?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+  delete?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+  connect?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+  update?: Prisma.RepostUpdateWithWhereUniqueWithoutAuthorInput | Prisma.RepostUpdateWithWhereUniqueWithoutAuthorInput[]
+  updateMany?: Prisma.RepostUpdateManyWithWhereWithoutAuthorInput | Prisma.RepostUpdateManyWithWhereWithoutAuthorInput[]
+  deleteMany?: Prisma.RepostScalarWhereInput | Prisma.RepostScalarWhereInput[]
+}
+
+export type RepostUncheckedUpdateManyWithoutAuthorNestedInput = {
+  create?: Prisma.XOR<Prisma.RepostCreateWithoutAuthorInput, Prisma.RepostUncheckedCreateWithoutAuthorInput> | Prisma.RepostCreateWithoutAuthorInput[] | Prisma.RepostUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.RepostCreateOrConnectWithoutAuthorInput | Prisma.RepostCreateOrConnectWithoutAuthorInput[]
+  upsert?: Prisma.RepostUpsertWithWhereUniqueWithoutAuthorInput | Prisma.RepostUpsertWithWhereUniqueWithoutAuthorInput[]
+  createMany?: Prisma.RepostCreateManyAuthorInputEnvelope
+  set?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+  disconnect?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+  delete?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+  connect?: Prisma.RepostWhereUniqueInput | Prisma.RepostWhereUniqueInput[]
+  update?: Prisma.RepostUpdateWithWhereUniqueWithoutAuthorInput | Prisma.RepostUpdateWithWhereUniqueWithoutAuthorInput[]
+  updateMany?: Prisma.RepostUpdateManyWithWhereWithoutAuthorInput | Prisma.RepostUpdateManyWithWhereWithoutAuthorInput[]
+  deleteMany?: Prisma.RepostScalarWhereInput | Prisma.RepostScalarWhereInput[]
 }
 
 export type RepostCreateNestedManyWithoutPostInput = {
@@ -337,10 +381,58 @@ export type RepostUncheckedUpdateManyWithoutPostNestedInput = {
   deleteMany?: Prisma.RepostScalarWhereInput | Prisma.RepostScalarWhereInput[]
 }
 
+export type RepostCreateWithoutAuthorInput = {
+  id?: string
+  createdAt?: Date | string
+  post: Prisma.PostCreateNestedOneWithoutRepostsInput
+}
+
+export type RepostUncheckedCreateWithoutAuthorInput = {
+  id?: string
+  postId: string
+  createdAt?: Date | string
+}
+
+export type RepostCreateOrConnectWithoutAuthorInput = {
+  where: Prisma.RepostWhereUniqueInput
+  create: Prisma.XOR<Prisma.RepostCreateWithoutAuthorInput, Prisma.RepostUncheckedCreateWithoutAuthorInput>
+}
+
+export type RepostCreateManyAuthorInputEnvelope = {
+  data: Prisma.RepostCreateManyAuthorInput | Prisma.RepostCreateManyAuthorInput[]
+  skipDuplicates?: boolean
+}
+
+export type RepostUpsertWithWhereUniqueWithoutAuthorInput = {
+  where: Prisma.RepostWhereUniqueInput
+  update: Prisma.XOR<Prisma.RepostUpdateWithoutAuthorInput, Prisma.RepostUncheckedUpdateWithoutAuthorInput>
+  create: Prisma.XOR<Prisma.RepostCreateWithoutAuthorInput, Prisma.RepostUncheckedCreateWithoutAuthorInput>
+}
+
+export type RepostUpdateWithWhereUniqueWithoutAuthorInput = {
+  where: Prisma.RepostWhereUniqueInput
+  data: Prisma.XOR<Prisma.RepostUpdateWithoutAuthorInput, Prisma.RepostUncheckedUpdateWithoutAuthorInput>
+}
+
+export type RepostUpdateManyWithWhereWithoutAuthorInput = {
+  where: Prisma.RepostScalarWhereInput
+  data: Prisma.XOR<Prisma.RepostUpdateManyMutationInput, Prisma.RepostUncheckedUpdateManyWithoutAuthorInput>
+}
+
+export type RepostScalarWhereInput = {
+  AND?: Prisma.RepostScalarWhereInput | Prisma.RepostScalarWhereInput[]
+  OR?: Prisma.RepostScalarWhereInput[]
+  NOT?: Prisma.RepostScalarWhereInput | Prisma.RepostScalarWhereInput[]
+  id?: Prisma.StringFilter<"Repost"> | string
+  authorId?: Prisma.StringFilter<"Repost"> | string
+  postId?: Prisma.StringFilter<"Repost"> | string
+  createdAt?: Prisma.DateTimeFilter<"Repost"> | Date | string
+}
+
 export type RepostCreateWithoutPostInput = {
   id?: string
-  authorId: string
   createdAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutRepostsInput
 }
 
 export type RepostUncheckedCreateWithoutPostInput = {
@@ -375,14 +467,28 @@ export type RepostUpdateManyWithWhereWithoutPostInput = {
   data: Prisma.XOR<Prisma.RepostUpdateManyMutationInput, Prisma.RepostUncheckedUpdateManyWithoutPostInput>
 }
 
-export type RepostScalarWhereInput = {
-  AND?: Prisma.RepostScalarWhereInput | Prisma.RepostScalarWhereInput[]
-  OR?: Prisma.RepostScalarWhereInput[]
-  NOT?: Prisma.RepostScalarWhereInput | Prisma.RepostScalarWhereInput[]
-  id?: Prisma.StringFilter<"Repost"> | string
-  authorId?: Prisma.StringFilter<"Repost"> | string
-  postId?: Prisma.StringFilter<"Repost"> | string
-  createdAt?: Prisma.DateTimeFilter<"Repost"> | Date | string
+export type RepostCreateManyAuthorInput = {
+  id?: string
+  postId: string
+  createdAt?: Date | string
+}
+
+export type RepostUpdateWithoutAuthorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  post?: Prisma.PostUpdateOneRequiredWithoutRepostsNestedInput
+}
+
+export type RepostUncheckedUpdateWithoutAuthorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RepostUncheckedUpdateManyWithoutAuthorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type RepostCreateManyPostInput = {
@@ -393,8 +499,8 @@ export type RepostCreateManyPostInput = {
 
 export type RepostUpdateWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutRepostsNestedInput
 }
 
 export type RepostUncheckedUpdateWithoutPostInput = {
@@ -416,6 +522,7 @@ export type RepostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   authorId?: boolean
   postId?: boolean
   createdAt?: boolean
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["repost"]>
 
@@ -424,6 +531,7 @@ export type RepostSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   authorId?: boolean
   postId?: boolean
   createdAt?: boolean
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["repost"]>
 
@@ -432,6 +540,7 @@ export type RepostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   authorId?: boolean
   postId?: boolean
   createdAt?: boolean
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["repost"]>
 
@@ -444,18 +553,22 @@ export type RepostSelectScalar = {
 
 export type RepostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authorId" | "postId" | "createdAt", ExtArgs["result"]["repost"]>
 export type RepostInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
 }
 export type RepostIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
 }
 export type RepostIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
 }
 
 export type $RepostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Repost"
   objects: {
+    author: Prisma.$UserPayload<ExtArgs>
     post: Prisma.$PostPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -857,6 +970,7 @@ readonly fields: RepostFieldRefs;
  */
 export interface Prisma__RepostClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  author<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   post<T extends Prisma.PostDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PostDefaultArgs<ExtArgs>>): Prisma.Prisma__PostClient<runtime.Types.Result.GetResult<Prisma.$PostPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
