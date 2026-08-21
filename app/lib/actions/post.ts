@@ -173,7 +173,7 @@ export async function deletePost(_prevState: PostState, postId: string) {
   }
 
   try {
-    const post = await prisma.post.delete({
+    await prisma.post.delete({
       where: {
         id: postId
       }
@@ -181,7 +181,7 @@ export async function deletePost(_prevState: PostState, postId: string) {
 
     updateTag("posts");
 
-    return { success: true, post };
+    return { success: true };
   } catch (error) {
     console.error("Failed deleting post", error);
     return {
