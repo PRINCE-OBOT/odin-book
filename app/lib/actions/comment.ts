@@ -3,10 +3,10 @@
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
+import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
 export type CommentState = {} | null;
 
-const LOGGED_IN_MSG = "You must be logged in";
 
 export async function createComment(
   _prevState: CommentState,

@@ -7,6 +7,52 @@ import { cacheTag, updateTag } from "next/cache";
 
 export type PostState = {} | null;
 
+export async function createPost(
+  _prevState: PostState,
+  formData: FormData
+): Promise<PostState> {
+  const session = await auth();
+  if (!session?.user) {
+    return { success: false, error: "You must be logged in to create a post." };
+  }
+
+  const caption = formData.get("caption");
+  const media = formData.get("media");
+
+  if (caption || media) {
+    try {
+      const mediaUrl =
+        media instanceof File && media.size > 0
+          ? ((await uploadToCloudinary(media)) as { secure_url: string })
+              .secure_url
+          : null;
+
+      try {
+        const post = await prisma.post.create({
+          data: {
+            authorId: session.user.id as string,
+            caption: caption as string,
+            mediaUrl,
+            mediaType: (media as { type: string }).type
+          }
+        });
+
+        updateTag(`posts-${session.user.id}`);
+
+        return { success: true, post };
+      } catch (error) {
+        console.error("Error creating post:", error);
+        return { success: false, error: "Failed to create post." };
+      }
+    } catch (error) {
+      console.error("Error loading media:", error);
+      return { success: false, error: "Failed to load media to cloudinary." };
+    }
+  } else {
+    return { success: false, error: "Caption or media is required." };
+  }
+}
+
 export async function getPost(_prevState: PostState, postId: string) {
   ("use cache");
   cacheTag(`post-${postId}`);
@@ -38,7 +84,6 @@ export async function getPost(_prevState: PostState, postId: string) {
 
 export async function getPosts(_prevState: PostState) {
   ("use cache");
-  cacheTag("posts");
 
   const session = await auth();
   if (!session?.user) {
@@ -47,6 +92,8 @@ export async function getPosts(_prevState: PostState) {
       error: "You must be logged in to get a posts."
     };
   }
+
+  cacheTag(`posts-${session.user.id}`);
 
   try {
     const posts = await prisma.post.findMany({
@@ -62,52 +109,6 @@ export async function getPosts(_prevState: PostState) {
       success: false,
       error: "Failed to get posts."
     };
-  }
-}
-
-export async function createPost(
-  _prevState: PostState,
-  formData: FormData
-): Promise<PostState> {
-  const session = await auth();
-  if (!session?.user) {
-    return { success: false, error: "You must be logged in to create a post." };
-  }
-
-  const caption = formData.get("caption");
-  const media = formData.get("media");
-
-  if (caption || media) {
-    try {
-      const mediaUrl =
-        media instanceof File && media.size > 0
-          ? ((await uploadToCloudinary(media)) as { secure_url: string })
-              .secure_url
-          : null;
-
-      try {
-        const post = await prisma.post.create({
-          data: {
-            authorId: session.user.id as string,
-            caption: caption as string,
-            mediaUrl,
-            mediaType: (media as { type: string }).type
-          }
-        });
-
-        updateTag("posts");
-
-        return { success: true, post };
-      } catch (error) {
-        console.error("Error creating post:", error);
-        return { success: false, error: "Failed to create post." };
-      }
-    } catch (error) {
-      console.error("Error loading media:", error);
-      return { success: false, error: "Failed to load media to cloudinary." };
-    }
-  } else {
-    return { success: false, error: "Caption or media is required." };
   }
 }
 
@@ -144,7 +145,7 @@ export async function updatePost(
         });
 
         // render fresh posts from `getPosts`
-        updateTag("posts");
+        updateTag(`posts-${session.user.id}`);
 
         // render fresh post from `getPost`
         updateTag(`post-${postId}`);
@@ -179,7 +180,7 @@ export async function deletePost(_prevState: PostState, postId: string) {
       }
     });
 
-    updateTag("posts");
+    updateTag(`posts-${session.user.id}`);
 
     return { success: true };
   } catch (error) {
