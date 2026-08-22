@@ -6,19 +6,9 @@ import {
   getReposts
 } from "../lib/actions/repost";
 import { prisma } from "../lib/prisma";
-import { Post } from "../utils/type";
+import { Post, Repost } from "../utils/type";
 
-interface Res {
-  success: boolean;
-  reposts?: Repost[];
-}
 
-interface Repost {
-  id: string;
-  post: {
-    caption: string;
-  };
-}
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -93,7 +83,7 @@ describe("Post", () => {
     expect(res?.post?._count?.reposts).toBe(0);
   });
 
-  it("Should get reposts of author", async () => {
+  it("Should get user bookmarks", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
@@ -111,14 +101,14 @@ describe("Post", () => {
       (await createPost(null, formDataTwo)) as { post: { id: string } }
     ).post?.id as string;
 
-    ((await createRepost(null, postId)) as { repost: Repost })?.repost?.id;
-    ((await createRepost(null, postIdTwo)) as { repost: Repost })?.repost?.id;
+    await createRepost(null, postId)
+    await createRepost(null, postIdTwo)
 
     // Action
     const res = await getReposts(null);
 
     // Assert
-    expect((res as Res).success).toBeTruthy();
-    expect((res as Res).reposts).toHaveLength(2);
+    expect(res?.success).toBeTruthy();
+    expect(res?.reposts).toHaveLength(2);
   });
 });

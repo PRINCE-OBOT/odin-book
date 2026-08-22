@@ -11,6 +11,14 @@ export interface Post {
   createdAt: Date;
 }
 
+export interface Repost {
+ id: string; 
+}
+
+export interface Bookmark {
+ id: string; 
+}
+
 export interface PostLike {
   id: string;
   authorId: string;

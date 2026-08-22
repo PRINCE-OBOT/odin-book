@@ -3,18 +3,6 @@ import { createPost, getPost } from "../lib/actions/post";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { prisma } from "../lib/prisma";
 
-interface Res {
-  success: boolean;
-  reposts?: Repost[];
-}
-
-interface Repost {
-  id: string;
-  post: {
-    caption: string;
-  };
-}
-
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
     user: {
@@ -61,7 +49,7 @@ describe("Post", () => {
     const res = await getPost(null, postId);
 
     // Assert
-    expect((res as Res).success).toBeTruthy();
+    expect(res?.success).toBeTruthy();
     expect(res?.post?._count?.likes).toBe(1);
   });
 
