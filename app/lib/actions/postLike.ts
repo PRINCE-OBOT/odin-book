@@ -19,28 +19,16 @@ export async function createPostLike(
   const authorId = session.user.id as string;
 
   try {
-    const [postLike, post] = await prisma.$transaction([
-      prisma.postLike.create({
-        data: {
-          authorId,
-          postId
-        }
-      }),
-      prisma.post.update({
-        where: {
-          id: postId
-        },
-        data: {
-          likeCount: {
-            increment: 1
-          }
-        }
-      })
-    ]);
+    const postLike = await prisma.postLike.create({
+      data: {
+        authorId,
+        postId
+      }
+    });
 
     updateTag(`postLike-${authorId}`);
 
-    return { success: true, postLike, post };
+    return { success: true, postLike };
   } catch (error) {
     console.error("Error creating postLike:", error);
     return { success: false, error: "Failed to create postLike." };
@@ -94,23 +82,11 @@ export async function undoPostLike(
   }
 
   try {
-    await prisma.$transaction([
-      prisma.postLike.delete({
-        where: {
-          id: postLikeId
-        }
-      }),
-      prisma.post.update({
-        where: {
-          id: postId
-        },
-        data: {
-          likeCount: {
-            decrement: 1
-          }
-        }
-      })
-    ]);
+    await prisma.postLike.delete({
+      where: {
+        id: postLikeId
+      }
+    });
 
     updateTag(`postLike-${session.user.id}`);
 

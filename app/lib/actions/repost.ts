@@ -5,7 +5,7 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
-export type RepostState = {} ;
+export type RepostState = {};
 
 export async function createRepost(
   _prevState: null,
@@ -19,28 +19,16 @@ export async function createRepost(
   const authorId = session.user.id as string;
 
   try {
-    const [repost, post] = await prisma.$transaction([
-      prisma.repost.create({
-        data: {
-          authorId,
-          postId
-        }
-      }),
-      prisma.post.update({
-        where: {
-          id: postId
-        },
-        data: {
-          repostCount: {
-            increment: 1
-          }
-        }
-      })
-    ]);
+    const repost = await prisma.repost.create({
+      data: {
+        authorId,
+        postId
+      }
+    });
 
     updateTag(`repost-${authorId}`);
 
-    return { success: true, repost, post };
+    return { success: true, repost };
   } catch (error) {
     console.error("Error creating repost:", error);
     return { success: false, error: "Failed to create repost." };
@@ -112,7 +100,11 @@ export async function getReposts(_prevState: null) {
   }
 }
 
-export async function undoRepost(_prevState: null, repostId: string, postId: string) {
+export async function undoRepost(
+  _prevState: null,
+  repostId: string,
+  postId: string
+) {
   const session = await auth();
   if (!session?.user) {
     return {
@@ -122,27 +114,15 @@ export async function undoRepost(_prevState: null, repostId: string, postId: str
   }
 
   try {
-    const [, post] = await prisma.$transaction([
-      prisma.repost.delete({
-        where: {
-          id: repostId
-        }
-      }),
-      prisma.post.update({
-        where: {
-          id: postId
-        },
-        data: {
-          repostCount: {
-            decrement: 1
-          }
-        }
-      })
-    ]);
+    await prisma.repost.delete({
+      where: {
+        id: repostId
+      }
+    });
 
     updateTag(`reposts-${session.user.id}`);
 
-    return { success: true, post };
+    return { success: true };
   } catch (error) {
     console.error("Failed deleting repost", error);
     return {
