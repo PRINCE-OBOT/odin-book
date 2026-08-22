@@ -54,7 +54,7 @@ describe.skip("Post", () => {
     formData.set("caption", "Test caption updated");
 
     // Action
-    const res = await updatePost(postId, null, formData);
+    const res = await updatePost(null, postId, formData);
 
     // Assert
     expect(res).toEqual({

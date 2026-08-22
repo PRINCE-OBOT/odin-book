@@ -5,10 +5,10 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
-export type CommentState = {} | null;
+export type CommentState = {} ;
 
 export async function createComment(
-  _prevState: CommentState,
+  _prevState: null,
   postId: string,
   formData: FormData
 ): Promise<CommentState> {
@@ -80,7 +80,7 @@ export async function getComments(_prevState: CommentState, postId: string) {
 }
 
 export async function deleteComment(
-  _prevState: CommentState,
+  _prevState: null,
   commentId: string,
   postId: string
 ) {

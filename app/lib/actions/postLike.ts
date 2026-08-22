@@ -5,10 +5,10 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
-export type PostLikeState = {} | null;
+export type PostLikeState = {};
 
 export async function createPostLike(
-  _prevState: PostLikeState,
+  _prevState: null,
   postId: string
 ): Promise<PostLikeState> {
   const session = await auth();
@@ -47,7 +47,7 @@ export async function createPostLike(
   }
 }
 
-export async function getPostLikes(_prevState: PostLikeState) {
+export async function getPostLikes(_prevState: null) {
   ("use cache");
 
   const session = await auth();
@@ -81,7 +81,7 @@ export async function getPostLikes(_prevState: PostLikeState) {
 }
 
 export async function undoPostLike(
-  _prevState: PostLikeState,
+  _prevState: null,
   postLikeId: string,
   postId: string
 ) {

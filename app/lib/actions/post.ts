@@ -5,10 +5,10 @@ import { prisma } from "../prisma";
 import { uploadToCloudinary } from "../cloudinary";
 import { cacheTag, updateTag } from "next/cache";
 
-export type PostState = {} | null;
+export type PostState = {};
 
 export async function createPost(
-  _prevState: PostState,
+  _prevState: null,
   formData: FormData
 ): Promise<PostState> {
   const session = await auth();
@@ -53,7 +53,7 @@ export async function createPost(
   }
 }
 
-export async function getPost(_prevState: PostState, postId: string) {
+export async function getPost(_prevState: null, postId: string) {
   ("use cache");
   cacheTag(`post-${postId}`);
 
@@ -82,7 +82,7 @@ export async function getPost(_prevState: PostState, postId: string) {
   }
 }
 
-export async function getPosts(_prevState: PostState) {
+export async function getPosts(_prevState: null) {
   ("use cache");
 
   const session = await auth();
@@ -113,8 +113,8 @@ export async function getPosts(_prevState: PostState) {
 }
 
 export async function updatePost(
+  _prevState: null,
   postId: string,
-  _prevState: PostState,
   formData: FormData
 ): Promise<PostState> {
   const session = await auth();
@@ -164,7 +164,7 @@ export async function updatePost(
   }
 }
 
-export async function deletePost(_prevState: PostState, postId: string) {
+export async function deletePost(_prevState: null, postId: string) {
   const session = await auth();
   if (!session?.user) {
     return {

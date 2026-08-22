@@ -5,10 +5,10 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
-export type RepostState = {} | null;
+export type RepostState = {} ;
 
 export async function createRepost(
-  _prevState: RepostState,
+  _prevState: null,
   postId: string
 ): Promise<RepostState> {
   const session = await auth();
@@ -47,7 +47,7 @@ export async function createRepost(
   }
 }
 
-export async function getRepost(_prevState: RepostState, repostId: string) {
+export async function getRepost(_prevState: null, repostId: string) {
   ("use cache");
   cacheTag(`repost-${repostId}`);
 
@@ -79,7 +79,7 @@ export async function getRepost(_prevState: RepostState, repostId: string) {
   }
 }
 
-export async function getReposts(_prevState: RepostState) {
+export async function getReposts(_prevState: null) {
   ("use cache");
 
   const session = await auth();
@@ -112,11 +112,7 @@ export async function getReposts(_prevState: RepostState) {
   }
 }
 
-export async function undoRepost(
-  _prevState: RepostState,
-  repostId: string,
-  postId: string
-) {
+export async function undoRepost(_prevState: null, repostId: string, postId: string) {
   const session = await auth();
   if (!session?.user) {
     return {
