@@ -5,6 +5,7 @@ import {
 } from "../lib/actions/comment";
 import { createPost } from "../lib/actions/post";
 import { prisma } from "../lib/prisma";
+import { Comment, Post } from "../utils/type";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -36,7 +37,7 @@ describe("Comment", () => {
     });
   });
 
-  it("Should get comments associated with post", async () => {
+  it("Should increment comment count on post and comment postId must be associated with the post id, after creating comment", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
@@ -48,17 +49,17 @@ describe("Comment", () => {
 
     const formDataComment = new FormData();
     formDataComment.set("content", "Test comment");
-    
+
     // Action
-    await createComment(null, postId, formDataComment);
+    const res = await createComment(null, postId, formDataComment);
 
     // Assert
-    const res = await getComments(null, postId);
-    expect(res.success).toBeTruthy();
-    expect(res.comments).toHaveLength(1);
+    expect((res as { success: boolean }).success).toBeTruthy();
+    expect((res as { comment: Comment })?.comment?.postId).toBe(postId);
+    expect((res as { post: Post })?.post?.commentCount).toBe(1);
   });
 
-  it("Deleted comments associated with posts does not include in post comments", async () => {
+  it("Should decrement comment count on post after deleting comment", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
@@ -72,14 +73,13 @@ describe("Comment", () => {
     formDataComment.set("content", "Test comment");
 
     const commentRes = await createComment(null, postId, formDataComment);
-    const commentId = (commentRes as { comment: { id: string } }).comment.id;
-
+    const commentId = (commentRes as { comment: Comment }).comment.id;
+    
     // Action
-    await deleteComment(null, commentId, postId);
-
+    const res = await deleteComment(null, commentId, postId);
+    
     // Assert
-    const res = await getComments(null, postId);
     expect(res.success).toBeTruthy();
-    expect(res.comments).toHaveLength(0);
+    expect(res.post?.commentCount).toBe(0);
   });
 });

@@ -7,7 +7,6 @@ import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
 export type CommentState = {} | null;
 
-
 export async function createComment(
   _prevState: CommentState,
   postId: string,
@@ -22,17 +21,29 @@ export async function createComment(
 
   if (content) {
     try {
-      const comment = await prisma.comment.create({
-        data: {
-          postId,
-          content: content as string
-        }
-      });
+      const [comment, post] = await prisma.$transaction([
+        prisma.comment.create({
+          data: {
+            postId,
+            content: content as string
+          }
+        }),
+        prisma.post.update({
+          where: {
+            id: postId
+          },
+          data: {
+            commentCount: {
+              increment: 1
+            }
+          }
+        })
+      ]);
 
       // Update tag so on page reload the post get fresh comments from `getComments`
       updateTag(`comments-${postId}`);
 
-      return { success: true, comment };
+      return { success: true, comment, post };
     } catch (error) {
       console.error("Error creating comment:", error);
       return { success: false, error: "Failed to create comment." };
@@ -82,15 +93,27 @@ export async function deleteComment(
   }
 
   try {
-    await prisma.comment.delete({
-      where: {
-        id: commentId
-      }
-    });
+    const [, post] = await prisma.$transaction([
+      prisma.comment.delete({
+        where: {
+          id: commentId
+        }
+      }),
+      prisma.post.update({
+        where: {
+          id: postId
+        },
+        data: {
+          commentCount: {
+            decrement: 1
+          }
+        }
+      })
+    ]);
 
     cacheTag(`comments-${postId}`);
 
-    return { success: true };
+    return { success: true, post };
   } catch (error) {
     console.error("Failed deleting comment", error);
     return {
