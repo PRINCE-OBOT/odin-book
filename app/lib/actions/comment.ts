@@ -31,6 +31,8 @@ export async function createComment(
 
       // Update tag so on page reload the post get fresh comments from `getComments`
       updateTag(`comments-${postId}`);
+          updateTag('for-you-post');
+
 
       return { success: true, comment };
     } catch (error) {
@@ -53,6 +55,9 @@ export async function getComments(_prevState: null, postId: string) {
 
   try {
     const comments = await prisma.comment.findMany({
+            orderBy: {
+        createdAt: 'asc'
+      },
       where: {
         postId
       },
@@ -110,7 +115,9 @@ export async function deleteComment(
     // e.g, By marking the `comments-post1` as stale
     // So when you get comments belonging to a post
     // `comments-post1` tag will return a fresh
-    cacheTag(`comments-${postId}`);
+    updateTag(`comments-${postId}`);
+        updateTag('for-you-post');
+
 
     return { success: true };
   } catch (error) {

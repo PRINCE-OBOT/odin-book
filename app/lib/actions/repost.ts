@@ -49,6 +49,7 @@ export async function getRepost(_prevState: null, repostId: string) {
 
   try {
     const repost = await prisma.repost.findUnique({
+  
       where: {
         id: repostId
       },
@@ -82,6 +83,9 @@ export async function getReposts(_prevState: null) {
 
   try {
     const reposts = await prisma.repost.findMany({
+            orderBy: {
+        createdAt: 'asc'
+      },
       where: {
         authorId: session.user.id
       },

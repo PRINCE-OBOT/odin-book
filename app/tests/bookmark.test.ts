@@ -1,12 +1,7 @@
 import { createBookmark, getBookmarks, undoBookmark } from "../lib/actions/bookmark";
 import { createPost, getPost } from "../lib/actions/post";
-import {
-  createRepost,
-  undoRepost,
-  getReposts
-} from "../lib/actions/repost";
 import { prisma } from "../lib/prisma";
-import { Bookmark, Post, Repost } from "../utils/type";
+import { Bookmark } from "../utils/type";
 
 
 
@@ -83,7 +78,7 @@ describe("Post", () => {
     expect(res?.post?._count?.bookmarks).toBe(0);
   });
 
-  it("Should get user bookmarks", async () => {
+  it("Should bookmarks of user", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");

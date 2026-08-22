@@ -1,5 +1,6 @@
 export interface Post {
   id: string;
+  authorId: string;
   caption: string;
   mediaUrl: string | null;
   mediaType: string | null;
@@ -7,7 +8,6 @@ export interface Post {
   bookmarks: [];
   likes: [];
   _count: { comments: number; likes: number; reposts: number, bookmarks: number };
-  authorId: string;
   createdAt: Date;
 }
 

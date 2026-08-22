@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { uploadToCloudinary } from "../cloudinary";
 import { cacheTag, updateTag } from "next/cache";
+import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
 export type PostState = {};
 
@@ -38,6 +39,8 @@ export async function createPost(
         });
 
         updateTag(`posts-${session.user.id}`);
+        updateTag('for-you-post');
+
 
         return { success: true, post };
       } catch (error) {
@@ -128,8 +131,67 @@ export async function getPosts(_prevState: null) {
 
   try {
     const posts = await prisma.post.findMany({
+            orderBy: {
+        createdAt: 'asc'
+      },
       where: {
         authorId
+      },
+      include: {
+        _count: {
+          select: {
+            comments: true,
+            likes: true,
+            reposts: true,
+            bookmarks: true
+          }
+        },
+        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+        comments: {
+          where: { authorId },
+          select: { id: true }
+        },
+        likes: {
+          where: { authorId },
+          select: { id: true }
+        },
+        reposts: {
+          where: { authorId },
+          select: { id: true }
+        },
+        bookmarks: {
+          where: { authorId },
+          select: { id: true }
+        }
+      }
+    });
+
+    return { success: true, posts };
+  } catch (error) {
+    console.error("Failed getting posts", error);
+    return {
+      success: false,
+      error: "Failed to get posts."
+    };
+  }
+}
+
+export async function getForYouPosts(_prevState: null) {
+  ("use cache");
+
+  const session = await auth();
+  if (!session?.user) {
+    return { success: false, error: `${LOGGED_IN_MSG} to get for you post.` };
+  }
+
+  cacheTag('for-you-post');
+
+  const authorId = session.user.id;
+
+  try {
+    const posts = await prisma.post.findMany({
+      orderBy: {
+        createdAt: 'asc'
       },
       include: {
         _count: {
@@ -207,6 +269,8 @@ export async function updatePost(
 
         // render fresh post from `getPost`
         updateTag(`post-${postId}`);
+        updateTag('for-you-post');
+
 
         return { success: true, post };
       } catch (error) {
@@ -239,6 +303,8 @@ export async function deletePost(_prevState: null, postId: string) {
     });
 
     updateTag(`posts-${session.user.id}`);
+    updateTag('for-you-post');
+
 
     return { success: true };
   } catch (error) {

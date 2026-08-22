@@ -1,12 +1,12 @@
 import {
   createPost,
   deletePost,
+  getForYouPosts,
   getPost,
   getPosts,
   updatePost
 } from "../lib/actions/post";
 import { prisma } from "../lib/prisma";
-import type { Post } from "@/app/utils/type";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -28,7 +28,7 @@ vi.mock("next/cache", () => ({
   cacheTag: vi.fn()
 }));
 
-describe.skip("Post", () => {
+describe("User Post", () => {
   beforeEach(async () => {
     await prisma.user.create({
       data: {
@@ -36,6 +36,7 @@ describe.skip("Post", () => {
         email: "john@example.com"
       }
     });
+    
   });
 
   it("Should update a post after creation", async () => {
@@ -110,24 +111,16 @@ describe.skip("Post", () => {
     expect(res?.post?.caption).toBe("Test caption");
   });
 
-  it("Get posts", async () => {
+  it("Get user posts", async () => {
     //  Arrange
     const formData = new FormData();
     const formDataTwo = new FormData();
 
-    const fiveMB = 5 * 1024 * 1024;
-
     formData.set("caption", "Test caption");
-    formData.set(
-      "media",
-      new File([new Uint8Array(fiveMB)], "test.png", { type: "image/png" })
-    );
-
+    formData.set( "media", '');
+    
     formDataTwo.set("caption", "Test caption two");
-    formDataTwo.set(
-      "media",
-      new File([new Uint8Array(fiveMB)], "test_two.png", { type: "image/png" })
-    );
+    formDataTwo.set( "media", '');
 
     await createPost(null, formData);
     await createPost(null, formDataTwo);
@@ -139,4 +132,51 @@ describe.skip("Post", () => {
     expect(res.success).toBeTruthy();
     expect(res.posts).toHaveLength(2);
   });
+
+  it('Get for you posts', async ()=>{
+    // Arrange
+    const formData = new FormData();
+    const formDataTwo = new FormData();
+
+    formData.set("caption", "Test caption");
+    formData.set( "media", '');
+    
+    formDataTwo.set("caption", "Test caption two");
+    formDataTwo.set( "media", '');
+
+    const fn  = await import("../lib/actions/post")
+    await fn.createPost(null, formData);
+
+    vi.doMock("@/auth", () => ({
+      auth: vi.fn().mockResolvedValue({
+        user: {
+          id: "user-id-two",
+          email: "grace@example.com"
+        }
+      })
+    }));
+    
+    await prisma.user.create({
+      data: {
+        id: "user-id-two",
+        email: "grace@example.com"
+      }
+    });
+
+    // Resetting the modules ensure that auth in `fn2.createPost` doesn't resolve to the old auth.session.id (user-id) value
+    // Hence it use (user-id-two), the new mock resolve value
+    vi.resetModules()
+    
+    const fn2  = await import("../lib/actions/post")
+    await fn2.createPost(null, formDataTwo);
+    
+    // Action
+    const res = await getForYouPosts(null)
+
+    // Assert
+    expect(res?.success).toBeTruthy()
+    const [post1, post2] = res.posts as {authorId: string}[]
+    expect(post1.authorId).toBe('user-id')
+    expect(post2.authorId).toBe('user-id-two')
+  })
 });

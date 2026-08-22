@@ -2,11 +2,10 @@ import { createPost, getPost } from "../lib/actions/post";
 import {
   createRepost,
   undoRepost,
-  getRepost,
   getReposts
 } from "../lib/actions/repost";
 import { prisma } from "../lib/prisma";
-import { Post, Repost } from "../utils/type";
+import {  Repost } from "../utils/type";
 
 
 
@@ -83,7 +82,7 @@ describe("Post", () => {
     expect(res?.post?._count?.reposts).toBe(0);
   });
 
-  it("Should get user bookmarks", async () => {
+  it("Should reposts of user", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");

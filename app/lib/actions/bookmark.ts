@@ -84,6 +84,9 @@ export async function getBookmarks(_prevState: null) {
 
   try {
     const bookmarks = await prisma.bookmark.findMany({
+            orderBy: {
+        createdAt: 'asc'
+      },
       where: {
         authorId
       },
