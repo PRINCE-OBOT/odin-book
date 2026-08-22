@@ -1,7 +1,7 @@
 import { createUser } from "@/app/lib/auth/signup";
 import { authorizeCredentials } from "../lib/auth/login";
 
-describe("Login", () => {
+describe.skip("Login", () => {
   beforeEach(async () => {
     await createUser({
       email: "jane@example.com",

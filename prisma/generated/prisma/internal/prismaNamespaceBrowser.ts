@@ -118,6 +118,8 @@ export const PostScalarFieldEnum = {
   mediaUrl: 'mediaUrl',
   mediaType: 'mediaType',
   likeCount: 'likeCount',
+  repostCount: 'repostCount',
+  commentCount: 'commentCount',
   authorId: 'authorId',
   createdAt: 'createdAt'
 } as const
@@ -149,6 +151,7 @@ export const CommentScalarFieldEnum = {
   id: 'id',
   content: 'content',
   postId: 'postId',
+  likeCount: 'likeCount',
   createdAt: 'createdAt'
 } as const
 

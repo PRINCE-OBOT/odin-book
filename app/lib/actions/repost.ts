@@ -19,19 +19,28 @@ export async function createRepost(
   const authorId = session.user.id as string;
 
   try {
-    const repost = await prisma.repost.create({
-      data: {
-        authorId,
-        postId
-      },
-      include: {
-        post: true
-      }
-    });
+    const [repost, post] = await prisma.$transaction([
+      prisma.repost.create({
+        data: {
+          authorId,
+          postId
+        }
+      }),
+      prisma.post.update({
+        where: {
+          id: postId
+        },
+        data: {
+          repostCount: {
+            increment: 1
+          }
+        }
+      })
+    ]);
 
     updateTag(`repost-${authorId}`);
 
-    return { success: true, repost };
+    return { success: true, repost, post };
   } catch (error) {
     console.error("Error creating repost:", error);
     return { success: false, error: "Failed to create repost." };
@@ -103,7 +112,11 @@ export async function getReposts(_prevState: RepostState) {
   }
 }
 
-export async function undoRepost(_prevState: RepostState, repostId: string) {
+export async function undoRepost(
+  _prevState: RepostState,
+  repostId: string,
+  postId: string
+) {
   const session = await auth();
   if (!session?.user) {
     return {
@@ -113,15 +126,27 @@ export async function undoRepost(_prevState: RepostState, repostId: string) {
   }
 
   try {
-    await prisma.repost.delete({
-      where: {
-        id: repostId
-      }
-    });
+    const [, post] = await prisma.$transaction([
+      prisma.repost.delete({
+        where: {
+          id: repostId
+        }
+      }),
+      prisma.post.update({
+        where: {
+          id: postId
+        },
+        data: {
+          repostCount: {
+            decrement: 1
+          }
+        }
+      })
+    ]);
 
     updateTag(`reposts-${session.user.id}`);
 
-    return { success: true };
+    return { success: true, post };
   } catch (error) {
     console.error("Failed deleting repost", error);
     return {

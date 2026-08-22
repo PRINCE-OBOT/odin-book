@@ -4,6 +4,7 @@ export interface Post {
   mediaUrl: string | null;
   mediaType: string | null;
   likeCount: number;
+  repostCount: number;
   authorId: string;
   createdAt: Date;
 }

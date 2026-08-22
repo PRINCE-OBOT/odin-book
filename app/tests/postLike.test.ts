@@ -1,12 +1,6 @@
 import { PostLike } from "@/prisma/generated/prisma/client";
 import { createPost, deletePost, getPost, getPosts } from "../lib/actions/post";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
-import {
-  createRepost,
-  undoRepost,
-  getRepost,
-  getReposts
-} from "../lib/actions/repost";
 import { prisma } from "../lib/prisma";
 import type { Post } from "../utils/type";
 
@@ -72,7 +66,7 @@ describe("Post", () => {
     expect((res as { post: Post })?.post?.likeCount).toBe(1);
   });
 
-  it.only("Should decrement post like count", async () => {
+  it("Should decrement post like count", async () => {
     // Arrange
     const formData = new FormData();
 
@@ -83,8 +77,10 @@ describe("Post", () => {
       (await createPost(null, formData)) as { post: { id: string } }
     ).post?.id as string;
 
-    const postLikeId = ((await createPostLike(null, postId)) as {postLike: PostLike})?.postLike.id;
-    
+    const postLikeId = (
+      (await createPostLike(null, postId)) as { postLike: PostLike }
+    )?.postLike.id;
+
     // Action
     await undoPostLike(null, postLikeId, postId);
     const res = await getPost(null, postId);
