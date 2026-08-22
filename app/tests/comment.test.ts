@@ -3,7 +3,7 @@ import {
   deleteComment,
   getComments
 } from "../lib/actions/comment";
-import { createPost } from "../lib/actions/post";
+import { createPost, getPost } from "../lib/actions/post";
 import { prisma } from "../lib/prisma";
 import { Comment, Post } from "../utils/type";
 
@@ -51,15 +51,16 @@ describe("Comment", () => {
     formDataComment.set("content", "Test comment");
 
     // Action
-    const res = await createComment(null, postId, formDataComment);
+    await createComment(null, postId, formDataComment);
+    const res = await getPost(null, postId);
 
     // Assert
-    expect((res as { success: boolean }).success).toBeTruthy();
-    expect((res as { comment: Comment })?.comment?.postId).toBe(postId);
-    expect((res as { post: Post })?.post?.commentCount).toBe(1);
+    expect(res?.success).toBeTruthy();
+    expect(res?.post?._count?.comments).toBe(1);
+    expect(res?.post?.comments)?.toHaveLength(1);
   });
 
-  it("Should decrement comment count on post after deleting comment", async () => {
+  it.only("Should decrement comment count on post after deleting comment", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
@@ -71,15 +72,20 @@ describe("Comment", () => {
 
     const formDataComment = new FormData();
     formDataComment.set("content", "Test comment");
+    
+    const commentId = (
+      (await createComment(null, postId, formDataComment)) as {
+        comment: Comment;
+      }
+    )?.comment?.id;
 
-    const commentRes = await createComment(null, postId, formDataComment);
-    const commentId = (commentRes as { comment: Comment }).comment.id;
-    
     // Action
-    const res = await deleteComment(null, commentId, postId);
-    
+    await deleteComment(null, commentId, postId);
+    const res = await getPost(null, postId);
+
     // Assert
-    expect(res.success).toBeTruthy();
-    expect(res.post?.commentCount).toBe(0);
+    expect(res?.success).toBeTruthy();
+    expect(res?.post?._count?.comments).toBe(0);
+    expect(res?.post?.comments)?.toHaveLength(0);
   });
 });

@@ -1169,9 +1169,6 @@ export const PostScalarFieldEnum = {
   caption: 'caption',
   mediaUrl: 'mediaUrl',
   mediaType: 'mediaType',
-  likeCount: 'likeCount',
-  repostCount: 'repostCount',
-  commentCount: 'commentCount',
   authorId: 'authorId',
   createdAt: 'createdAt'
 } as const
@@ -1202,8 +1199,8 @@ export type PostLikeScalarFieldEnum = (typeof PostLikeScalarFieldEnum)[keyof typ
 export const CommentScalarFieldEnum = {
   id: 'id',
   content: 'content',
+  authorId: 'authorId',
   postId: 'postId',
-  likeCount: 'likeCount',
   createdAt: 'createdAt'
 } as const
 
@@ -1212,6 +1209,7 @@ export type CommentScalarFieldEnum = (typeof CommentScalarFieldEnum)[keyof typeo
 
 export const CommentLikeScalarFieldEnum = {
   id: 'id',
+  authorId: 'authorId',
   commentId: 'commentId'
 } as const
 
@@ -1221,6 +1219,7 @@ export type CommentLikeScalarFieldEnum = (typeof CommentLikeScalarFieldEnum)[key
 export const BookmarkScalarFieldEnum = {
   id: 'id',
   authorId: 'authorId',
+  postId: 'postId',
   createdAt: 'createdAt'
 } as const
 

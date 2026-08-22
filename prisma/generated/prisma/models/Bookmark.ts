@@ -27,18 +27,21 @@ export type AggregateBookmark = {
 export type BookmarkMinAggregateOutputType = {
   id: string | null
   authorId: string | null
+  postId: string | null
   createdAt: Date | null
 }
 
 export type BookmarkMaxAggregateOutputType = {
   id: string | null
   authorId: string | null
+  postId: string | null
   createdAt: Date | null
 }
 
 export type BookmarkCountAggregateOutputType = {
   id: number
   authorId: number
+  postId: number
   createdAt: number
   _all: number
 }
@@ -47,18 +50,21 @@ export type BookmarkCountAggregateOutputType = {
 export type BookmarkMinAggregateInputType = {
   id?: true
   authorId?: true
+  postId?: true
   createdAt?: true
 }
 
 export type BookmarkMaxAggregateInputType = {
   id?: true
   authorId?: true
+  postId?: true
   createdAt?: true
 }
 
 export type BookmarkCountAggregateInputType = {
   id?: true
   authorId?: true
+  postId?: true
   createdAt?: true
   _all?: true
 }
@@ -138,6 +144,7 @@ export type BookmarkGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type BookmarkGroupByOutputType = {
   id: string
   authorId: string
+  postId: string
   createdAt: Date
   _count: BookmarkCountAggregateOutputType | null
   _min: BookmarkMinAggregateOutputType | null
@@ -165,13 +172,19 @@ export type BookmarkWhereInput = {
   NOT?: Prisma.BookmarkWhereInput | Prisma.BookmarkWhereInput[]
   id?: Prisma.StringFilter<"Bookmark"> | string
   authorId?: Prisma.StringFilter<"Bookmark"> | string
+  postId?: Prisma.StringFilter<"Bookmark"> | string
   createdAt?: Prisma.DateTimeFilter<"Bookmark"> | Date | string
+  author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
 }
 
 export type BookmarkOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
+  postId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  author?: Prisma.UserOrderByWithRelationInput
+  post?: Prisma.PostOrderByWithRelationInput
 }
 
 export type BookmarkWhereUniqueInput = Prisma.AtLeast<{
@@ -180,12 +193,16 @@ export type BookmarkWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.BookmarkWhereInput[]
   NOT?: Prisma.BookmarkWhereInput | Prisma.BookmarkWhereInput[]
   authorId?: Prisma.StringFilter<"Bookmark"> | string
+  postId?: Prisma.StringFilter<"Bookmark"> | string
   createdAt?: Prisma.DateTimeFilter<"Bookmark"> | Date | string
+  author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
 }, "id">
 
 export type BookmarkOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
+  postId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.BookmarkCountOrderByAggregateInput
   _max?: Prisma.BookmarkMaxOrderByAggregateInput
@@ -198,67 +215,304 @@ export type BookmarkScalarWhereWithAggregatesInput = {
   NOT?: Prisma.BookmarkScalarWhereWithAggregatesInput | Prisma.BookmarkScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Bookmark"> | string
   authorId?: Prisma.StringWithAggregatesFilter<"Bookmark"> | string
+  postId?: Prisma.StringWithAggregatesFilter<"Bookmark"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Bookmark"> | Date | string
 }
 
 export type BookmarkCreateInput = {
   id?: string
-  authorId: string
   createdAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutBookmarksInput
+  post: Prisma.PostCreateNestedOneWithoutBookmarksInput
 }
 
 export type BookmarkUncheckedCreateInput = {
   id?: string
   authorId: string
+  postId: string
   createdAt?: Date | string
 }
 
 export type BookmarkUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutBookmarksNestedInput
+  post?: Prisma.PostUpdateOneRequiredWithoutBookmarksNestedInput
 }
 
 export type BookmarkUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BookmarkCreateManyInput = {
   id?: string
   authorId: string
+  postId: string
   createdAt?: Date | string
 }
 
 export type BookmarkUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BookmarkUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BookmarkListRelationFilter = {
+  every?: Prisma.BookmarkWhereInput
+  some?: Prisma.BookmarkWhereInput
+  none?: Prisma.BookmarkWhereInput
+}
+
+export type BookmarkOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type BookmarkCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
+  postId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type BookmarkMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
+  postId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type BookmarkMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
+  postId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type BookmarkCreateNestedManyWithoutAuthorInput = {
+  create?: Prisma.XOR<Prisma.BookmarkCreateWithoutAuthorInput, Prisma.BookmarkUncheckedCreateWithoutAuthorInput> | Prisma.BookmarkCreateWithoutAuthorInput[] | Prisma.BookmarkUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.BookmarkCreateOrConnectWithoutAuthorInput | Prisma.BookmarkCreateOrConnectWithoutAuthorInput[]
+  createMany?: Prisma.BookmarkCreateManyAuthorInputEnvelope
+  connect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+}
+
+export type BookmarkUncheckedCreateNestedManyWithoutAuthorInput = {
+  create?: Prisma.XOR<Prisma.BookmarkCreateWithoutAuthorInput, Prisma.BookmarkUncheckedCreateWithoutAuthorInput> | Prisma.BookmarkCreateWithoutAuthorInput[] | Prisma.BookmarkUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.BookmarkCreateOrConnectWithoutAuthorInput | Prisma.BookmarkCreateOrConnectWithoutAuthorInput[]
+  createMany?: Prisma.BookmarkCreateManyAuthorInputEnvelope
+  connect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+}
+
+export type BookmarkUpdateManyWithoutAuthorNestedInput = {
+  create?: Prisma.XOR<Prisma.BookmarkCreateWithoutAuthorInput, Prisma.BookmarkUncheckedCreateWithoutAuthorInput> | Prisma.BookmarkCreateWithoutAuthorInput[] | Prisma.BookmarkUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.BookmarkCreateOrConnectWithoutAuthorInput | Prisma.BookmarkCreateOrConnectWithoutAuthorInput[]
+  upsert?: Prisma.BookmarkUpsertWithWhereUniqueWithoutAuthorInput | Prisma.BookmarkUpsertWithWhereUniqueWithoutAuthorInput[]
+  createMany?: Prisma.BookmarkCreateManyAuthorInputEnvelope
+  set?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  disconnect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  delete?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  connect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  update?: Prisma.BookmarkUpdateWithWhereUniqueWithoutAuthorInput | Prisma.BookmarkUpdateWithWhereUniqueWithoutAuthorInput[]
+  updateMany?: Prisma.BookmarkUpdateManyWithWhereWithoutAuthorInput | Prisma.BookmarkUpdateManyWithWhereWithoutAuthorInput[]
+  deleteMany?: Prisma.BookmarkScalarWhereInput | Prisma.BookmarkScalarWhereInput[]
+}
+
+export type BookmarkUncheckedUpdateManyWithoutAuthorNestedInput = {
+  create?: Prisma.XOR<Prisma.BookmarkCreateWithoutAuthorInput, Prisma.BookmarkUncheckedCreateWithoutAuthorInput> | Prisma.BookmarkCreateWithoutAuthorInput[] | Prisma.BookmarkUncheckedCreateWithoutAuthorInput[]
+  connectOrCreate?: Prisma.BookmarkCreateOrConnectWithoutAuthorInput | Prisma.BookmarkCreateOrConnectWithoutAuthorInput[]
+  upsert?: Prisma.BookmarkUpsertWithWhereUniqueWithoutAuthorInput | Prisma.BookmarkUpsertWithWhereUniqueWithoutAuthorInput[]
+  createMany?: Prisma.BookmarkCreateManyAuthorInputEnvelope
+  set?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  disconnect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  delete?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  connect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  update?: Prisma.BookmarkUpdateWithWhereUniqueWithoutAuthorInput | Prisma.BookmarkUpdateWithWhereUniqueWithoutAuthorInput[]
+  updateMany?: Prisma.BookmarkUpdateManyWithWhereWithoutAuthorInput | Prisma.BookmarkUpdateManyWithWhereWithoutAuthorInput[]
+  deleteMany?: Prisma.BookmarkScalarWhereInput | Prisma.BookmarkScalarWhereInput[]
+}
+
+export type BookmarkCreateNestedManyWithoutPostInput = {
+  create?: Prisma.XOR<Prisma.BookmarkCreateWithoutPostInput, Prisma.BookmarkUncheckedCreateWithoutPostInput> | Prisma.BookmarkCreateWithoutPostInput[] | Prisma.BookmarkUncheckedCreateWithoutPostInput[]
+  connectOrCreate?: Prisma.BookmarkCreateOrConnectWithoutPostInput | Prisma.BookmarkCreateOrConnectWithoutPostInput[]
+  createMany?: Prisma.BookmarkCreateManyPostInputEnvelope
+  connect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+}
+
+export type BookmarkUncheckedCreateNestedManyWithoutPostInput = {
+  create?: Prisma.XOR<Prisma.BookmarkCreateWithoutPostInput, Prisma.BookmarkUncheckedCreateWithoutPostInput> | Prisma.BookmarkCreateWithoutPostInput[] | Prisma.BookmarkUncheckedCreateWithoutPostInput[]
+  connectOrCreate?: Prisma.BookmarkCreateOrConnectWithoutPostInput | Prisma.BookmarkCreateOrConnectWithoutPostInput[]
+  createMany?: Prisma.BookmarkCreateManyPostInputEnvelope
+  connect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+}
+
+export type BookmarkUpdateManyWithoutPostNestedInput = {
+  create?: Prisma.XOR<Prisma.BookmarkCreateWithoutPostInput, Prisma.BookmarkUncheckedCreateWithoutPostInput> | Prisma.BookmarkCreateWithoutPostInput[] | Prisma.BookmarkUncheckedCreateWithoutPostInput[]
+  connectOrCreate?: Prisma.BookmarkCreateOrConnectWithoutPostInput | Prisma.BookmarkCreateOrConnectWithoutPostInput[]
+  upsert?: Prisma.BookmarkUpsertWithWhereUniqueWithoutPostInput | Prisma.BookmarkUpsertWithWhereUniqueWithoutPostInput[]
+  createMany?: Prisma.BookmarkCreateManyPostInputEnvelope
+  set?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  disconnect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  delete?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  connect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  update?: Prisma.BookmarkUpdateWithWhereUniqueWithoutPostInput | Prisma.BookmarkUpdateWithWhereUniqueWithoutPostInput[]
+  updateMany?: Prisma.BookmarkUpdateManyWithWhereWithoutPostInput | Prisma.BookmarkUpdateManyWithWhereWithoutPostInput[]
+  deleteMany?: Prisma.BookmarkScalarWhereInput | Prisma.BookmarkScalarWhereInput[]
+}
+
+export type BookmarkUncheckedUpdateManyWithoutPostNestedInput = {
+  create?: Prisma.XOR<Prisma.BookmarkCreateWithoutPostInput, Prisma.BookmarkUncheckedCreateWithoutPostInput> | Prisma.BookmarkCreateWithoutPostInput[] | Prisma.BookmarkUncheckedCreateWithoutPostInput[]
+  connectOrCreate?: Prisma.BookmarkCreateOrConnectWithoutPostInput | Prisma.BookmarkCreateOrConnectWithoutPostInput[]
+  upsert?: Prisma.BookmarkUpsertWithWhereUniqueWithoutPostInput | Prisma.BookmarkUpsertWithWhereUniqueWithoutPostInput[]
+  createMany?: Prisma.BookmarkCreateManyPostInputEnvelope
+  set?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  disconnect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  delete?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  connect?: Prisma.BookmarkWhereUniqueInput | Prisma.BookmarkWhereUniqueInput[]
+  update?: Prisma.BookmarkUpdateWithWhereUniqueWithoutPostInput | Prisma.BookmarkUpdateWithWhereUniqueWithoutPostInput[]
+  updateMany?: Prisma.BookmarkUpdateManyWithWhereWithoutPostInput | Prisma.BookmarkUpdateManyWithWhereWithoutPostInput[]
+  deleteMany?: Prisma.BookmarkScalarWhereInput | Prisma.BookmarkScalarWhereInput[]
+}
+
+export type BookmarkCreateWithoutAuthorInput = {
+  id?: string
+  createdAt?: Date | string
+  post: Prisma.PostCreateNestedOneWithoutBookmarksInput
+}
+
+export type BookmarkUncheckedCreateWithoutAuthorInput = {
+  id?: string
+  postId: string
+  createdAt?: Date | string
+}
+
+export type BookmarkCreateOrConnectWithoutAuthorInput = {
+  where: Prisma.BookmarkWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookmarkCreateWithoutAuthorInput, Prisma.BookmarkUncheckedCreateWithoutAuthorInput>
+}
+
+export type BookmarkCreateManyAuthorInputEnvelope = {
+  data: Prisma.BookmarkCreateManyAuthorInput | Prisma.BookmarkCreateManyAuthorInput[]
+  skipDuplicates?: boolean
+}
+
+export type BookmarkUpsertWithWhereUniqueWithoutAuthorInput = {
+  where: Prisma.BookmarkWhereUniqueInput
+  update: Prisma.XOR<Prisma.BookmarkUpdateWithoutAuthorInput, Prisma.BookmarkUncheckedUpdateWithoutAuthorInput>
+  create: Prisma.XOR<Prisma.BookmarkCreateWithoutAuthorInput, Prisma.BookmarkUncheckedCreateWithoutAuthorInput>
+}
+
+export type BookmarkUpdateWithWhereUniqueWithoutAuthorInput = {
+  where: Prisma.BookmarkWhereUniqueInput
+  data: Prisma.XOR<Prisma.BookmarkUpdateWithoutAuthorInput, Prisma.BookmarkUncheckedUpdateWithoutAuthorInput>
+}
+
+export type BookmarkUpdateManyWithWhereWithoutAuthorInput = {
+  where: Prisma.BookmarkScalarWhereInput
+  data: Prisma.XOR<Prisma.BookmarkUpdateManyMutationInput, Prisma.BookmarkUncheckedUpdateManyWithoutAuthorInput>
+}
+
+export type BookmarkScalarWhereInput = {
+  AND?: Prisma.BookmarkScalarWhereInput | Prisma.BookmarkScalarWhereInput[]
+  OR?: Prisma.BookmarkScalarWhereInput[]
+  NOT?: Prisma.BookmarkScalarWhereInput | Prisma.BookmarkScalarWhereInput[]
+  id?: Prisma.StringFilter<"Bookmark"> | string
+  authorId?: Prisma.StringFilter<"Bookmark"> | string
+  postId?: Prisma.StringFilter<"Bookmark"> | string
+  createdAt?: Prisma.DateTimeFilter<"Bookmark"> | Date | string
+}
+
+export type BookmarkCreateWithoutPostInput = {
+  id?: string
+  createdAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutBookmarksInput
+}
+
+export type BookmarkUncheckedCreateWithoutPostInput = {
+  id?: string
+  authorId: string
+  createdAt?: Date | string
+}
+
+export type BookmarkCreateOrConnectWithoutPostInput = {
+  where: Prisma.BookmarkWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookmarkCreateWithoutPostInput, Prisma.BookmarkUncheckedCreateWithoutPostInput>
+}
+
+export type BookmarkCreateManyPostInputEnvelope = {
+  data: Prisma.BookmarkCreateManyPostInput | Prisma.BookmarkCreateManyPostInput[]
+  skipDuplicates?: boolean
+}
+
+export type BookmarkUpsertWithWhereUniqueWithoutPostInput = {
+  where: Prisma.BookmarkWhereUniqueInput
+  update: Prisma.XOR<Prisma.BookmarkUpdateWithoutPostInput, Prisma.BookmarkUncheckedUpdateWithoutPostInput>
+  create: Prisma.XOR<Prisma.BookmarkCreateWithoutPostInput, Prisma.BookmarkUncheckedCreateWithoutPostInput>
+}
+
+export type BookmarkUpdateWithWhereUniqueWithoutPostInput = {
+  where: Prisma.BookmarkWhereUniqueInput
+  data: Prisma.XOR<Prisma.BookmarkUpdateWithoutPostInput, Prisma.BookmarkUncheckedUpdateWithoutPostInput>
+}
+
+export type BookmarkUpdateManyWithWhereWithoutPostInput = {
+  where: Prisma.BookmarkScalarWhereInput
+  data: Prisma.XOR<Prisma.BookmarkUpdateManyMutationInput, Prisma.BookmarkUncheckedUpdateManyWithoutPostInput>
+}
+
+export type BookmarkCreateManyAuthorInput = {
+  id?: string
+  postId: string
+  createdAt?: Date | string
+}
+
+export type BookmarkUpdateWithoutAuthorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  post?: Prisma.PostUpdateOneRequiredWithoutBookmarksNestedInput
+}
+
+export type BookmarkUncheckedUpdateWithoutAuthorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BookmarkUncheckedUpdateManyWithoutAuthorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  postId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BookmarkCreateManyPostInput = {
+  id?: string
+  authorId: string
+  createdAt?: Date | string
+}
+
+export type BookmarkUpdateWithoutPostInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutBookmarksNestedInput
+}
+
+export type BookmarkUncheckedUpdateWithoutPostInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BookmarkUncheckedUpdateManyWithoutPostInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -266,35 +520,61 @@ export type BookmarkMinOrderByAggregateInput = {
 export type BookmarkSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   authorId?: boolean
+  postId?: boolean
   createdAt?: boolean
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bookmark"]>
 
 export type BookmarkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   authorId?: boolean
+  postId?: boolean
   createdAt?: boolean
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bookmark"]>
 
 export type BookmarkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   authorId?: boolean
+  postId?: boolean
   createdAt?: boolean
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bookmark"]>
 
 export type BookmarkSelectScalar = {
   id?: boolean
   authorId?: boolean
+  postId?: boolean
   createdAt?: boolean
 }
 
-export type BookmarkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authorId" | "createdAt", ExtArgs["result"]["bookmark"]>
+export type BookmarkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authorId" | "postId" | "createdAt", ExtArgs["result"]["bookmark"]>
+export type BookmarkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
+}
+export type BookmarkIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
+}
+export type BookmarkIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
+}
 
 export type $BookmarkPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Bookmark"
-  objects: {}
+  objects: {
+    author: Prisma.$UserPayload<ExtArgs>
+    post: Prisma.$PostPayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     authorId: string
+    postId: string
     createdAt: Date
   }, ExtArgs["result"]["bookmark"]>
   composites: {}
@@ -690,6 +970,8 @@ readonly fields: BookmarkFieldRefs;
  */
 export interface Prisma__BookmarkClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  author<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  post<T extends Prisma.PostDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PostDefaultArgs<ExtArgs>>): Prisma.Prisma__PostClient<runtime.Types.Result.GetResult<Prisma.$PostPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -721,6 +1003,7 @@ export interface Prisma__BookmarkClient<T, Null = never, ExtArgs extends runtime
 export interface BookmarkFieldRefs {
   readonly id: Prisma.FieldRef<"Bookmark", 'String'>
   readonly authorId: Prisma.FieldRef<"Bookmark", 'String'>
+  readonly postId: Prisma.FieldRef<"Bookmark", 'String'>
   readonly createdAt: Prisma.FieldRef<"Bookmark", 'DateTime'>
 }
     
@@ -738,6 +1021,10 @@ export type BookmarkFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the Bookmark
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
   /**
    * Filter, which Bookmark to fetch.
    */
@@ -757,6 +1044,10 @@ export type BookmarkFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensio
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
+  /**
    * Filter, which Bookmark to fetch.
    */
   where: Prisma.BookmarkWhereUniqueInput
@@ -774,6 +1065,10 @@ export type BookmarkFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Omit specific fields from the Bookmark
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
   /**
    * Filter, which Bookmark to fetch.
    */
@@ -823,6 +1118,10 @@ export type BookmarkFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extension
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
+  /**
    * Filter, which Bookmark to fetch.
    */
   where?: Prisma.BookmarkWhereInput
@@ -870,6 +1169,10 @@ export type BookmarkFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the Bookmark
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
   /**
    * Filter, which Bookmarks to fetch.
    */
@@ -919,6 +1222,10 @@ export type BookmarkCreateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
+  /**
    * The data needed to create a Bookmark.
    */
   data: Prisma.XOR<Prisma.BookmarkCreateInput, Prisma.BookmarkUncheckedCreateInput>
@@ -952,6 +1259,10 @@ export type BookmarkCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    */
   data: Prisma.BookmarkCreateManyInput | Prisma.BookmarkCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -966,6 +1277,10 @@ export type BookmarkUpdateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Bookmark
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
   /**
    * The data needed to update a Bookmark.
    */
@@ -1018,6 +1333,10 @@ export type BookmarkUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many Bookmarks to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1032,6 +1351,10 @@ export type BookmarkUpsertArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Bookmark
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
   /**
    * The filter to search for the Bookmark to update in case it exists.
    */
@@ -1058,6 +1381,10 @@ export type BookmarkDeleteArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Bookmark
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
   /**
    * Filter which Bookmark to delete.
    */
@@ -1090,4 +1417,8 @@ export type BookmarkDefaultArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the Bookmark
    */
   omit?: Prisma.BookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
 }

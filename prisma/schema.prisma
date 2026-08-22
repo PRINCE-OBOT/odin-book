@@ -30,6 +30,9 @@ model User {
   accounts      Account[]
   reposts       Repost[]
   postLikes     PostLike[]
+  comments      Comment[]
+  commentLikes  CommentLike[]
+  bookmarks     Bookmark[]
 
   @@index([id, createdAt])
 }
@@ -54,19 +57,17 @@ model Account {
 }
 
 model Post {
-  id           String     @id @default(cuid())
-  caption      String?
-  mediaUrl     String?
-  mediaType    String?
-  likeCount    Int        @default(0)
-  repostCount  Int        @default(0)
-  commentCount Int        @default(0)
-  authorId     String
-  author       User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  createdAt    DateTime   @default(now())
-  reposts      Repost[]
-  postLikes    PostLike[]
-  comments     Comment[]
+  id        String     @id @default(cuid())
+  caption   String?
+  mediaUrl  String?
+  mediaType String?
+  authorId  String
+  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  reposts   Repost[]
+  likes     PostLike[]
+  comments  Comment[]
+  bookmarks Bookmark[]
 
   @@index([authorId, createdAt])
 }
@@ -95,21 +96,24 @@ model PostLike {
 }
 
 model Comment {
-  id        String @id @default(cuid())
-  content   String
-  postId    String
-  post      Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
-  likeCount Int    @default(0)
+  id       String @id @default(cuid())
+  content  String
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  postId   String
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
 
-  likes        PostLike[]
-  createdAt    DateTime      @default(now())
-  commentLikes CommentLike[]
+  likes     CommentLike[]
+  createdAt DateTime      @default(now())
+  postLikes PostLike[]
 
   @@index([postId, createdAt])
 }
 
 model CommentLike {
   id        String  @id @default(cuid())
+  authorId  String
+  author    User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
   commentId String
   comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
 
@@ -119,9 +123,12 @@ model CommentLike {
 model Bookmark {
   id        String   @id @default(cuid())
   authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
-  @@index([authorId])
+  @@index([authorId, createdAt])
 }
 
 model Follow {

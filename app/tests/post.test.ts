@@ -107,7 +107,7 @@ describe.skip("Post", () => {
 
     // Assert
     expect(res.success).toBeTruthy();
-    expect((res.post as Post).caption).toBe("Test caption");
+    expect(res?.post?.caption).toBe("Test caption");
   });
 
   it("Get posts", async () => {

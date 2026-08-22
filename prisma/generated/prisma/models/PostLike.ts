@@ -225,8 +225,8 @@ export type PostLikeScalarWhereWithAggregatesInput = {
 export type PostLikeCreateInput = {
   id?: string
   author: Prisma.UserCreateNestedOneWithoutPostLikesInput
-  post: Prisma.PostCreateNestedOneWithoutPostLikesInput
-  comment?: Prisma.CommentCreateNestedOneWithoutLikesInput
+  post: Prisma.PostCreateNestedOneWithoutLikesInput
+  comment?: Prisma.CommentCreateNestedOneWithoutPostLikesInput
 }
 
 export type PostLikeUncheckedCreateInput = {
@@ -239,8 +239,8 @@ export type PostLikeUncheckedCreateInput = {
 export type PostLikeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostLikesNestedInput
-  post?: Prisma.PostUpdateOneRequiredWithoutPostLikesNestedInput
-  comment?: Prisma.CommentUpdateOneWithoutLikesNestedInput
+  post?: Prisma.PostUpdateOneRequiredWithoutLikesNestedInput
+  comment?: Prisma.CommentUpdateOneWithoutPostLikesNestedInput
 }
 
 export type PostLikeUncheckedUpdateInput = {
@@ -427,8 +427,8 @@ export type PostLikeUncheckedUpdateManyWithoutCommentNestedInput = {
 
 export type PostLikeCreateWithoutAuthorInput = {
   id?: string
-  post: Prisma.PostCreateNestedOneWithoutPostLikesInput
-  comment?: Prisma.CommentCreateNestedOneWithoutLikesInput
+  post: Prisma.PostCreateNestedOneWithoutLikesInput
+  comment?: Prisma.CommentCreateNestedOneWithoutPostLikesInput
 }
 
 export type PostLikeUncheckedCreateWithoutAuthorInput = {
@@ -476,7 +476,7 @@ export type PostLikeScalarWhereInput = {
 export type PostLikeCreateWithoutPostInput = {
   id?: string
   author: Prisma.UserCreateNestedOneWithoutPostLikesInput
-  comment?: Prisma.CommentCreateNestedOneWithoutLikesInput
+  comment?: Prisma.CommentCreateNestedOneWithoutPostLikesInput
 }
 
 export type PostLikeUncheckedCreateWithoutPostInput = {
@@ -514,7 +514,7 @@ export type PostLikeUpdateManyWithWhereWithoutPostInput = {
 export type PostLikeCreateWithoutCommentInput = {
   id?: string
   author: Prisma.UserCreateNestedOneWithoutPostLikesInput
-  post: Prisma.PostCreateNestedOneWithoutPostLikesInput
+  post: Prisma.PostCreateNestedOneWithoutLikesInput
 }
 
 export type PostLikeUncheckedCreateWithoutCommentInput = {
@@ -557,8 +557,8 @@ export type PostLikeCreateManyAuthorInput = {
 
 export type PostLikeUpdateWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  post?: Prisma.PostUpdateOneRequiredWithoutPostLikesNestedInput
-  comment?: Prisma.CommentUpdateOneWithoutLikesNestedInput
+  post?: Prisma.PostUpdateOneRequiredWithoutLikesNestedInput
+  comment?: Prisma.CommentUpdateOneWithoutPostLikesNestedInput
 }
 
 export type PostLikeUncheckedUpdateWithoutAuthorInput = {
@@ -582,7 +582,7 @@ export type PostLikeCreateManyPostInput = {
 export type PostLikeUpdateWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostLikesNestedInput
-  comment?: Prisma.CommentUpdateOneWithoutLikesNestedInput
+  comment?: Prisma.CommentUpdateOneWithoutPostLikesNestedInput
 }
 
 export type PostLikeUncheckedUpdateWithoutPostInput = {
@@ -606,7 +606,7 @@ export type PostLikeCreateManyCommentInput = {
 export type PostLikeUpdateWithoutCommentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostLikesNestedInput
-  post?: Prisma.PostUpdateOneRequiredWithoutPostLikesNestedInput
+  post?: Prisma.PostUpdateOneRequiredWithoutLikesNestedInput
 }
 
 export type PostLikeUncheckedUpdateWithoutCommentInput = {

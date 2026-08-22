@@ -5,7 +5,7 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
-export type CommentState = {} ;
+export type CommentState = {};
 
 export async function createComment(
   _prevState: null,
@@ -21,29 +21,18 @@ export async function createComment(
 
   if (content) {
     try {
-      const [comment, post] = await prisma.$transaction([
-        prisma.comment.create({
-          data: {
-            postId,
-            content: content as string
-          }
-        }),
-        prisma.post.update({
-          where: {
-            id: postId
-          },
-          data: {
-            commentCount: {
-              increment: 1
-            }
-          }
-        })
-      ]);
+      const comment = await prisma.comment.create({
+        data: {
+          authorId: session.user.id as string,
+          postId,
+          content: content as string
+        }
+      });
 
       // Update tag so on page reload the post get fresh comments from `getComments`
       updateTag(`comments-${postId}`);
 
-      return { success: true, comment, post };
+      return { success: true, comment };
     } catch (error) {
       console.error("Error creating comment:", error);
       return { success: false, error: "Failed to create comment." };
@@ -53,7 +42,7 @@ export async function createComment(
   }
 }
 
-export async function getComments(_prevState: CommentState, postId: string) {
+export async function getComments(_prevState: null, postId: string) {
   ("use cache");
   cacheTag(`comments-${postId}`);
 
@@ -66,6 +55,21 @@ export async function getComments(_prevState: CommentState, postId: string) {
     const comments = await prisma.comment.findMany({
       where: {
         postId
+      },
+      include: {
+        _count: {
+          select: {
+            likes: true
+          }
+        },
+        likes: {
+          where: {
+            authorId: session.user.id as string,
+            select: {
+              id: true
+            }
+          }
+        }
       }
     });
 
@@ -93,27 +97,22 @@ export async function deleteComment(
   }
 
   try {
-    const [, post] = await prisma.$transaction([
-      prisma.comment.delete({
-        where: {
-          id: commentId
-        }
-      }),
-      prisma.post.update({
-        where: {
-          id: postId
-        },
-        data: {
-          commentCount: {
-            decrement: 1
-          }
-        }
-      })
-    ]);
+    await prisma.comment.delete({
+      where: {
+        id: commentId
+      }
+    });
 
+    // Why comments-`postId` as tag
+    // Because, user click on post to get comments
+    // So mutating a comment, should return fresh comments
+
+    // e.g, By marking the `comments-post1` as stale
+    // So when you get comments belonging to a post
+    // `comments-post1` tag will return a fresh
     cacheTag(`comments-${postId}`);
 
-    return { success: true, post };
+    return { success: true };
   } catch (error) {
     console.error("Failed deleting comment", error);
     return {

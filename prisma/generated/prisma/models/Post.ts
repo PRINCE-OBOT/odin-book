@@ -20,22 +20,8 @@ export type PostModel = runtime.Types.Result.DefaultSelection<Prisma.$PostPayloa
 
 export type AggregatePost = {
   _count: PostCountAggregateOutputType | null
-  _avg: PostAvgAggregateOutputType | null
-  _sum: PostSumAggregateOutputType | null
   _min: PostMinAggregateOutputType | null
   _max: PostMaxAggregateOutputType | null
-}
-
-export type PostAvgAggregateOutputType = {
-  likeCount: number | null
-  repostCount: number | null
-  commentCount: number | null
-}
-
-export type PostSumAggregateOutputType = {
-  likeCount: number | null
-  repostCount: number | null
-  commentCount: number | null
 }
 
 export type PostMinAggregateOutputType = {
@@ -43,9 +29,6 @@ export type PostMinAggregateOutputType = {
   caption: string | null
   mediaUrl: string | null
   mediaType: string | null
-  likeCount: number | null
-  repostCount: number | null
-  commentCount: number | null
   authorId: string | null
   createdAt: Date | null
 }
@@ -55,9 +38,6 @@ export type PostMaxAggregateOutputType = {
   caption: string | null
   mediaUrl: string | null
   mediaType: string | null
-  likeCount: number | null
-  repostCount: number | null
-  commentCount: number | null
   authorId: string | null
   createdAt: Date | null
 }
@@ -67,35 +47,17 @@ export type PostCountAggregateOutputType = {
   caption: number
   mediaUrl: number
   mediaType: number
-  likeCount: number
-  repostCount: number
-  commentCount: number
   authorId: number
   createdAt: number
   _all: number
 }
 
 
-export type PostAvgAggregateInputType = {
-  likeCount?: true
-  repostCount?: true
-  commentCount?: true
-}
-
-export type PostSumAggregateInputType = {
-  likeCount?: true
-  repostCount?: true
-  commentCount?: true
-}
-
 export type PostMinAggregateInputType = {
   id?: true
   caption?: true
   mediaUrl?: true
   mediaType?: true
-  likeCount?: true
-  repostCount?: true
-  commentCount?: true
   authorId?: true
   createdAt?: true
 }
@@ -105,9 +67,6 @@ export type PostMaxAggregateInputType = {
   caption?: true
   mediaUrl?: true
   mediaType?: true
-  likeCount?: true
-  repostCount?: true
-  commentCount?: true
   authorId?: true
   createdAt?: true
 }
@@ -117,9 +76,6 @@ export type PostCountAggregateInputType = {
   caption?: true
   mediaUrl?: true
   mediaType?: true
-  likeCount?: true
-  repostCount?: true
-  commentCount?: true
   authorId?: true
   createdAt?: true
   _all?: true
@@ -163,18 +119,6 @@ export type PostAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: PostAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: PostSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: PostMinAggregateInputType
@@ -205,8 +149,6 @@ export type PostGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: PostCountAggregateInputType | true
-  _avg?: PostAvgAggregateInputType
-  _sum?: PostSumAggregateInputType
   _min?: PostMinAggregateInputType
   _max?: PostMaxAggregateInputType
 }
@@ -216,14 +158,9 @@ export type PostGroupByOutputType = {
   caption: string | null
   mediaUrl: string | null
   mediaType: string | null
-  likeCount: number
-  repostCount: number
-  commentCount: number
   authorId: string
   createdAt: Date
   _count: PostCountAggregateOutputType | null
-  _avg: PostAvgAggregateOutputType | null
-  _sum: PostSumAggregateOutputType | null
   _min: PostMinAggregateOutputType | null
   _max: PostMaxAggregateOutputType | null
 }
@@ -251,15 +188,13 @@ export type PostWhereInput = {
   caption?: Prisma.StringNullableFilter<"Post"> | string | null
   mediaUrl?: Prisma.StringNullableFilter<"Post"> | string | null
   mediaType?: Prisma.StringNullableFilter<"Post"> | string | null
-  likeCount?: Prisma.IntFilter<"Post"> | number
-  repostCount?: Prisma.IntFilter<"Post"> | number
-  commentCount?: Prisma.IntFilter<"Post"> | number
   authorId?: Prisma.StringFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   reposts?: Prisma.RepostListRelationFilter
-  postLikes?: Prisma.PostLikeListRelationFilter
+  likes?: Prisma.PostLikeListRelationFilter
   comments?: Prisma.CommentListRelationFilter
+  bookmarks?: Prisma.BookmarkListRelationFilter
 }
 
 export type PostOrderByWithRelationInput = {
@@ -267,15 +202,13 @@ export type PostOrderByWithRelationInput = {
   caption?: Prisma.SortOrderInput | Prisma.SortOrder
   mediaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   mediaType?: Prisma.SortOrderInput | Prisma.SortOrder
-  likeCount?: Prisma.SortOrder
-  repostCount?: Prisma.SortOrder
-  commentCount?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   author?: Prisma.UserOrderByWithRelationInput
   reposts?: Prisma.RepostOrderByRelationAggregateInput
-  postLikes?: Prisma.PostLikeOrderByRelationAggregateInput
+  likes?: Prisma.PostLikeOrderByRelationAggregateInput
   comments?: Prisma.CommentOrderByRelationAggregateInput
+  bookmarks?: Prisma.BookmarkOrderByRelationAggregateInput
 }
 
 export type PostWhereUniqueInput = Prisma.AtLeast<{
@@ -286,15 +219,13 @@ export type PostWhereUniqueInput = Prisma.AtLeast<{
   caption?: Prisma.StringNullableFilter<"Post"> | string | null
   mediaUrl?: Prisma.StringNullableFilter<"Post"> | string | null
   mediaType?: Prisma.StringNullableFilter<"Post"> | string | null
-  likeCount?: Prisma.IntFilter<"Post"> | number
-  repostCount?: Prisma.IntFilter<"Post"> | number
-  commentCount?: Prisma.IntFilter<"Post"> | number
   authorId?: Prisma.StringFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   reposts?: Prisma.RepostListRelationFilter
-  postLikes?: Prisma.PostLikeListRelationFilter
+  likes?: Prisma.PostLikeListRelationFilter
   comments?: Prisma.CommentListRelationFilter
+  bookmarks?: Prisma.BookmarkListRelationFilter
 }, "id">
 
 export type PostOrderByWithAggregationInput = {
@@ -302,16 +233,11 @@ export type PostOrderByWithAggregationInput = {
   caption?: Prisma.SortOrderInput | Prisma.SortOrder
   mediaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   mediaType?: Prisma.SortOrderInput | Prisma.SortOrder
-  likeCount?: Prisma.SortOrder
-  repostCount?: Prisma.SortOrder
-  commentCount?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.PostCountOrderByAggregateInput
-  _avg?: Prisma.PostAvgOrderByAggregateInput
   _max?: Prisma.PostMaxOrderByAggregateInput
   _min?: Prisma.PostMinOrderByAggregateInput
-  _sum?: Prisma.PostSumOrderByAggregateInput
 }
 
 export type PostScalarWhereWithAggregatesInput = {
@@ -322,9 +248,6 @@ export type PostScalarWhereWithAggregatesInput = {
   caption?: Prisma.StringNullableWithAggregatesFilter<"Post"> | string | null
   mediaUrl?: Prisma.StringNullableWithAggregatesFilter<"Post"> | string | null
   mediaType?: Prisma.StringNullableWithAggregatesFilter<"Post"> | string | null
-  likeCount?: Prisma.IntWithAggregatesFilter<"Post"> | number
-  repostCount?: Prisma.IntWithAggregatesFilter<"Post"> | number
-  commentCount?: Prisma.IntWithAggregatesFilter<"Post"> | number
   authorId?: Prisma.StringWithAggregatesFilter<"Post"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Post"> | Date | string
 }
@@ -334,14 +257,12 @@ export type PostCreateInput = {
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPostsInput
   reposts?: Prisma.RepostCreateNestedManyWithoutPostInput
-  postLikes?: Prisma.PostLikeCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutPostInput
 }
 
 export type PostUncheckedCreateInput = {
@@ -349,14 +270,12 @@ export type PostUncheckedCreateInput = {
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   authorId: string
   createdAt?: Date | string
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutPostInput
-  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutPostInput
 }
 
 export type PostUpdateInput = {
@@ -364,14 +283,12 @@ export type PostUpdateInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostsNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutPostNestedInput
-  postLikes?: Prisma.PostLikeUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutPostNestedInput
 }
 
 export type PostUncheckedUpdateInput = {
@@ -379,14 +296,12 @@ export type PostUncheckedUpdateInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutPostNestedInput
-  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUncheckedUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutPostNestedInput
 }
 
 export type PostCreateManyInput = {
@@ -394,9 +309,6 @@ export type PostCreateManyInput = {
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   authorId: string
   createdAt?: Date | string
 }
@@ -406,9 +318,6 @@ export type PostUpdateManyMutationInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -417,9 +326,6 @@ export type PostUncheckedUpdateManyInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -439,17 +345,8 @@ export type PostCountOrderByAggregateInput = {
   caption?: Prisma.SortOrder
   mediaUrl?: Prisma.SortOrder
   mediaType?: Prisma.SortOrder
-  likeCount?: Prisma.SortOrder
-  repostCount?: Prisma.SortOrder
-  commentCount?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-}
-
-export type PostAvgOrderByAggregateInput = {
-  likeCount?: Prisma.SortOrder
-  repostCount?: Prisma.SortOrder
-  commentCount?: Prisma.SortOrder
 }
 
 export type PostMaxOrderByAggregateInput = {
@@ -457,9 +354,6 @@ export type PostMaxOrderByAggregateInput = {
   caption?: Prisma.SortOrder
   mediaUrl?: Prisma.SortOrder
   mediaType?: Prisma.SortOrder
-  likeCount?: Prisma.SortOrder
-  repostCount?: Prisma.SortOrder
-  commentCount?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -469,17 +363,8 @@ export type PostMinOrderByAggregateInput = {
   caption?: Prisma.SortOrder
   mediaUrl?: Prisma.SortOrder
   mediaType?: Prisma.SortOrder
-  likeCount?: Prisma.SortOrder
-  repostCount?: Prisma.SortOrder
-  commentCount?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-}
-
-export type PostSumOrderByAggregateInput = {
-  likeCount?: Prisma.SortOrder
-  repostCount?: Prisma.SortOrder
-  commentCount?: Prisma.SortOrder
 }
 
 export type PostScalarRelationFilter = {
@@ -529,14 +414,6 @@ export type PostUncheckedUpdateManyWithoutAuthorNestedInput = {
   deleteMany?: Prisma.PostScalarWhereInput | Prisma.PostScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type PostCreateNestedOneWithoutRepostsInput = {
   create?: Prisma.XOR<Prisma.PostCreateWithoutRepostsInput, Prisma.PostUncheckedCreateWithoutRepostsInput>
   connectOrCreate?: Prisma.PostCreateOrConnectWithoutRepostsInput
@@ -551,18 +428,18 @@ export type PostUpdateOneRequiredWithoutRepostsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PostUpdateToOneWithWhereWithoutRepostsInput, Prisma.PostUpdateWithoutRepostsInput>, Prisma.PostUncheckedUpdateWithoutRepostsInput>
 }
 
-export type PostCreateNestedOneWithoutPostLikesInput = {
-  create?: Prisma.XOR<Prisma.PostCreateWithoutPostLikesInput, Prisma.PostUncheckedCreateWithoutPostLikesInput>
-  connectOrCreate?: Prisma.PostCreateOrConnectWithoutPostLikesInput
+export type PostCreateNestedOneWithoutLikesInput = {
+  create?: Prisma.XOR<Prisma.PostCreateWithoutLikesInput, Prisma.PostUncheckedCreateWithoutLikesInput>
+  connectOrCreate?: Prisma.PostCreateOrConnectWithoutLikesInput
   connect?: Prisma.PostWhereUniqueInput
 }
 
-export type PostUpdateOneRequiredWithoutPostLikesNestedInput = {
-  create?: Prisma.XOR<Prisma.PostCreateWithoutPostLikesInput, Prisma.PostUncheckedCreateWithoutPostLikesInput>
-  connectOrCreate?: Prisma.PostCreateOrConnectWithoutPostLikesInput
-  upsert?: Prisma.PostUpsertWithoutPostLikesInput
+export type PostUpdateOneRequiredWithoutLikesNestedInput = {
+  create?: Prisma.XOR<Prisma.PostCreateWithoutLikesInput, Prisma.PostUncheckedCreateWithoutLikesInput>
+  connectOrCreate?: Prisma.PostCreateOrConnectWithoutLikesInput
+  upsert?: Prisma.PostUpsertWithoutLikesInput
   connect?: Prisma.PostWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.PostUpdateToOneWithWhereWithoutPostLikesInput, Prisma.PostUpdateWithoutPostLikesInput>, Prisma.PostUncheckedUpdateWithoutPostLikesInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PostUpdateToOneWithWhereWithoutLikesInput, Prisma.PostUpdateWithoutLikesInput>, Prisma.PostUncheckedUpdateWithoutLikesInput>
 }
 
 export type PostCreateNestedOneWithoutCommentsInput = {
@@ -579,18 +456,30 @@ export type PostUpdateOneRequiredWithoutCommentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PostUpdateToOneWithWhereWithoutCommentsInput, Prisma.PostUpdateWithoutCommentsInput>, Prisma.PostUncheckedUpdateWithoutCommentsInput>
 }
 
+export type PostCreateNestedOneWithoutBookmarksInput = {
+  create?: Prisma.XOR<Prisma.PostCreateWithoutBookmarksInput, Prisma.PostUncheckedCreateWithoutBookmarksInput>
+  connectOrCreate?: Prisma.PostCreateOrConnectWithoutBookmarksInput
+  connect?: Prisma.PostWhereUniqueInput
+}
+
+export type PostUpdateOneRequiredWithoutBookmarksNestedInput = {
+  create?: Prisma.XOR<Prisma.PostCreateWithoutBookmarksInput, Prisma.PostUncheckedCreateWithoutBookmarksInput>
+  connectOrCreate?: Prisma.PostCreateOrConnectWithoutBookmarksInput
+  upsert?: Prisma.PostUpsertWithoutBookmarksInput
+  connect?: Prisma.PostWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PostUpdateToOneWithWhereWithoutBookmarksInput, Prisma.PostUpdateWithoutBookmarksInput>, Prisma.PostUncheckedUpdateWithoutBookmarksInput>
+}
+
 export type PostCreateWithoutAuthorInput = {
   id?: string
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   createdAt?: Date | string
   reposts?: Prisma.RepostCreateNestedManyWithoutPostInput
-  postLikes?: Prisma.PostLikeCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutPostInput
 }
 
 export type PostUncheckedCreateWithoutAuthorInput = {
@@ -598,13 +487,11 @@ export type PostUncheckedCreateWithoutAuthorInput = {
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   createdAt?: Date | string
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutPostInput
-  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutPostInput
 }
 
 export type PostCreateOrConnectWithoutAuthorInput = {
@@ -641,9 +528,6 @@ export type PostScalarWhereInput = {
   caption?: Prisma.StringNullableFilter<"Post"> | string | null
   mediaUrl?: Prisma.StringNullableFilter<"Post"> | string | null
   mediaType?: Prisma.StringNullableFilter<"Post"> | string | null
-  likeCount?: Prisma.IntFilter<"Post"> | number
-  repostCount?: Prisma.IntFilter<"Post"> | number
-  commentCount?: Prisma.IntFilter<"Post"> | number
   authorId?: Prisma.StringFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
 }
@@ -653,13 +537,11 @@ export type PostCreateWithoutRepostsInput = {
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPostsInput
-  postLikes?: Prisma.PostLikeCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutPostInput
 }
 
 export type PostUncheckedCreateWithoutRepostsInput = {
@@ -667,13 +549,11 @@ export type PostUncheckedCreateWithoutRepostsInput = {
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   authorId: string
   createdAt?: Date | string
-  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutPostInput
 }
 
 export type PostCreateOrConnectWithoutRepostsInput = {
@@ -697,13 +577,11 @@ export type PostUpdateWithoutRepostsInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostsNestedInput
-  postLikes?: Prisma.PostLikeUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutPostNestedInput
 }
 
 export type PostUncheckedUpdateWithoutRepostsInput = {
@@ -711,85 +589,75 @@ export type PostUncheckedUpdateWithoutRepostsInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUncheckedUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutPostNestedInput
 }
 
-export type PostCreateWithoutPostLikesInput = {
+export type PostCreateWithoutLikesInput = {
   id?: string
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPostsInput
   reposts?: Prisma.RepostCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutPostInput
 }
 
-export type PostUncheckedCreateWithoutPostLikesInput = {
+export type PostUncheckedCreateWithoutLikesInput = {
   id?: string
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   authorId: string
   createdAt?: Date | string
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutPostInput
 }
 
-export type PostCreateOrConnectWithoutPostLikesInput = {
+export type PostCreateOrConnectWithoutLikesInput = {
   where: Prisma.PostWhereUniqueInput
-  create: Prisma.XOR<Prisma.PostCreateWithoutPostLikesInput, Prisma.PostUncheckedCreateWithoutPostLikesInput>
+  create: Prisma.XOR<Prisma.PostCreateWithoutLikesInput, Prisma.PostUncheckedCreateWithoutLikesInput>
 }
 
-export type PostUpsertWithoutPostLikesInput = {
-  update: Prisma.XOR<Prisma.PostUpdateWithoutPostLikesInput, Prisma.PostUncheckedUpdateWithoutPostLikesInput>
-  create: Prisma.XOR<Prisma.PostCreateWithoutPostLikesInput, Prisma.PostUncheckedCreateWithoutPostLikesInput>
+export type PostUpsertWithoutLikesInput = {
+  update: Prisma.XOR<Prisma.PostUpdateWithoutLikesInput, Prisma.PostUncheckedUpdateWithoutLikesInput>
+  create: Prisma.XOR<Prisma.PostCreateWithoutLikesInput, Prisma.PostUncheckedCreateWithoutLikesInput>
   where?: Prisma.PostWhereInput
 }
 
-export type PostUpdateToOneWithWhereWithoutPostLikesInput = {
+export type PostUpdateToOneWithWhereWithoutLikesInput = {
   where?: Prisma.PostWhereInput
-  data: Prisma.XOR<Prisma.PostUpdateWithoutPostLikesInput, Prisma.PostUncheckedUpdateWithoutPostLikesInput>
+  data: Prisma.XOR<Prisma.PostUpdateWithoutLikesInput, Prisma.PostUncheckedUpdateWithoutLikesInput>
 }
 
-export type PostUpdateWithoutPostLikesInput = {
+export type PostUpdateWithoutLikesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostsNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutPostNestedInput
 }
 
-export type PostUncheckedUpdateWithoutPostLikesInput = {
+export type PostUncheckedUpdateWithoutLikesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutPostNestedInput
 }
 
 export type PostCreateWithoutCommentsInput = {
@@ -797,13 +665,11 @@ export type PostCreateWithoutCommentsInput = {
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutPostsInput
   reposts?: Prisma.RepostCreateNestedManyWithoutPostInput
-  postLikes?: Prisma.PostLikeCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutPostInput
 }
 
 export type PostUncheckedCreateWithoutCommentsInput = {
@@ -811,13 +677,11 @@ export type PostUncheckedCreateWithoutCommentsInput = {
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   authorId: string
   createdAt?: Date | string
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutPostInput
-  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutPostInput
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutPostInput
 }
 
 export type PostCreateOrConnectWithoutCommentsInput = {
@@ -841,13 +705,11 @@ export type PostUpdateWithoutCommentsInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutPostsNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutPostNestedInput
-  postLikes?: Prisma.PostLikeUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutPostNestedInput
 }
 
 export type PostUncheckedUpdateWithoutCommentsInput = {
@@ -855,13 +717,75 @@ export type PostUncheckedUpdateWithoutCommentsInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutPostNestedInput
-  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUncheckedUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutPostNestedInput
+}
+
+export type PostCreateWithoutBookmarksInput = {
+  id?: string
+  caption?: string | null
+  mediaUrl?: string | null
+  mediaType?: string | null
+  createdAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutPostsInput
+  reposts?: Prisma.RepostCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeCreateNestedManyWithoutPostInput
+  comments?: Prisma.CommentCreateNestedManyWithoutPostInput
+}
+
+export type PostUncheckedCreateWithoutBookmarksInput = {
+  id?: string
+  caption?: string | null
+  mediaUrl?: string | null
+  mediaType?: string | null
+  authorId: string
+  createdAt?: Date | string
+  reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutPostInput
+  likes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutPostInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutPostInput
+}
+
+export type PostCreateOrConnectWithoutBookmarksInput = {
+  where: Prisma.PostWhereUniqueInput
+  create: Prisma.XOR<Prisma.PostCreateWithoutBookmarksInput, Prisma.PostUncheckedCreateWithoutBookmarksInput>
+}
+
+export type PostUpsertWithoutBookmarksInput = {
+  update: Prisma.XOR<Prisma.PostUpdateWithoutBookmarksInput, Prisma.PostUncheckedUpdateWithoutBookmarksInput>
+  create: Prisma.XOR<Prisma.PostCreateWithoutBookmarksInput, Prisma.PostUncheckedCreateWithoutBookmarksInput>
+  where?: Prisma.PostWhereInput
+}
+
+export type PostUpdateToOneWithWhereWithoutBookmarksInput = {
+  where?: Prisma.PostWhereInput
+  data: Prisma.XOR<Prisma.PostUpdateWithoutBookmarksInput, Prisma.PostUncheckedUpdateWithoutBookmarksInput>
+}
+
+export type PostUpdateWithoutBookmarksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutPostsNestedInput
+  reposts?: Prisma.RepostUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUpdateManyWithoutPostNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutPostNestedInput
+}
+
+export type PostUncheckedUpdateWithoutBookmarksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reposts?: Prisma.RepostUncheckedUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUncheckedUpdateManyWithoutPostNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutPostNestedInput
 }
 
 export type PostCreateManyAuthorInput = {
@@ -869,9 +793,6 @@ export type PostCreateManyAuthorInput = {
   caption?: string | null
   mediaUrl?: string | null
   mediaType?: string | null
-  likeCount?: number
-  repostCount?: number
-  commentCount?: number
   createdAt?: Date | string
 }
 
@@ -880,13 +801,11 @@ export type PostUpdateWithoutAuthorInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reposts?: Prisma.RepostUpdateManyWithoutPostNestedInput
-  postLikes?: Prisma.PostLikeUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutPostNestedInput
 }
 
 export type PostUncheckedUpdateWithoutAuthorInput = {
@@ -894,13 +813,11 @@ export type PostUncheckedUpdateWithoutAuthorInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutPostNestedInput
-  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutPostNestedInput
+  likes?: Prisma.PostLikeUncheckedUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutPostNestedInput
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutPostNestedInput
 }
 
 export type PostUncheckedUpdateManyWithoutAuthorInput = {
@@ -908,9 +825,6 @@ export type PostUncheckedUpdateManyWithoutAuthorInput = {
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
-  repostCount?: Prisma.IntFieldUpdateOperationsInput | number
-  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -921,14 +835,16 @@ export type PostUncheckedUpdateManyWithoutAuthorInput = {
 
 export type PostCountOutputType = {
   reposts: number
-  postLikes: number
+  likes: number
   comments: number
+  bookmarks: number
 }
 
 export type PostCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reposts?: boolean | PostCountOutputTypeCountRepostsArgs
-  postLikes?: boolean | PostCountOutputTypeCountPostLikesArgs
+  likes?: boolean | PostCountOutputTypeCountLikesArgs
   comments?: boolean | PostCountOutputTypeCountCommentsArgs
+  bookmarks?: boolean | PostCountOutputTypeCountBookmarksArgs
 }
 
 /**
@@ -951,7 +867,7 @@ export type PostCountOutputTypeCountRepostsArgs<ExtArgs extends runtime.Types.Ex
 /**
  * PostCountOutputType without action
  */
-export type PostCountOutputTypeCountPostLikesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type PostCountOutputTypeCountLikesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PostLikeWhereInput
 }
 
@@ -962,21 +878,26 @@ export type PostCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.CommentWhereInput
 }
 
+/**
+ * PostCountOutputType without action
+ */
+export type PostCountOutputTypeCountBookmarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookmarkWhereInput
+}
+
 
 export type PostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   caption?: boolean
   mediaUrl?: boolean
   mediaType?: boolean
-  likeCount?: boolean
-  repostCount?: boolean
-  commentCount?: boolean
   authorId?: boolean
   createdAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   reposts?: boolean | Prisma.Post$repostsArgs<ExtArgs>
-  postLikes?: boolean | Prisma.Post$postLikesArgs<ExtArgs>
+  likes?: boolean | Prisma.Post$likesArgs<ExtArgs>
   comments?: boolean | Prisma.Post$commentsArgs<ExtArgs>
+  bookmarks?: boolean | Prisma.Post$bookmarksArgs<ExtArgs>
   _count?: boolean | Prisma.PostCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["post"]>
 
@@ -985,9 +906,6 @@ export type PostSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   caption?: boolean
   mediaUrl?: boolean
   mediaType?: boolean
-  likeCount?: boolean
-  repostCount?: boolean
-  commentCount?: boolean
   authorId?: boolean
   createdAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -998,9 +916,6 @@ export type PostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   caption?: boolean
   mediaUrl?: boolean
   mediaType?: boolean
-  likeCount?: boolean
-  repostCount?: boolean
-  commentCount?: boolean
   authorId?: boolean
   createdAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1011,19 +926,17 @@ export type PostSelectScalar = {
   caption?: boolean
   mediaUrl?: boolean
   mediaType?: boolean
-  likeCount?: boolean
-  repostCount?: boolean
-  commentCount?: boolean
   authorId?: boolean
   createdAt?: boolean
 }
 
-export type PostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "caption" | "mediaUrl" | "mediaType" | "likeCount" | "repostCount" | "commentCount" | "authorId" | "createdAt", ExtArgs["result"]["post"]>
+export type PostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "caption" | "mediaUrl" | "mediaType" | "authorId" | "createdAt", ExtArgs["result"]["post"]>
 export type PostInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   reposts?: boolean | Prisma.Post$repostsArgs<ExtArgs>
-  postLikes?: boolean | Prisma.Post$postLikesArgs<ExtArgs>
+  likes?: boolean | Prisma.Post$likesArgs<ExtArgs>
   comments?: boolean | Prisma.Post$commentsArgs<ExtArgs>
+  bookmarks?: boolean | Prisma.Post$bookmarksArgs<ExtArgs>
   _count?: boolean | Prisma.PostCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PostIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1038,17 +951,15 @@ export type $PostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     author: Prisma.$UserPayload<ExtArgs>
     reposts: Prisma.$RepostPayload<ExtArgs>[]
-    postLikes: Prisma.$PostLikePayload<ExtArgs>[]
+    likes: Prisma.$PostLikePayload<ExtArgs>[]
     comments: Prisma.$CommentPayload<ExtArgs>[]
+    bookmarks: Prisma.$BookmarkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     caption: string | null
     mediaUrl: string | null
     mediaType: string | null
-    likeCount: number
-    repostCount: number
-    commentCount: number
     authorId: string
     createdAt: Date
   }, ExtArgs["result"]["post"]>
@@ -1447,8 +1358,9 @@ export interface Prisma__PostClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   author<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   reposts<T extends Prisma.Post$repostsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Post$repostsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RepostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  postLikes<T extends Prisma.Post$postLikesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Post$postLikesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PostLikePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  likes<T extends Prisma.Post$likesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Post$likesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PostLikePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.Post$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Post$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bookmarks<T extends Prisma.Post$bookmarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Post$bookmarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookmarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1482,9 +1394,6 @@ export interface PostFieldRefs {
   readonly caption: Prisma.FieldRef<"Post", 'String'>
   readonly mediaUrl: Prisma.FieldRef<"Post", 'String'>
   readonly mediaType: Prisma.FieldRef<"Post", 'String'>
-  readonly likeCount: Prisma.FieldRef<"Post", 'Int'>
-  readonly repostCount: Prisma.FieldRef<"Post", 'Int'>
-  readonly commentCount: Prisma.FieldRef<"Post", 'Int'>
   readonly authorId: Prisma.FieldRef<"Post", 'String'>
   readonly createdAt: Prisma.FieldRef<"Post", 'DateTime'>
 }
@@ -1912,9 +1821,9 @@ export type Post$repostsArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 }
 
 /**
- * Post.postLikes
+ * Post.likes
  */
-export type Post$postLikesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Post$likesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the PostLike
    */
@@ -1957,6 +1866,30 @@ export type Post$commentsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.CommentScalarFieldEnum | Prisma.CommentScalarFieldEnum[]
+}
+
+/**
+ * Post.bookmarks
+ */
+export type Post$bookmarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Bookmark
+   */
+  select?: Prisma.BookmarkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Bookmark
+   */
+  omit?: Prisma.BookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookmarkInclude<ExtArgs> | null
+  where?: Prisma.BookmarkWhereInput
+  orderBy?: Prisma.BookmarkOrderByWithRelationInput | Prisma.BookmarkOrderByWithRelationInput[]
+  cursor?: Prisma.BookmarkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookmarkScalarFieldEnum | Prisma.BookmarkScalarFieldEnum[]
 }
 
 /**

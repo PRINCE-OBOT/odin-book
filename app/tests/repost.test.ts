@@ -1,4 +1,4 @@
-import { createPost } from "../lib/actions/post";
+import { createPost, getPost } from "../lib/actions/post";
 import {
   createRepost,
   undoRepost,
@@ -62,11 +62,12 @@ describe("Post", () => {
     ).post?.id as string;
 
     // Action
-    const res = await createRepost(null, postId);
+    await createRepost(null, postId);
+    const res = await getPost(null, postId);
 
     // Assert
-    expect((res as Res).success).toBeTruthy();
-    expect((res as { post: Post })?.post?.repostCount).toBe(1);
+    expect(res?.success).toBeTruthy();
+    expect(res?.post?._count?.reposts).toBe(1);
   });
 
   it("Should decrement repost count", async () => {
@@ -84,11 +85,12 @@ describe("Post", () => {
       ?.repost?.id;
 
     // Action
-    const res = await undoRepost(null, repostId, postId);
+    await undoRepost(null, repostId, postId);
+    const res = await getPost(null, postId);
 
     // Assert
-    expect((res as Res).success).toBeTruthy();
-    expect((res as { post: Post }).post.repostCount).toBe(0);
+    expect(res?.success).toBeTruthy();
+    expect(res?.post?._count?.reposts).toBe(0);
   });
 
   it("Should get reposts of author", async () => {

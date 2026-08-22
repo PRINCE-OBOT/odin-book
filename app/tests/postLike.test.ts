@@ -1,8 +1,7 @@
 import { PostLike } from "@/prisma/generated/prisma/client";
-import { createPost, deletePost, getPost, getPosts } from "../lib/actions/post";
+import { createPost, getPost } from "../lib/actions/post";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { prisma } from "../lib/prisma";
-import type { Post } from "../utils/type";
 
 interface Res {
   success: boolean;
@@ -63,7 +62,7 @@ describe("Post", () => {
 
     // Assert
     expect((res as Res).success).toBeTruthy();
-    expect((res as { post: Post })?.post?.likeCount).toBe(1);
+    expect(res?.post?._count?.likes).toBe(1);
   });
 
   it("Should decrement post like count", async () => {
@@ -86,7 +85,7 @@ describe("Post", () => {
     const res = await getPost(null, postId);
 
     // Assert
-    expect((res as Res).success).toBeTruthy();
-    expect((res as { post: Post })?.post?.likeCount).toBe(0);
+    expect(res?.success).toBeTruthy();
+    expect(res?.post?._count?.likes).toBe(0);
   });
 });

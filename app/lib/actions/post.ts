@@ -65,10 +65,39 @@ export async function getPost(_prevState: null, postId: string) {
     };
   }
 
+  const authorId = session.user.id as string;
+
   try {
     const post = await prisma.post.findUnique({
       where: {
         id: postId
+      },
+      include: {
+        _count: {
+          select: {
+            comments: true,
+            likes: true,
+            reposts: true,
+            bookmarks: true
+          }
+        },
+        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+        comments: {
+          where: { authorId },
+          select: { id: true }
+        },
+        likes: {
+          where: { authorId },
+          select: { id: true }
+        },
+        reposts: {
+          where: { authorId },
+          select: { id: true }
+        },
+        bookmarks: {
+          where: { authorId },
+          select: { id: true }
+        }
       }
     });
 
@@ -95,10 +124,39 @@ export async function getPosts(_prevState: null) {
 
   cacheTag(`posts-${session.user.id}`);
 
+  const authorId = session.user.id;
+
   try {
     const posts = await prisma.post.findMany({
       where: {
-        authorId: session.user.id
+        authorId
+      },
+      include: {
+        _count: {
+          select: {
+            comments: true,
+            likes: true,
+            reposts: true,
+            bookmarks: true
+          }
+        },
+        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+        comments: {
+          where: { authorId },
+          select: { id: true }
+        },
+        likes: {
+          where: { authorId },
+          select: { id: true }
+        },
+        reposts: {
+          where: { authorId },
+          select: { id: true }
+        },
+        bookmarks: {
+          where: { authorId },
+          select: { id: true }
+        }
       }
     });
 

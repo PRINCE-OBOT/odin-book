@@ -3,9 +3,10 @@ export interface Post {
   caption: string;
   mediaUrl: string | null;
   mediaType: string | null;
-  likeCount: number;
-  repostCount: number;
-  commentCount: number;
+  comments: [];
+  bookmarks: [];
+  likes: [];
+  _count: { comments: number; likes: number; reposts: number, bookmarks: number };
   authorId: string;
   createdAt: Date;
 }
