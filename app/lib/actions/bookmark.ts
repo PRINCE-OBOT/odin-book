@@ -78,14 +78,14 @@ export async function getBookmarks(_prevState: null) {
     };
   }
 
-  const authorId = session.user.id
+  const authorId = session.user.id;
 
   cacheTag(`bookmarks-${authorId}`);
 
   try {
     const bookmarks = await prisma.bookmark.findMany({
-            orderBy: {
-        createdAt: 'asc'
+      orderBy: {
+        createdAt: "asc"
       },
       where: {
         authorId

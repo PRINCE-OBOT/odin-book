@@ -71,7 +71,6 @@ export async function getPostLikes(_prevState: null) {
 export async function undoPostLike(
   _prevState: null,
   postLikeId: string,
-  postId: string
 ) {
   const session = await auth();
   if (!session?.user) {
@@ -99,3 +98,4 @@ export async function undoPostLike(
     };
   }
 }
+

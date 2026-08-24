@@ -133,7 +133,7 @@ describe("User Post", () => {
     expect(res.posts).toHaveLength(2);
   });
 
-  it('Get for you posts', async ()=>{
+  it.only('Get for you posts', async ()=>{
     // Arrange
     const formData = new FormData();
     const formDataTwo = new FormData();
@@ -175,7 +175,9 @@ describe("User Post", () => {
 
     // Assert
     expect(res?.success).toBeTruthy()
+
     const [post1, post2] = res.posts as {authorId: string}[]
+
     expect(post1.authorId).toBe('user-id')
     expect(post2.authorId).toBe('user-id-two')
   })

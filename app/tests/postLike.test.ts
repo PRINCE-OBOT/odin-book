@@ -69,7 +69,7 @@ describe("Post", () => {
     )?.postLike.id;
 
     // Action
-    await undoPostLike(null, postLikeId, postId);
+    await undoPostLike(null, postLikeId);
     const res = await getPost(null, postId);
 
     // Assert

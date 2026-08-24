@@ -31,8 +31,7 @@ export async function createComment(
 
       // Update tag so on page reload the post get fresh comments from `getComments`
       updateTag(`comments-${postId}`);
-          updateTag('for-you-post');
-
+      updateTag("for-you-post");
 
       return { success: true, comment };
     } catch (error) {
@@ -41,6 +40,49 @@ export async function createComment(
     }
   } else {
     return { success: false, error: "Content is required." };
+  }
+}
+
+export async function getComment(_prevState: null, commentId: string) {
+  ("use cache");
+  cacheTag(`comment-${commentId}`);
+
+  const session = await auth();
+  if (!session?.user) {
+    return {
+      success: false,
+      error: "You must be logged in to get a post."
+    };
+  }
+
+  const authorId = session.user.id as string;
+
+  try {
+    const comment = await prisma.comment.findUnique({
+      where: {
+        id: commentId
+      },
+      include: {
+        _count: {
+          select: {
+            likes: true,
+          }
+        },
+        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+        likes: {
+          where: { authorId },
+          select: { id: true }
+        },
+      }
+    });
+
+    return { success: true, comment };
+  } catch (error) {
+    console.error("Failed getting comment", error);
+    return {
+      success: false,
+      error: "Failed to get comment."
+    };
   }
 }
 
@@ -55,8 +97,8 @@ export async function getComments(_prevState: null, postId: string) {
 
   try {
     const comments = await prisma.comment.findMany({
-            orderBy: {
-        createdAt: 'asc'
+      orderBy: {
+        createdAt: "asc"
       },
       where: {
         postId
@@ -116,8 +158,7 @@ export async function deleteComment(
     // So when you get comments belonging to a post
     // `comments-post1` tag will return a fresh
     updateTag(`comments-${postId}`);
-        updateTag('for-you-post');
-
+    updateTag("for-you-post");
 
     return { success: true };
   } catch (error) {

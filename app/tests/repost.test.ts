@@ -1,13 +1,7 @@
 import { createPost, getPost } from "../lib/actions/post";
-import {
-  createRepost,
-  undoRepost,
-  getReposts
-} from "../lib/actions/repost";
+import { createRepost, undoRepost, getReposts } from "../lib/actions/repost";
 import { prisma } from "../lib/prisma";
-import {  Repost } from "../utils/type";
-
-
+import { Repost } from "../utils/type";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -100,8 +94,8 @@ describe("Post", () => {
       (await createPost(null, formDataTwo)) as { post: { id: string } }
     ).post?.id as string;
 
-    await createRepost(null, postId)
-    await createRepost(null, postIdTwo)
+    await createRepost(null, postId);
+    await createRepost(null, postIdTwo);
 
     // Action
     const res = await getReposts(null);
