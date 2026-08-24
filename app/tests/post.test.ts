@@ -133,7 +133,7 @@ describe("User Post", () => {
     expect(res.posts).toHaveLength(2);
   });
 
-  it.only('Get for you posts', async ()=>{
+  it('Get for you posts', async ()=>{
     // Arrange
     const formData = new FormData();
     const formDataTwo = new FormData();

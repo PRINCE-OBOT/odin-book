@@ -65,14 +65,14 @@ export async function getComment(_prevState: null, commentId: string) {
       include: {
         _count: {
           select: {
-            likes: true,
+            likes: true
           }
         },
         // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
         likes: {
           where: { authorId },
           select: { id: true }
-        },
+        }
       }
     });
 
@@ -155,8 +155,7 @@ export async function deleteComment(
     // So mutating a comment, should return fresh comments
 
     // e.g, By marking the `comments-post1` as stale
-    // So when you get comments belonging to a post
-    // `comments-post1` tag will return a fresh
+    // So when you click on that post, you get fresh comments belonging to that post
     updateTag(`comments-${postId}`);
     updateTag("for-you-post");
 
