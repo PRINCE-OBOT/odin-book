@@ -33,3 +33,8 @@ export interface Comment {
   postId: string;
   likeCount: number;
 }
+
+export interface Follow {
+  followerId: string;
+  followingId: string;
+}

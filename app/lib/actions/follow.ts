@@ -35,7 +35,7 @@ export async function createFollow(
   }
 }
 
-export async function getFollower(_prevState: null) {
+export async function getFollowers(_prevState: null) {
   ("use cache");
 
   const session = await auth();
@@ -50,13 +50,13 @@ export async function getFollower(_prevState: null) {
   cacheTag(`follow-${followingId}`);
 
   try {
-    const follower = await prisma.follow.findMany({
+    const followers = await prisma.follow.findMany({
       where: {
         followingId
       }
     });
 
-    return { success: true, follower };
+    return { success: true, followers };
   } catch (error) {
     console.error("Failed getting follower", error);
     return {
@@ -97,7 +97,7 @@ export async function getFollowings(_prevState: null) {
   }
 }
 
-export async function deleteFollow(_prevState: null, followId: string) {
+export async function undoFollow(_prevState: null, followId: string) {
   const session = await auth();
   if (!session?.user) {
     return {

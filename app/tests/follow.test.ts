@@ -1,12 +1,4 @@
-import {
-  createBookmark,
-  getBookmarks,
-  undoBookmark
-} from "../lib/actions/bookmark";
-import { getFollower, getFollowings } from "../lib/actions/follow";
-import { createPost, getPost } from "../lib/actions/post";
 import { prisma } from "../lib/prisma";
-import { Bookmark } from "../utils/type";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -38,7 +30,7 @@ describe("Follow", () => {
     });
   });
 
-  it("Should increment the user following count", async () => {
+  it("Should increment followingCount for `user-id` and increment followerCount for `user-id-two`", async () => {
     // Arrange
     const followingId = (
       await prisma.user.create({
@@ -49,41 +41,79 @@ describe("Follow", () => {
       })
     ).id;
 
-    // Action
     const fn = await import("../lib/actions/follow");
+
+    // Action
     await fn.createFollow(null, followingId);
 
-    const res = await getFollowings(null);
+    const userIdFollowingsRes = await fn.getFollowings(null);
+    const userIdFollowersRes = await fn.getFollowers(null);
 
-    console.log(res.followings)
-    expect(res.followings).toHaveLength(1)
+    vi.doMock("@/auth", () => ({
+      auth: vi.fn().mockResolvedValue({
+        user: {
+          id: "user-id-two",
+          email: "grace@example.com"
+        }
+      })
+    }));
 
+    vi.resetModules();
 
-    // vi.doMock("@/auth", () => ({
-    //   auth: vi.fn().mockResolvedValue({
-    //     user: {
-    //       id: "user-id-two",
-    //       email: "grace@example.com"
-    //     }
-    //   })
-    // }));
+    const fn2 = await import("../lib/actions/follow");
+    const userIdTwoFollowingRes = await fn2.getFollowings(null);
+    const userIdTwoFollowersRes = await fn2.getFollowers(null);
 
-    // Resetting the modules ensure that auth in `fn2.createPost` doesn't resolve to the old auth.session.id (user-id) value
-    // Hence it use (user-id-two), the new mock resolve value
-    // vi.resetModules();
+    // Assert
+    expect(userIdFollowingsRes.followings).toHaveLength(1);
+    expect(userIdFollowersRes.followers).toHaveLength(0);
 
-    // const fn2 = await import("../lib/actions/post");
-    // await fn2.createPost(null, formDataTwo);
+    expect(userIdTwoFollowingRes.followings).toHaveLength(0);
+    expect(userIdTwoFollowersRes.followers).toHaveLength(1);
+  });
 
-    // // Action
-    // const res = await getForYouPosts(null);
+  it("Should decrement followingCount for `user-id` and decrement followerCount for `user-id-two`", async () => {
+    // Arrange
+    const followingId = (
+      await prisma.user.create({
+        data: {
+          id: "user-id-two",
+          email: "grace@example.com"
+        }
+      })
+    ).id;
 
-    // // Assert
-    // expect(res?.success).toBeTruthy();
+    const fn = await import("../lib/actions/follow");
 
-    // const [post1, post2] = res.posts as { authorId: string }[];
+    // Action
+    const followId = (
+      (await fn.createFollow(null, followingId)) as { follow: { id: string } }
+    ).follow.id;
+    await fn.undoFollow(null, followId);
 
-    // expect(post1.authorId).toBe("user-id");
-    // expect(post2.authorId).toBe("user-id-two");
+    const userIdFollowingsRes = await fn.getFollowings(null);
+    const userIdFollowersRes = await fn.getFollowers(null);
+
+    vi.doMock("@/auth", () => ({
+      auth: vi.fn().mockResolvedValue({
+        user: {
+          id: "user-id-two",
+          email: "grace@example.com"
+        }
+      })
+    }));
+
+    vi.resetModules();
+
+    const fn2 = await import("../lib/actions/follow");
+    const userIdTwoFollowingRes = await fn2.getFollowings(null);
+    const userIdTwoFollowersRes = await fn2.getFollowers(null);
+
+    // Assert
+    expect(userIdFollowingsRes.followings).toHaveLength(0);
+    expect(userIdFollowersRes.followers).toHaveLength(0);
+
+    expect(userIdTwoFollowingRes.followings).toHaveLength(0);
+    expect(userIdTwoFollowersRes.followers).toHaveLength(0);
   });
 });

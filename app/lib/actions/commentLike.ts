@@ -37,8 +37,6 @@ export async function createCommentLike(
   }
 }
 
-// the tag name is given base on where it is been gotten from.
-
 export async function getCommentLikes(_prevState: null, postId: string) {
   ("use cache");
 

@@ -60,7 +60,7 @@ describe("Comment", () => {
     expect(res?.post?.comments)?.toHaveLength(1);
   });
 
-  it.only("Should decrement comment count on post after deleting comment", async () => {
+  it("Should decrement comment count on post after deleting comment", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
