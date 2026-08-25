@@ -4,7 +4,11 @@ import {
   deleteConversation,
   getConversations
 } from "../lib/actions/conversation.";
-import { createMessage, getMessages } from "../lib/actions/message";
+import {
+  createMessage,
+  deleteMessage,
+  getMessages
+} from "../lib/actions/message";
 import { prisma } from "../lib/prisma";
 
 interface Conversation {
@@ -44,7 +48,7 @@ describe("Conversation", () => {
     });
   });
 
-  it.only("Should create a conversation for `user-id` and `user-id-two`, sending a total of two messages", async () => {
+  it("Should create a conversation for `user-id` and `user-id-two`, get two messages, and also include the last message sent in the conversation", async () => {
     // Arrange
     await prisma.user.create({
       data: {
@@ -92,6 +96,42 @@ describe("Conversation", () => {
     expect(messages[0].content).toBe("bar");
     expect(participantOne.userId).toBe("user-id");
     expect(participantTwo.userId).toBe("user-id-two");
+  });
+
+  it("Should create a conversation for `user-id` and `user-id-two`, and out of two messages should delete one", async () => {
+    // Arrange
+    await prisma.user.create({
+      data: {
+        id: "user-id-two",
+        email: "grace@example.com"
+      }
+    });
+
+    const conversationId = (
+      (await createConversation(null, [
+        { userId: "user-id" },
+        { userId: "user-id-two" }
+      ])) as { conversation: { id: string } }
+    ).conversation.id;
+
+    await createMessage(null, "foo", conversationId);
+    const messageId = (
+      (await createMessage(null, "bar", conversationId)) as {
+        message: { id: string };
+      }
+    ).message.id;
+
+    // Action
+    await deleteMessage(null, messageId, conversationId);
+    const res = await getMessages(null, conversationId);
+    const res2 = await getConversations(null);
+
+    const conversation = (res2 as { conversations: Conversation[] })
+      .conversations[0].conversation;
+
+    // Assert
+    expect(res.messages).toHaveLength(1);
+    expect(conversation.messages).toHaveLength(1);
   });
 
   it("Should return an empty conversation after deleting conversation", async () => {
