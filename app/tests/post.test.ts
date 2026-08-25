@@ -36,7 +36,6 @@ describe("User Post", () => {
         email: "john@example.com"
       }
     });
-    
   });
 
   it("Should update a post after creation", async () => {
@@ -117,10 +116,10 @@ describe("User Post", () => {
     const formDataTwo = new FormData();
 
     formData.set("caption", "Test caption");
-    formData.set( "media", '');
-    
+    formData.set("media", "");
+
     formDataTwo.set("caption", "Test caption two");
-    formDataTwo.set( "media", '');
+    formDataTwo.set("media", "");
 
     await createPost(null, formData);
     await createPost(null, formDataTwo);
@@ -133,18 +132,18 @@ describe("User Post", () => {
     expect(res.posts).toHaveLength(2);
   });
 
-  it('Get for you posts', async ()=>{
+  it("Get for you posts", async () => {
     // Arrange
     const formData = new FormData();
     const formDataTwo = new FormData();
 
     formData.set("caption", "Test caption");
-    formData.set( "media", '');
-    
-    formDataTwo.set("caption", "Test caption two");
-    formDataTwo.set( "media", '');
+    formData.set("media", "");
 
-    const fn  = await import("../lib/actions/post")
+    formDataTwo.set("caption", "Test caption two");
+    formDataTwo.set("media", "");
+
+    const fn = await import("../lib/actions/post");
     await fn.createPost(null, formData);
 
     vi.doMock("@/auth", () => ({
@@ -155,7 +154,7 @@ describe("User Post", () => {
         }
       })
     }));
-    
+
     await prisma.user.create({
       data: {
         id: "user-id-two",
@@ -165,20 +164,20 @@ describe("User Post", () => {
 
     // Resetting the modules ensure that auth in `fn2.createPost` doesn't resolve to the old auth.session.id (user-id) value
     // Hence it use (user-id-two), the new mock resolve value
-    vi.resetModules()
-    
-    const fn2  = await import("../lib/actions/post")
+    vi.resetModules();
+
+    const fn2 = await import("../lib/actions/post");
     await fn2.createPost(null, formDataTwo);
-    
+
     // Action
-    const res = await getForYouPosts(null)
+    const res = await getForYouPosts(null);
 
     // Assert
-    expect(res?.success).toBeTruthy()
+    expect(res?.success).toBeTruthy();
 
-    const [post1, post2] = res.posts as {authorId: string}[]
+    const [post1, post2] = res.posts as { authorId: string }[];
 
-    expect(post1.authorId).toBe('user-id')
-    expect(post2.authorId).toBe('user-id-two')
-  })
+    expect(post1.authorId).toBe("user-id");
+    expect(post2.authorId).toBe("user-id-two");
+  });
 });

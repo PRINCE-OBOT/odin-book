@@ -10,7 +10,10 @@ beforeEach(async () => {
     prisma.comment.deleteMany(),
     prisma.commentLike.deleteMany(),
     prisma.bookmark.deleteMany(),
-    prisma.follow.deleteMany()
+    prisma.follow.deleteMany(),
+    prisma.conversation.deleteMany(),
+    prisma.conversationParticipant.deleteMany(),
+    prisma.message.deleteMany()
   ]);
 });
 

@@ -33,6 +33,8 @@ model User {
   comments      Comment[]
   commentLikes  CommentLike[]
   bookmarks     Bookmark[]
+  sentMessages Message[]
+  conversationParticipants ConversationParticipant[]
 
   @@index([id, createdAt])
 }
@@ -141,4 +143,34 @@ model Follow {
 
   @@index([followerId, createdAt])
   @@index([followingId, createdAt])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  participants ConversationParticipant[]
+  messages     Message[]
+}
+
+model ConversationParticipant {
+  userId         String
+  conversationId String
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, conversationId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+
+  senderId       String
+  conversationId String
+
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 }
