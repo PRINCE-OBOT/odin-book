@@ -4,33 +4,53 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { createNotification } from "./notification";
 
 export type CommentLikeState = {};
 
+interface Data {
+  postId: string;
+  commentId: string;
+  to_id: string;
+}
+
 export async function createCommentLike(
   _prevState: null,
-  commentId: string,
-  postId: string
+  { postId, commentId, to_id }: Data
 ): Promise<CommentLikeState> {
   const session = await auth();
   if (!session?.user) {
     return { success: false, error: `${LOGGED_IN_MSG} to like a comment.` };
   }
 
-  const authorId = session.user.id as string;
+  const userId = session.user.id as string;
 
   try {
     const commentLike = await prisma.commentLike.create({
       data: {
-        authorId,
+        authorId: userId,
         commentId
       }
     });
 
+    const res = { success: true, commentLike, notification: {} };
+
+    if (commentLike && to_id !== userId) {
+      const notification = await createNotification({
+        type: "COMMENT_LIKE",
+        from_id: userId,
+        to_id,
+        table: "COMMENT",
+        rowId: commentId
+      });
+
+      res.notification = notification;
+    }
+
     updateTag(`comment-${commentId}`);
     updateTag(`commentLike-${postId}`);
 
-    return { success: true, commentLike };
+    return res;
   } catch (error) {
     console.error("Error creating commentLike:", error);
     return { success: false, error: "Failed to create commentLike." };

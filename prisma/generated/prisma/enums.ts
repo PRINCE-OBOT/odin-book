@@ -12,7 +12,8 @@
 export const NotificationType = {
   POST_LIKE: 'POST_LIKE',
   COMMENT_LIKE: 'COMMENT_LIKE',
-  COMMENT: 'COMMENT'
+  COMMENT: 'COMMENT',
+  FOLLOW: 'FOLLOW'
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
@@ -20,7 +21,8 @@ export type NotificationType = (typeof NotificationType)[keyof typeof Notificati
 
 export const NotificationTable = {
   POST: 'POST',
-  COMMENT: 'COMMENT'
+  COMMENT: 'COMMENT',
+  USER: 'USER'
 } as const
 
 export type NotificationTable = (typeof NotificationTable)[keyof typeof NotificationTable]

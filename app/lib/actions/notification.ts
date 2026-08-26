@@ -10,15 +10,20 @@ export type NotificationState = {};
 interface Data {
   from_id: string;
   to_id: string;
-  type: "POST_LIKE" | "COMMENT_LIKE" | "COMMENT";
-  table: "POST" | "COMMENT";
+  type: "POST_LIKE" | "COMMENT_LIKE" | "COMMENT" | "FOLLOW";
+  table: "POST" | "COMMENT" | "USER";
   rowId: string;
 }
-// user click on like post
-// create a notification
-// check through user that it has receive the notification
+
+// user perform an action
+// increment the count of the unseenNotificationcount
+// send plus one to the user
+// user update the ui with plus one
+// when the user finally click on the notification bell, 
+// it reset the unseennotification count to 0
+// and return  the zero to update the ui notification count
+
 export async function createNotification(
-  _prevState: null,
   data: Data
 ): Promise<NotificationState> {
   const session = await auth();
@@ -35,8 +40,9 @@ export async function createNotification(
     });
 
     updateTag(`notifications-${data.to_id}`);
+    // if updateTag does not run here due to not called directly from a server function, lift it up the function
 
-    return { success: true, notification };
+    return notification;
   } catch (error) {
     console.error("Error creating notification:", error);
     return { success: false, error: "Failed to create notification." };

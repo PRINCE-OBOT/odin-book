@@ -44,7 +44,7 @@ describe("Follow", () => {
     const fn = await import("../lib/actions/follow");
 
     // Action
-    await fn.createFollow(null, followingId);
+    await fn.createFollow(null, { followingId });
 
     const userIdFollowingsRes = await fn.getFollowings(null);
     const userIdFollowersRes = await fn.getFollowers(null);
@@ -87,7 +87,9 @@ describe("Follow", () => {
 
     // Action
     const followId = (
-      (await fn.createFollow(null, followingId)) as { follow: { id: string } }
+      (await fn.createFollow(null, { followingId })) as {
+        follow: { id: string };
+      }
     ).follow.id;
     await fn.undoFollow(null, followId);
 

@@ -222,7 +222,8 @@ export const NotificationScalarFieldEnum = {
   to_id: 'to_id',
   type: 'type',
   table: 'table',
-  rowId: 'rowId'
+  rowId: 'rowId',
+  opened: 'opened'
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]

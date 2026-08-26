@@ -197,9 +197,11 @@ enum NotificationType {
   POST_LIKE
   COMMENT_LIKE
   COMMENT
+  FOLLOW
 }
 
 enum NotificationTable {
   POST
   COMMENT
+  USER
 }

@@ -4,31 +4,51 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { createNotification } from "./notification";
 
 export type PostLikeState = {};
 
+interface Data {
+  postId: string;
+  to_id: string;
+}
+
 export async function createPostLike(
   _prevState: null,
-  postId: string
+  { postId, to_id }: Data
 ): Promise<PostLikeState> {
   const session = await auth();
   if (!session?.user) {
     return { success: false, error: `${LOGGED_IN_MSG} to like a post.` };
   }
 
-  const authorId = session.user.id as string;
+  const userId = session.user.id as string;
 
   try {
     const postLike = await prisma.postLike.create({
       data: {
-        authorId,
+        authorId: userId,
         postId
       }
     });
 
-    updateTag(`postLike-${authorId}`);
+    updateTag(`postLike-${userId}`);
 
-    return { success: true, postLike };
+    const res = { success: true, postLike, notification: {} };
+
+    if (postLike && to_id !== userId) {
+      const notification = await createNotification({
+        type: "POST_LIKE",
+        from_id: userId,
+        to_id,
+        table: "POST",
+        rowId: postId
+      });
+
+      res.notification = notification;
+    }
+
+    return res;
   } catch (error) {
     console.error("Error creating postLike:", error);
     return { success: false, error: "Failed to create postLike." };
@@ -68,10 +88,7 @@ export async function getPostLikes(_prevState: null) {
   }
 }
 
-export async function undoPostLike(
-  _prevState: null,
-  postLikeId: string,
-) {
+export async function undoPostLike(_prevState: null, postLikeId: string) {
   const session = await auth();
   if (!session?.user) {
     return {
@@ -97,5 +114,8 @@ export async function undoPostLike(
       error: "Failed to undo postLike."
     };
   }
+}
+export function createFollow(arg0: null, arg1: { followingId: string; }) {
+    throw new Error("Function not implemented.");
 }
 

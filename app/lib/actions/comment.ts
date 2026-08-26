@@ -4,12 +4,18 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { createNotification } from "./notification";
 
 export type CommentState = {};
 
+interface Data {
+  postId: string;
+  to_id: string;
+}
+
 export async function createComment(
   _prevState: null,
-  postId: string,
+  { postId, to_id }: Data,
   formData: FormData
 ): Promise<CommentState> {
   const session = await auth();
@@ -18,22 +24,37 @@ export async function createComment(
   }
 
   const content = formData.get("content");
+  const userId = session.user.id as string;
 
   if (content) {
     try {
       const comment = await prisma.comment.create({
         data: {
-          authorId: session.user.id as string,
+          authorId: userId,
           postId,
           content: content as string
         }
       });
 
+      const res = { success: true, comment, notification: {} };
+
+      if (comment && to_id !== userId) {
+        const notification = await createNotification({
+          type: "COMMENT",
+          from_id: userId,
+          to_id,
+          table: "COMMENT",
+          rowId: comment.id
+        });
+
+        res.notification = notification;
+      }
+
       // Update tag so on page reload the post get fresh comments from `getComments`
       updateTag(`comments-${postId}`);
       updateTag("for-you-post");
 
-      return { success: true, comment };
+      return res;
     } catch (error) {
       console.error("Error creating comment:", error);
       return { success: false, error: "Failed to create comment." };

@@ -4,31 +4,50 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { createNotification } from "./notification";
 
 export type FollowState = {};
 
+interface Data {
+  followingId: string;
+}
+
 export async function createFollow(
   _prevState: null,
-  followingId: string
+  { followingId }: Data
 ): Promise<FollowState> {
   const session = await auth();
   if (!session?.user) {
     return { success: false, error: `${LOGGED_IN_MSG} to follow a user.` };
   }
 
-  const followerId = session.user.id as string;
+  const userId = session.user.id as string;
 
   try {
     const follow = await prisma.follow.create({
       data: {
-        followerId,
+        followerId: userId,
         followingId
       }
     });
 
-    updateTag(`follow-${followerId}`);
+    updateTag(`follow-${userId}`);
 
-    return { success: true, follow };
+    const res = { success: true, follow, notification: {} };
+
+    if (follow) {
+      const notification = await createNotification({
+        type: "FOLLOW",
+        from_id: userId,
+        to_id: followingId,
+        table: "USER",
+        rowId: followingId
+      });
+
+      res.notification = notification;
+    }
+
+    return res;
   } catch (error) {
     console.error("Error creating follow:", error);
     return { success: false, error: "Failed to create follow." };
