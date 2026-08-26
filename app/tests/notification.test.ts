@@ -30,7 +30,7 @@ describe("Comment", () => {
     });
   });
 
-  it.only("Should increment comment count on post and comment postId must be associated with the post id, after creating comment", async () => {
+  it("Should return comment, post like and follow notification for `user-id`, and comment like for `user-id-two`", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
@@ -38,6 +38,7 @@ describe("Comment", () => {
 
     const fn = await import("../lib/actions/post");
     const fn2 = await import("../lib/actions/notification");
+    const fn6 = await import("../lib/actions/commentLike");
     await fn.createPost(null, formData);
 
     const postId = (
@@ -64,24 +65,41 @@ describe("Comment", () => {
     const fn3 = await import("../lib/actions/comment");
     const fn4 = await import("../lib/actions/postLike");
     const fn5 = await import("../lib/actions/follow");
+    const fn7 = await import("../lib/actions/notification");
 
     const formDataComment = new FormData();
     formDataComment.set("content", "Test comment");
 
-    await fn3.createComment(
-      null,
-      { postId, to_id: "user-id" },
-      formDataComment
-    );
+    const commentId = (
+      (await fn3.createComment(
+        null,
+        { postId, to_id: "user-id" },
+        formDataComment
+      )) as {
+        comment: { id: string };
+      }
+    )?.comment?.id;
     await fn4.createPostLike(null, { postId, to_id: "user-id" });
     await fn5.createFollow(null, { followingId: "user-id" });
+    await fn6.createCommentLike(null, {
+      commentId,
+      postId,
+      to_id: "user-id-two"
+    });
 
     // Action
     const userIdNotifications = (
       (await fn2.getNotifications(null)) as { notifications: {}[] }
     ).notifications;
+    const userIdTwoNotifications = (
+      (await fn7.getNotifications(null)) as { notifications: {}[] }
+    ).notifications;
 
     // Assert
+    console.log("user-id-notifications", userIdNotifications);
+    console.log("user-id-two-notifications", userIdTwoNotifications);
+
     expect(userIdNotifications).toHaveLength(3);
+    expect(userIdTwoNotifications).toHaveLength(1);
   });
 });
