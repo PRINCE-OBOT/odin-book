@@ -1,4 +1,3 @@
-import { createComment, deleteComment } from "../lib/actions/comment";
 import {
   createConversation,
   deleteConversation,
@@ -24,12 +23,6 @@ vi.mock("@/auth", () => ({
       id: "user-id",
       email: "john@example.com"
     }
-  })
-}));
-
-vi.mock("@/app/lib/cloudinary", () => ({
-  uploadToCloudinary: vi.fn().mockResolvedValue({
-    secure_url: "http://foo.png"
   })
 }));
 

@@ -232,6 +232,8 @@ export type UserWhereInput = {
   commentLikes?: Prisma.CommentLikeListRelationFilter
   bookmarks?: Prisma.BookmarkListRelationFilter
   sentMessages?: Prisma.MessageListRelationFilter
+  from_s?: Prisma.NotificationListRelationFilter
+  to_s?: Prisma.NotificationListRelationFilter
   conversationParticipants?: Prisma.ConversationParticipantListRelationFilter
 }
 
@@ -256,6 +258,8 @@ export type UserOrderByWithRelationInput = {
   commentLikes?: Prisma.CommentLikeOrderByRelationAggregateInput
   bookmarks?: Prisma.BookmarkOrderByRelationAggregateInput
   sentMessages?: Prisma.MessageOrderByRelationAggregateInput
+  from_s?: Prisma.NotificationOrderByRelationAggregateInput
+  to_s?: Prisma.NotificationOrderByRelationAggregateInput
   conversationParticipants?: Prisma.ConversationParticipantOrderByRelationAggregateInput
 }
 
@@ -283,6 +287,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   commentLikes?: Prisma.CommentLikeListRelationFilter
   bookmarks?: Prisma.BookmarkListRelationFilter
   sentMessages?: Prisma.MessageListRelationFilter
+  from_s?: Prisma.NotificationListRelationFilter
+  to_s?: Prisma.NotificationListRelationFilter
   conversationParticipants?: Prisma.ConversationParticipantListRelationFilter
 }, "id" | "username" | "email">
 
@@ -339,6 +345,8 @@ export type UserCreateInput = {
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -363,6 +371,8 @@ export type UserUncheckedCreateInput = {
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -387,6 +397,8 @@ export type UserUpdateInput = {
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -411,6 +423,8 @@ export type UserUncheckedUpdateInput = {
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -667,6 +681,34 @@ export type UserUpdateOneRequiredWithoutSentMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSentMessagesInput, Prisma.UserUpdateWithoutSentMessagesInput>, Prisma.UserUncheckedUpdateWithoutSentMessagesInput>
 }
 
+export type UserCreateNestedOneWithoutFrom_sInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFrom_sInput, Prisma.UserUncheckedCreateWithoutFrom_sInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFrom_sInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutTo_sInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTo_sInput, Prisma.UserUncheckedCreateWithoutTo_sInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTo_sInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutFrom_sNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFrom_sInput, Prisma.UserUncheckedCreateWithoutFrom_sInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFrom_sInput
+  upsert?: Prisma.UserUpsertWithoutFrom_sInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFrom_sInput, Prisma.UserUpdateWithoutFrom_sInput>, Prisma.UserUncheckedUpdateWithoutFrom_sInput>
+}
+
+export type UserUpdateOneRequiredWithoutTo_sNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTo_sInput, Prisma.UserUncheckedCreateWithoutTo_sInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTo_sInput
+  upsert?: Prisma.UserUpsertWithoutTo_sInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTo_sInput, Prisma.UserUpdateWithoutTo_sInput>, Prisma.UserUncheckedUpdateWithoutTo_sInput>
+}
+
 export type UserCreateWithoutAccountsInput = {
   id?: string
   username?: string | null
@@ -687,6 +729,8 @@ export type UserCreateWithoutAccountsInput = {
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -710,6 +754,8 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -749,6 +795,8 @@ export type UserUpdateWithoutAccountsInput = {
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -772,6 +820,8 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -795,6 +845,8 @@ export type UserCreateWithoutPostsInput = {
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -818,6 +870,8 @@ export type UserUncheckedCreateWithoutPostsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -857,6 +911,8 @@ export type UserUpdateWithoutPostsInput = {
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -880,6 +936,8 @@ export type UserUncheckedUpdateWithoutPostsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -903,6 +961,8 @@ export type UserCreateWithoutRepostsInput = {
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -926,6 +986,8 @@ export type UserUncheckedCreateWithoutRepostsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -965,6 +1027,8 @@ export type UserUpdateWithoutRepostsInput = {
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -988,6 +1052,8 @@ export type UserUncheckedUpdateWithoutRepostsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1011,6 +1077,8 @@ export type UserCreateWithoutPostLikesInput = {
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -1034,6 +1102,8 @@ export type UserUncheckedCreateWithoutPostLikesInput = {
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1073,6 +1143,8 @@ export type UserUpdateWithoutPostLikesInput = {
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -1096,6 +1168,8 @@ export type UserUncheckedUpdateWithoutPostLikesInput = {
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1119,6 +1193,8 @@ export type UserCreateWithoutCommentsInput = {
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -1142,6 +1218,8 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1181,6 +1259,8 @@ export type UserUpdateWithoutCommentsInput = {
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -1204,6 +1284,8 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1227,6 +1309,8 @@ export type UserCreateWithoutCommentLikesInput = {
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -1250,6 +1334,8 @@ export type UserUncheckedCreateWithoutCommentLikesInput = {
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1289,6 +1375,8 @@ export type UserUpdateWithoutCommentLikesInput = {
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -1312,6 +1400,8 @@ export type UserUncheckedUpdateWithoutCommentLikesInput = {
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1335,6 +1425,8 @@ export type UserCreateWithoutBookmarksInput = {
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -1358,6 +1450,8 @@ export type UserUncheckedCreateWithoutBookmarksInput = {
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1397,6 +1491,8 @@ export type UserUpdateWithoutBookmarksInput = {
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -1420,6 +1516,8 @@ export type UserUncheckedUpdateWithoutBookmarksInput = {
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1443,6 +1541,8 @@ export type UserCreateWithoutFollowersInput = {
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -1466,6 +1566,8 @@ export type UserUncheckedCreateWithoutFollowersInput = {
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1494,6 +1596,8 @@ export type UserCreateWithoutFollowingsInput = {
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -1517,6 +1621,8 @@ export type UserUncheckedCreateWithoutFollowingsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1556,6 +1662,8 @@ export type UserUpdateWithoutFollowersInput = {
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -1579,6 +1687,8 @@ export type UserUncheckedUpdateWithoutFollowersInput = {
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1613,6 +1723,8 @@ export type UserUpdateWithoutFollowingsInput = {
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -1636,6 +1748,8 @@ export type UserUncheckedUpdateWithoutFollowingsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1660,6 +1774,8 @@ export type UserCreateWithoutConversationParticipantsInput = {
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
 }
 
 export type UserUncheckedCreateWithoutConversationParticipantsInput = {
@@ -1683,6 +1799,8 @@ export type UserUncheckedCreateWithoutConversationParticipantsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
 }
 
 export type UserCreateOrConnectWithoutConversationParticipantsInput = {
@@ -1722,6 +1840,8 @@ export type UserUpdateWithoutConversationParticipantsInput = {
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationParticipantsInput = {
@@ -1745,6 +1865,8 @@ export type UserUncheckedUpdateWithoutConversationParticipantsInput = {
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -1767,6 +1889,8 @@ export type UserCreateWithoutSentMessagesInput = {
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
@@ -1790,6 +1914,8 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
   bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1829,6 +1955,8 @@ export type UserUpdateWithoutSentMessagesInput = {
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
@@ -1852,6 +1980,240 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
   bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutFrom_sInput = {
+  id?: string
+  username?: string | null
+  email: string
+  name?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  emailVerified?: Date | string | null
+  image?: string | null
+  posts?: Prisma.PostCreateNestedManyWithoutAuthorInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  followings?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  reposts?: Prisma.RepostCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeCreateNestedManyWithoutAuthorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutFrom_sInput = {
+  id?: string
+  username?: string | null
+  email: string
+  name?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  emailVerified?: Date | string | null
+  image?: string | null
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutAuthorInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  followings?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutAuthorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutFrom_sInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutFrom_sInput, Prisma.UserUncheckedCreateWithoutFrom_sInput>
+}
+
+export type UserCreateWithoutTo_sInput = {
+  id?: string
+  username?: string | null
+  email: string
+  name?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  emailVerified?: Date | string | null
+  image?: string | null
+  posts?: Prisma.PostCreateNestedManyWithoutAuthorInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  followings?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  reposts?: Prisma.RepostCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeCreateNestedManyWithoutAuthorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutAuthorInput
+  bookmarks?: Prisma.BookmarkCreateNestedManyWithoutAuthorInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutTo_sInput = {
+  id?: string
+  username?: string | null
+  email: string
+  name?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  emailVerified?: Date | string | null
+  image?: string | null
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutAuthorInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  followings?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutAuthorInput
+  postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutAuthorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutAuthorInput
+  bookmarks?: Prisma.BookmarkUncheckedCreateNestedManyWithoutAuthorInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutTo_sInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTo_sInput, Prisma.UserUncheckedCreateWithoutTo_sInput>
+}
+
+export type UserUpsertWithoutFrom_sInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutFrom_sInput, Prisma.UserUncheckedUpdateWithoutFrom_sInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutFrom_sInput, Prisma.UserUncheckedCreateWithoutFrom_sInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutFrom_sInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutFrom_sInput, Prisma.UserUncheckedUpdateWithoutFrom_sInput>
+}
+
+export type UserUpdateWithoutFrom_sInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  posts?: Prisma.PostUpdateManyWithoutAuthorNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  followings?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  reposts?: Prisma.RepostUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUpdateManyWithoutAuthorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutFrom_sInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  posts?: Prisma.PostUncheckedUpdateManyWithoutAuthorNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  followings?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  reposts?: Prisma.RepostUncheckedUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutAuthorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithoutTo_sInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTo_sInput, Prisma.UserUncheckedUpdateWithoutTo_sInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTo_sInput, Prisma.UserUncheckedCreateWithoutTo_sInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTo_sInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTo_sInput, Prisma.UserUncheckedUpdateWithoutTo_sInput>
+}
+
+export type UserUpdateWithoutTo_sInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  posts?: Prisma.PostUpdateManyWithoutAuthorNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  followings?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  reposts?: Prisma.RepostUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUpdateManyWithoutAuthorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUpdateManyWithoutAuthorNestedInput
+  bookmarks?: Prisma.BookmarkUpdateManyWithoutAuthorNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTo_sInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  posts?: Prisma.PostUncheckedUpdateManyWithoutAuthorNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  followings?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  reposts?: Prisma.RepostUncheckedUpdateManyWithoutAuthorNestedInput
+  postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutAuthorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutAuthorNestedInput
+  bookmarks?: Prisma.BookmarkUncheckedUpdateManyWithoutAuthorNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1871,6 +2233,8 @@ export type UserCountOutputType = {
   commentLikes: number
   bookmarks: number
   sentMessages: number
+  from_s: number
+  to_s: number
   conversationParticipants: number
 }
 
@@ -1885,6 +2249,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   commentLikes?: boolean | UserCountOutputTypeCountCommentLikesArgs
   bookmarks?: boolean | UserCountOutputTypeCountBookmarksArgs
   sentMessages?: boolean | UserCountOutputTypeCountSentMessagesArgs
+  from_s?: boolean | UserCountOutputTypeCountFrom_sArgs
+  to_s?: boolean | UserCountOutputTypeCountTo_sArgs
   conversationParticipants?: boolean | UserCountOutputTypeCountConversationParticipantsArgs
 }
 
@@ -1971,6 +2337,20 @@ export type UserCountOutputTypeCountSentMessagesArgs<ExtArgs extends runtime.Typ
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountFrom_sArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTo_sArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountConversationParticipantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ConversationParticipantWhereInput
 }
@@ -1997,6 +2377,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   commentLikes?: boolean | Prisma.User$commentLikesArgs<ExtArgs>
   bookmarks?: boolean | Prisma.User$bookmarksArgs<ExtArgs>
   sentMessages?: boolean | Prisma.User$sentMessagesArgs<ExtArgs>
+  from_s?: boolean | Prisma.User$from_sArgs<ExtArgs>
+  to_s?: boolean | Prisma.User$to_sArgs<ExtArgs>
   conversationParticipants?: boolean | Prisma.User$conversationParticipantsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -2052,6 +2434,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   commentLikes?: boolean | Prisma.User$commentLikesArgs<ExtArgs>
   bookmarks?: boolean | Prisma.User$bookmarksArgs<ExtArgs>
   sentMessages?: boolean | Prisma.User$sentMessagesArgs<ExtArgs>
+  from_s?: boolean | Prisma.User$from_sArgs<ExtArgs>
+  to_s?: boolean | Prisma.User$to_sArgs<ExtArgs>
   conversationParticipants?: boolean | Prisma.User$conversationParticipantsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -2071,6 +2455,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     commentLikes: Prisma.$CommentLikePayload<ExtArgs>[]
     bookmarks: Prisma.$BookmarkPayload<ExtArgs>[]
     sentMessages: Prisma.$MessagePayload<ExtArgs>[]
+    from_s: Prisma.$NotificationPayload<ExtArgs>[]
+    to_s: Prisma.$NotificationPayload<ExtArgs>[]
     conversationParticipants: Prisma.$ConversationParticipantPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2488,6 +2874,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   commentLikes<T extends Prisma.User$commentLikesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commentLikesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentLikePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookmarks<T extends Prisma.User$bookmarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookmarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookmarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentMessages<T extends Prisma.User$sentMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  from_s<T extends Prisma.User$from_sArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$from_sArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  to_s<T extends Prisma.User$to_sArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$to_sArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conversationParticipants<T extends Prisma.User$conversationParticipantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$conversationParticipantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3158,6 +3546,54 @@ export type User$sentMessagesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * User.from_s
+ */
+export type User$from_sArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Notification
+   */
+  select?: Prisma.NotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Notification
+   */
+  omit?: Prisma.NotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationInclude<ExtArgs> | null
+  where?: Prisma.NotificationWhereInput
+  orderBy?: Prisma.NotificationOrderByWithRelationInput | Prisma.NotificationOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
+}
+
+/**
+ * User.to_s
+ */
+export type User$to_sArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Notification
+   */
+  select?: Prisma.NotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Notification
+   */
+  omit?: Prisma.NotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationInclude<ExtArgs> | null
+  where?: Prisma.NotificationWhereInput
+  orderBy?: Prisma.NotificationOrderByWithRelationInput | Prisma.NotificationOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
 }
 
 /**

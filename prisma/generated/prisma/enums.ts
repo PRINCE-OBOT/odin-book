@@ -9,7 +9,18 @@
 * 🟢 You can import this file directly.
 */
 
+export const NotificationType = {
+  POST_LIKE: 'POST_LIKE',
+  COMMENT_LIKE: 'COMMENT_LIKE',
+  COMMENT: 'COMMENT'
+} as const
+
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const NotificationTable = {
+  POST: 'POST',
+  COMMENT: 'COMMENT'
+} as const
+
+export type NotificationTable = (typeof NotificationTable)[keyof typeof NotificationTable]

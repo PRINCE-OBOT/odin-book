@@ -25,15 +25,17 @@ model User {
   followings   Follow[] @relation("following")
   createdAt    DateTime @default(now())
 
-  emailVerified DateTime?
-  image         String?
-  accounts      Account[]
-  reposts       Repost[]
-  postLikes     PostLike[]
-  comments      Comment[]
-  commentLikes  CommentLike[]
-  bookmarks     Bookmark[]
-  sentMessages Message[]
+  emailVerified            DateTime?
+  image                    String?
+  accounts                 Account[]
+  reposts                  Repost[]
+  postLikes                PostLike[]
+  comments                 Comment[]
+  commentLikes             CommentLike[]
+  bookmarks                Bookmark[]
+  sentMessages             Message[]
+  from_s                   Notification[]            @relation("from")
+  to_s                     Notification[]            @relation("to")
   conversationParticipants ConversationParticipant[]
 
   @@index([id, createdAt])
@@ -173,4 +175,31 @@ model Message {
 
   sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  from_id String
+  from    User   @relation("from", fields: [from_id], references: [id], onDelete: Cascade)
+
+  to_id String
+  to    User   @relation("to", fields: [to_id], references: [id], onDelete: Cascade)
+
+  type   NotificationType
+  table  NotificationTable
+  rowId  String
+  opened Boolean           @default(false)
+}
+
+enum NotificationType {
+  POST_LIKE
+  COMMENT_LIKE
+  COMMENT
+}
+
+enum NotificationTable {
+  POST
+  COMMENT
 }
