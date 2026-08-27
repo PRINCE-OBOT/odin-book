@@ -34,7 +34,7 @@ describe("Comment", () => {
     });
   });
 
-  it.only(`
+  it(`
     Should return comment, post like and follow notification for "user-id" 
     resolving to an unseen notification count of 3 for "user-id", 
     when reset, unseen notification count should be 0, 
@@ -46,6 +46,7 @@ describe("Comment", () => {
     formData.set("media", "");
 
     // fn, fm are just namespace for separating modules been exported between logged in `user-id` and `user-id-two` respectively.
+    
     // All fn import resolve to `user-id` via session.user.id
     const fn = await import("../lib/actions/post");
     const fn2 = await import("../lib/actions/notification");

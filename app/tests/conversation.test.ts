@@ -58,7 +58,7 @@ describe("Conversation", () => {
     ).conversation.id;
 
     const fn = await import("../lib/actions/message");
-    await fn.createMessage(null, "foo", conversationId);
+    await fn.createMessage("foo", conversationId);
 
     vi.doMock("@/auth", () => ({
       auth: vi.fn().mockResolvedValue({
@@ -71,8 +71,8 @@ describe("Conversation", () => {
 
     vi.resetModules();
 
-    const fn2 = await import("../lib/actions/message");
-    await fn2.createMessage(null, "bar", conversationId);
+    const fm = await import("../lib/actions/message");
+    await fm.createMessage("bar", conversationId);
 
     // Action
     const res = await getMessages(null, conversationId);
@@ -107,9 +107,9 @@ describe("Conversation", () => {
       ])) as { conversation: { id: string } }
     ).conversation.id;
 
-    await createMessage(null, "foo", conversationId);
+    await createMessage("foo", conversationId);
     const messageId = (
-      (await createMessage(null, "bar", conversationId)) as {
+      (await createMessage("bar", conversationId)) as {
         message: { id: string };
       }
     ).message.id;

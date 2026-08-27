@@ -45,7 +45,7 @@ describe("Post", () => {
     ).post?.id as string;
 
     // Action
-    await createPostLike(null, postId);
+    await createPostLike(null, { postId, to_id: "user-id" });
     const res = await getPost(null, postId);
 
     // Assert
@@ -65,7 +65,9 @@ describe("Post", () => {
     ).post?.id as string;
 
     const postLikeId = (
-      (await createPostLike(null, postId)) as { postLike: PostLike }
+      (await createPostLike(null, { postId, to_id: "user-id" })) as {
+        postLike: PostLike;
+      }
     )?.postLike.id;
 
     // Action

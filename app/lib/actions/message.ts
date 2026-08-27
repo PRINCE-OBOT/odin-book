@@ -7,12 +7,8 @@ import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
 export type FollowState = {};
 
-// Flow of message
-// user send a message through websocket in the frontend 
-// websocket create that message, 
-// after successful creation, it send the message created to the frontend
+// create message get run by socket.io
 export async function createMessage(
-  _prevState: null,
   content: string,
   conversationId: string
 ): Promise<FollowState> {
