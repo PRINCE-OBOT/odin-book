@@ -410,7 +410,7 @@ export const ModelName = {
   ConversationParticipant: 'ConversationParticipant',
   Message: 'Message',
   Notification: 'Notification',
-  UnseenNotification: 'UnseenNotification'
+  UnseenNotificationCount: 'UnseenNotificationCount'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -426,7 +426,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "post" | "repost" | "postLike" | "comment" | "commentLike" | "bookmark" | "follow" | "conversation" | "conversationParticipant" | "message" | "notification" | "unseenNotification"
+    modelProps: "user" | "account" | "post" | "repost" | "postLike" | "comment" | "commentLike" | "bookmark" | "follow" | "conversation" | "conversationParticipant" | "message" | "notification" | "unseenNotificationCount"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1392,77 +1392,77 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    UnseenNotification: {
-      payload: Prisma.$UnseenNotificationPayload<ExtArgs>
-      fields: Prisma.UnseenNotificationFieldRefs
+    UnseenNotificationCount: {
+      payload: Prisma.$UnseenNotificationCountPayload<ExtArgs>
+      fields: Prisma.UnseenNotificationCountFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.UnseenNotificationFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload> | null
+          args: Prisma.UnseenNotificationCountFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.UnseenNotificationFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload>
+          args: Prisma.UnseenNotificationCountFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload>
         }
         findFirst: {
-          args: Prisma.UnseenNotificationFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload> | null
+          args: Prisma.UnseenNotificationCountFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.UnseenNotificationFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload>
+          args: Prisma.UnseenNotificationCountFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload>
         }
         findMany: {
-          args: Prisma.UnseenNotificationFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload>[]
+          args: Prisma.UnseenNotificationCountFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload>[]
         }
         create: {
-          args: Prisma.UnseenNotificationCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload>
+          args: Prisma.UnseenNotificationCountCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload>
         }
         createMany: {
-          args: Prisma.UnseenNotificationCreateManyArgs<ExtArgs>
+          args: Prisma.UnseenNotificationCountCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.UnseenNotificationCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload>[]
+          args: Prisma.UnseenNotificationCountCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload>[]
         }
         delete: {
-          args: Prisma.UnseenNotificationDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload>
+          args: Prisma.UnseenNotificationCountDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload>
         }
         update: {
-          args: Prisma.UnseenNotificationUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload>
+          args: Prisma.UnseenNotificationCountUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload>
         }
         deleteMany: {
-          args: Prisma.UnseenNotificationDeleteManyArgs<ExtArgs>
+          args: Prisma.UnseenNotificationCountDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.UnseenNotificationUpdateManyArgs<ExtArgs>
+          args: Prisma.UnseenNotificationCountUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.UnseenNotificationUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload>[]
+          args: Prisma.UnseenNotificationCountUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload>[]
         }
         upsert: {
-          args: Prisma.UnseenNotificationUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationPayload>
+          args: Prisma.UnseenNotificationCountUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnseenNotificationCountPayload>
         }
         aggregate: {
-          args: Prisma.UnseenNotificationAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateUnseenNotification>
+          args: Prisma.UnseenNotificationCountAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUnseenNotificationCount>
         }
         groupBy: {
-          args: Prisma.UnseenNotificationGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.UnseenNotificationGroupByOutputType>[]
+          args: Prisma.UnseenNotificationCountGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UnseenNotificationCountGroupByOutputType>[]
         }
         count: {
-          args: Prisma.UnseenNotificationCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.UnseenNotificationCountAggregateOutputType> | number
+          args: Prisma.UnseenNotificationCountCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UnseenNotificationCountCountAggregateOutputType> | number
         }
       }
     }
@@ -1652,13 +1652,13 @@ export const NotificationScalarFieldEnum = {
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
-export const UnseenNotificationScalarFieldEnum = {
+export const UnseenNotificationCountScalarFieldEnum = {
   id: 'id',
   count: 'count',
   userId: 'userId'
 } as const
 
-export type UnseenNotificationScalarFieldEnum = (typeof UnseenNotificationScalarFieldEnum)[keyof typeof UnseenNotificationScalarFieldEnum]
+export type UnseenNotificationCountScalarFieldEnum = (typeof UnseenNotificationCountScalarFieldEnum)[keyof typeof UnseenNotificationCountScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1945,7 +1945,7 @@ export type GlobalOmitConfig = {
   conversationParticipant?: Prisma.ConversationParticipantOmit
   message?: Prisma.MessageOmit
   notification?: Prisma.NotificationOmit
-  unseenNotification?: Prisma.UnseenNotificationOmit
+  unseenNotificationCount?: Prisma.UnseenNotificationCountOmit
 }
 
 /* Types for Logging */

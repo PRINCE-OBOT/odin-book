@@ -1,7 +1,7 @@
 import {
   getUnseenNotificationCount,
   resetUnseenNotificationCount
-} from "../lib/actions/unseenNotification";
+} from "../lib/actions/unseenNotificationCount";
 import { prisma } from "../lib/prisma";
 
 vi.mock("@/auth", () => ({
@@ -34,16 +34,24 @@ describe("Comment", () => {
     });
   });
 
-  it.only("Should return comment, post like and follow notification for `user-id`, and comment like for `user-id-two`", async () => {
+  it.only(`
+    Should return comment, post like and follow notification for "user-id" 
+    resolving to an unseen notification count of 3 for "user-id", 
+    when reset, unseen notification count should be 0, 
+    and return a comment like notification for "user-id-two"
+    `, async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
     formData.set("media", "");
 
+    // fn, fm are just namespace for separating modules been exported between logged in `user-id` and `user-id-two` respectively.
+    // All fn import resolve to `user-id` via session.user.id
     const fn = await import("../lib/actions/post");
     const fn2 = await import("../lib/actions/notification");
-    const fn6 = await import("../lib/actions/commentLike");
-    const fn8 = await import("../lib/actions/unseenNotification");
+    const fn3 = await import("../lib/actions/commentLike");
+    const fn4 = await import("../lib/actions/unseenNotificationCount");
+
     await fn.createPost(null, formData);
 
     const postId = (
@@ -67,16 +75,17 @@ describe("Comment", () => {
     });
 
     vi.resetModules();
-    const fn3 = await import("../lib/actions/comment");
-    const fn4 = await import("../lib/actions/postLike");
-    const fn5 = await import("../lib/actions/follow");
-    const fn7 = await import("../lib/actions/notification");
+    // All fm import resolve to `user-id-two` via session.user.id
+    const fm = await import("../lib/actions/comment");
+    const fm2 = await import("../lib/actions/postLike");
+    const fm3 = await import("../lib/actions/follow");
+    const fm4 = await import("../lib/actions/notification");
 
     const formDataComment = new FormData();
     formDataComment.set("content", "Test comment");
 
     const commentId = (
-      (await fn3.createComment(
+      (await fm.createComment(
         null,
         { postId, to_id: "user-id" },
         formDataComment
@@ -84,10 +93,10 @@ describe("Comment", () => {
         comment: { id: string };
       }
     )?.comment?.id;
-    await fn4.createPostLike(null, { postId, to_id: "user-id" });
-    await fn5.createFollow(null, { followingId: "user-id" });
+    await fm2.createPostLike(null, { postId, to_id: "user-id" });
+    await fm3.createFollow(null, { followingId: "user-id" });
 
-    await fn6.createCommentLike(null, {
+    await fn3.createCommentLike(null, {
       commentId,
       postId,
       to_id: "user-id-two"
@@ -98,22 +107,22 @@ describe("Comment", () => {
       (await fn2.getNotifications(null)) as { notifications: {}[] }
     ).notifications;
     const userIdTwoNotifications = (
-      (await fn7.getNotifications(null)) as { notifications: {}[] }
+      (await fm4.getNotifications(null)) as { notifications: {}[] }
     ).notifications;
 
     const unseenNotification1 = (
-      (await fn8.getUnseenNotificationCount()) as {
-        unseenNotification: { count: number };
+      (await fn4.getUnseenNotificationCount()) as {
+        unseenNotificationCount: { count: number };
       }
-    ).unseenNotification;
+    ).unseenNotificationCount;
 
-    await fn8.resetUnseenNotificationCount();
+    await fn4.resetUnseenNotificationCount();
 
     const unseenNotification2 = (
-      (await fn8.getUnseenNotificationCount()) as {
-        unseenNotification: { count: number };
+      (await fn4.getUnseenNotificationCount()) as {
+        unseenNotificationCount: { count: number };
       }
-    ).unseenNotification;
+    ).unseenNotificationCount;
 
     // Assert
     expect(unseenNotification1.count).toBe(3);

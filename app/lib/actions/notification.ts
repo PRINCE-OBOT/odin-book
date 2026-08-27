@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
-import { incrementUnseenNotification } from "./unseenNotification";
+import { incrementUnseenNotificationCount } from "./unseenNotificationCount";
 
 export type NotificationState = {};
 
@@ -45,9 +45,13 @@ export async function createNotification(
     // if updateTag does not run here due to not called directly from a server function, lift it up the function
     updateTag(`notifications-${data.to_id}`);
 
-    const incrementSucceed = (await incrementUnseenNotification({ userId: data.to_id }) as { success: boolean}).success;
-    if(incrementSucceed){
-        // implement web socket updating of the UI here
+    const incrementSucceed = (
+      (await incrementUnseenNotificationCount({ userId: data.to_id })) as {
+        success: boolean;
+      }
+    ).success;
+    if (incrementSucceed) {
+      // implement web socket updating of the UI here
     }
 
     return notification;

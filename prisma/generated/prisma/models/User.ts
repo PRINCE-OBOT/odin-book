@@ -235,7 +235,7 @@ export type UserWhereInput = {
   from_s?: Prisma.NotificationListRelationFilter
   to_s?: Prisma.NotificationListRelationFilter
   conversationParticipants?: Prisma.ConversationParticipantListRelationFilter
-  unseenNotifications?: Prisma.UnseenNotificationListRelationFilter
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -262,7 +262,7 @@ export type UserOrderByWithRelationInput = {
   from_s?: Prisma.NotificationOrderByRelationAggregateInput
   to_s?: Prisma.NotificationOrderByRelationAggregateInput
   conversationParticipants?: Prisma.ConversationParticipantOrderByRelationAggregateInput
-  unseenNotifications?: Prisma.UnseenNotificationOrderByRelationAggregateInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -292,7 +292,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   from_s?: Prisma.NotificationListRelationFilter
   to_s?: Prisma.NotificationListRelationFilter
   conversationParticipants?: Prisma.ConversationParticipantListRelationFilter
-  unseenNotifications?: Prisma.UnseenNotificationListRelationFilter
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountListRelationFilter
 }, "id" | "username" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -351,7 +351,7 @@ export type UserCreateInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -378,7 +378,7 @@ export type UserUncheckedCreateInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -405,7 +405,7 @@ export type UserUpdateInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -432,7 +432,7 @@ export type UserUncheckedUpdateInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -716,18 +716,18 @@ export type UserUpdateOneRequiredWithoutTo_sNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTo_sInput, Prisma.UserUpdateWithoutTo_sInput>, Prisma.UserUncheckedUpdateWithoutTo_sInput>
 }
 
-export type UserCreateNestedOneWithoutUnseenNotificationsInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutUnseenNotificationsInput, Prisma.UserUncheckedCreateWithoutUnseenNotificationsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUnseenNotificationsInput
+export type UserCreateNestedOneWithoutUnseenNotificationCountsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUnseenNotificationCountsInput, Prisma.UserUncheckedCreateWithoutUnseenNotificationCountsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUnseenNotificationCountsInput
   connect?: Prisma.UserWhereUniqueInput
 }
 
-export type UserUpdateOneRequiredWithoutUnseenNotificationsNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutUnseenNotificationsInput, Prisma.UserUncheckedCreateWithoutUnseenNotificationsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUnseenNotificationsInput
-  upsert?: Prisma.UserUpsertWithoutUnseenNotificationsInput
+export type UserUpdateOneRequiredWithoutUnseenNotificationCountsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUnseenNotificationCountsInput, Prisma.UserUncheckedCreateWithoutUnseenNotificationCountsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUnseenNotificationCountsInput
+  upsert?: Prisma.UserUpsertWithoutUnseenNotificationCountsInput
   connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUnseenNotificationsInput, Prisma.UserUpdateWithoutUnseenNotificationsInput>, Prisma.UserUncheckedUpdateWithoutUnseenNotificationsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUnseenNotificationCountsInput, Prisma.UserUpdateWithoutUnseenNotificationCountsInput>, Prisma.UserUncheckedUpdateWithoutUnseenNotificationCountsInput>
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -753,7 +753,7 @@ export type UserCreateWithoutAccountsInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -779,7 +779,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -821,7 +821,7 @@ export type UserUpdateWithoutAccountsInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -847,7 +847,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPostsInput = {
@@ -873,7 +873,7 @@ export type UserCreateWithoutPostsInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostsInput = {
@@ -899,7 +899,7 @@ export type UserUncheckedCreateWithoutPostsInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostsInput = {
@@ -941,7 +941,7 @@ export type UserUpdateWithoutPostsInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostsInput = {
@@ -967,7 +967,7 @@ export type UserUncheckedUpdateWithoutPostsInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRepostsInput = {
@@ -993,7 +993,7 @@ export type UserCreateWithoutRepostsInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRepostsInput = {
@@ -1019,7 +1019,7 @@ export type UserUncheckedCreateWithoutRepostsInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRepostsInput = {
@@ -1061,7 +1061,7 @@ export type UserUpdateWithoutRepostsInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRepostsInput = {
@@ -1087,7 +1087,7 @@ export type UserUncheckedUpdateWithoutRepostsInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPostLikesInput = {
@@ -1113,7 +1113,7 @@ export type UserCreateWithoutPostLikesInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostLikesInput = {
@@ -1139,7 +1139,7 @@ export type UserUncheckedCreateWithoutPostLikesInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostLikesInput = {
@@ -1181,7 +1181,7 @@ export type UserUpdateWithoutPostLikesInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostLikesInput = {
@@ -1207,7 +1207,7 @@ export type UserUncheckedUpdateWithoutPostLikesInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -1233,7 +1233,7 @@ export type UserCreateWithoutCommentsInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -1259,7 +1259,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -1301,7 +1301,7 @@ export type UserUpdateWithoutCommentsInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -1327,7 +1327,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentLikesInput = {
@@ -1353,7 +1353,7 @@ export type UserCreateWithoutCommentLikesInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentLikesInput = {
@@ -1379,7 +1379,7 @@ export type UserUncheckedCreateWithoutCommentLikesInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentLikesInput = {
@@ -1421,7 +1421,7 @@ export type UserUpdateWithoutCommentLikesInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentLikesInput = {
@@ -1447,7 +1447,7 @@ export type UserUncheckedUpdateWithoutCommentLikesInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBookmarksInput = {
@@ -1473,7 +1473,7 @@ export type UserCreateWithoutBookmarksInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookmarksInput = {
@@ -1499,7 +1499,7 @@ export type UserUncheckedCreateWithoutBookmarksInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookmarksInput = {
@@ -1541,7 +1541,7 @@ export type UserUpdateWithoutBookmarksInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookmarksInput = {
@@ -1567,7 +1567,7 @@ export type UserUncheckedUpdateWithoutBookmarksInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFollowersInput = {
@@ -1593,7 +1593,7 @@ export type UserCreateWithoutFollowersInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFollowersInput = {
@@ -1619,7 +1619,7 @@ export type UserUncheckedCreateWithoutFollowersInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFollowersInput = {
@@ -1650,7 +1650,7 @@ export type UserCreateWithoutFollowingsInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFollowingsInput = {
@@ -1676,7 +1676,7 @@ export type UserUncheckedCreateWithoutFollowingsInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFollowingsInput = {
@@ -1718,7 +1718,7 @@ export type UserUpdateWithoutFollowersInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowersInput = {
@@ -1744,7 +1744,7 @@ export type UserUncheckedUpdateWithoutFollowersInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutFollowingsInput = {
@@ -1781,7 +1781,7 @@ export type UserUpdateWithoutFollowingsInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowingsInput = {
@@ -1807,7 +1807,7 @@ export type UserUncheckedUpdateWithoutFollowingsInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConversationParticipantsInput = {
@@ -1833,7 +1833,7 @@ export type UserCreateWithoutConversationParticipantsInput = {
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationParticipantsInput = {
@@ -1859,7 +1859,7 @@ export type UserUncheckedCreateWithoutConversationParticipantsInput = {
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationParticipantsInput = {
@@ -1901,7 +1901,7 @@ export type UserUpdateWithoutConversationParticipantsInput = {
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationParticipantsInput = {
@@ -1927,7 +1927,7 @@ export type UserUncheckedUpdateWithoutConversationParticipantsInput = {
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -1953,7 +1953,7 @@ export type UserCreateWithoutSentMessagesInput = {
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -1979,7 +1979,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -2021,7 +2021,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -2047,7 +2047,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFrom_sInput = {
@@ -2073,7 +2073,7 @@ export type UserCreateWithoutFrom_sInput = {
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   to_s?: Prisma.NotificationCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFrom_sInput = {
@@ -2099,7 +2099,7 @@ export type UserUncheckedCreateWithoutFrom_sInput = {
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   to_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutToInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFrom_sInput = {
@@ -2130,7 +2130,7 @@ export type UserCreateWithoutTo_sInput = {
   sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
   from_s?: Prisma.NotificationCreateNestedManyWithoutFromInput
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTo_sInput = {
@@ -2156,7 +2156,7 @@ export type UserUncheckedCreateWithoutTo_sInput = {
   sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
   from_s?: Prisma.NotificationUncheckedCreateNestedManyWithoutFromInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedCreateNestedManyWithoutUserInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTo_sInput = {
@@ -2198,7 +2198,7 @@ export type UserUpdateWithoutFrom_sInput = {
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   to_s?: Prisma.NotificationUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFrom_sInput = {
@@ -2224,7 +2224,7 @@ export type UserUncheckedUpdateWithoutFrom_sInput = {
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   to_s?: Prisma.NotificationUncheckedUpdateManyWithoutToNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutTo_sInput = {
@@ -2261,7 +2261,7 @@ export type UserUpdateWithoutTo_sInput = {
   sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
   from_s?: Prisma.NotificationUpdateManyWithoutFromNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTo_sInput = {
@@ -2287,10 +2287,10 @@ export type UserUncheckedUpdateWithoutTo_sInput = {
   sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   from_s?: Prisma.NotificationUncheckedUpdateManyWithoutFromNestedInput
   conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
-  unseenNotifications?: Prisma.UnseenNotificationUncheckedUpdateManyWithoutUserNestedInput
+  unseenNotificationCounts?: Prisma.UnseenNotificationCountUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateWithoutUnseenNotificationsInput = {
+export type UserCreateWithoutUnseenNotificationCountsInput = {
   id?: string
   username?: string | null
   email: string
@@ -2316,7 +2316,7 @@ export type UserCreateWithoutUnseenNotificationsInput = {
   conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
 }
 
-export type UserUncheckedCreateWithoutUnseenNotificationsInput = {
+export type UserUncheckedCreateWithoutUnseenNotificationCountsInput = {
   id?: string
   username?: string | null
   email: string
@@ -2342,23 +2342,23 @@ export type UserUncheckedCreateWithoutUnseenNotificationsInput = {
   conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
 }
 
-export type UserCreateOrConnectWithoutUnseenNotificationsInput = {
+export type UserCreateOrConnectWithoutUnseenNotificationCountsInput = {
   where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutUnseenNotificationsInput, Prisma.UserUncheckedCreateWithoutUnseenNotificationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutUnseenNotificationCountsInput, Prisma.UserUncheckedCreateWithoutUnseenNotificationCountsInput>
 }
 
-export type UserUpsertWithoutUnseenNotificationsInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutUnseenNotificationsInput, Prisma.UserUncheckedUpdateWithoutUnseenNotificationsInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutUnseenNotificationsInput, Prisma.UserUncheckedCreateWithoutUnseenNotificationsInput>
+export type UserUpsertWithoutUnseenNotificationCountsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutUnseenNotificationCountsInput, Prisma.UserUncheckedUpdateWithoutUnseenNotificationCountsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutUnseenNotificationCountsInput, Prisma.UserUncheckedCreateWithoutUnseenNotificationCountsInput>
   where?: Prisma.UserWhereInput
 }
 
-export type UserUpdateToOneWithWhereWithoutUnseenNotificationsInput = {
+export type UserUpdateToOneWithWhereWithoutUnseenNotificationCountsInput = {
   where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutUnseenNotificationsInput, Prisma.UserUncheckedUpdateWithoutUnseenNotificationsInput>
+  data: Prisma.XOR<Prisma.UserUpdateWithoutUnseenNotificationCountsInput, Prisma.UserUncheckedUpdateWithoutUnseenNotificationCountsInput>
 }
 
-export type UserUpdateWithoutUnseenNotificationsInput = {
+export type UserUpdateWithoutUnseenNotificationCountsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2384,7 +2384,7 @@ export type UserUpdateWithoutUnseenNotificationsInput = {
   conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
 }
 
-export type UserUncheckedUpdateWithoutUnseenNotificationsInput = {
+export type UserUncheckedUpdateWithoutUnseenNotificationCountsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2429,7 +2429,7 @@ export type UserCountOutputType = {
   from_s: number
   to_s: number
   conversationParticipants: number
-  unseenNotifications: number
+  unseenNotificationCounts: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2446,7 +2446,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   from_s?: boolean | UserCountOutputTypeCountFrom_sArgs
   to_s?: boolean | UserCountOutputTypeCountTo_sArgs
   conversationParticipants?: boolean | UserCountOutputTypeCountConversationParticipantsArgs
-  unseenNotifications?: boolean | UserCountOutputTypeCountUnseenNotificationsArgs
+  unseenNotificationCounts?: boolean | UserCountOutputTypeCountUnseenNotificationCountsArgs
 }
 
 /**
@@ -2553,8 +2553,8 @@ export type UserCountOutputTypeCountConversationParticipantsArgs<ExtArgs extends
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountUnseenNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UnseenNotificationWhereInput
+export type UserCountOutputTypeCountUnseenNotificationCountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UnseenNotificationCountWhereInput
 }
 
 
@@ -2582,7 +2582,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   from_s?: boolean | Prisma.User$from_sArgs<ExtArgs>
   to_s?: boolean | Prisma.User$to_sArgs<ExtArgs>
   conversationParticipants?: boolean | Prisma.User$conversationParticipantsArgs<ExtArgs>
-  unseenNotifications?: boolean | Prisma.User$unseenNotificationsArgs<ExtArgs>
+  unseenNotificationCounts?: boolean | Prisma.User$unseenNotificationCountsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2640,7 +2640,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   from_s?: boolean | Prisma.User$from_sArgs<ExtArgs>
   to_s?: boolean | Prisma.User$to_sArgs<ExtArgs>
   conversationParticipants?: boolean | Prisma.User$conversationParticipantsArgs<ExtArgs>
-  unseenNotifications?: boolean | Prisma.User$unseenNotificationsArgs<ExtArgs>
+  unseenNotificationCounts?: boolean | Prisma.User$unseenNotificationCountsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2662,7 +2662,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     from_s: Prisma.$NotificationPayload<ExtArgs>[]
     to_s: Prisma.$NotificationPayload<ExtArgs>[]
     conversationParticipants: Prisma.$ConversationParticipantPayload<ExtArgs>[]
-    unseenNotifications: Prisma.$UnseenNotificationPayload<ExtArgs>[]
+    unseenNotificationCounts: Prisma.$UnseenNotificationCountPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3082,7 +3082,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   from_s<T extends Prisma.User$from_sArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$from_sArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   to_s<T extends Prisma.User$to_sArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$to_sArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conversationParticipants<T extends Prisma.User$conversationParticipantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$conversationParticipantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  unseenNotifications<T extends Prisma.User$unseenNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$unseenNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UnseenNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  unseenNotificationCounts<T extends Prisma.User$unseenNotificationCountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$unseenNotificationCountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UnseenNotificationCountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3827,27 +3827,27 @@ export type User$conversationParticipantsArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
- * User.unseenNotifications
+ * User.unseenNotificationCounts
  */
-export type User$unseenNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$unseenNotificationCountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the UnseenNotification
+   * Select specific fields to fetch from the UnseenNotificationCount
    */
-  select?: Prisma.UnseenNotificationSelect<ExtArgs> | null
+  select?: Prisma.UnseenNotificationCountSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the UnseenNotification
+   * Omit specific fields from the UnseenNotificationCount
    */
-  omit?: Prisma.UnseenNotificationOmit<ExtArgs> | null
+  omit?: Prisma.UnseenNotificationCountOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.UnseenNotificationInclude<ExtArgs> | null
-  where?: Prisma.UnseenNotificationWhereInput
-  orderBy?: Prisma.UnseenNotificationOrderByWithRelationInput | Prisma.UnseenNotificationOrderByWithRelationInput[]
-  cursor?: Prisma.UnseenNotificationWhereUniqueInput
+  include?: Prisma.UnseenNotificationCountInclude<ExtArgs> | null
+  where?: Prisma.UnseenNotificationCountWhereInput
+  orderBy?: Prisma.UnseenNotificationCountOrderByWithRelationInput | Prisma.UnseenNotificationCountOrderByWithRelationInput[]
+  cursor?: Prisma.UnseenNotificationCountWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.UnseenNotificationScalarFieldEnum | Prisma.UnseenNotificationScalarFieldEnum[]
+  distinct?: Prisma.UnseenNotificationCountScalarFieldEnum | Prisma.UnseenNotificationCountScalarFieldEnum[]
 }
 
 /**

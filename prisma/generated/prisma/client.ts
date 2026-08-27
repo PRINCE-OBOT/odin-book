@@ -107,7 +107,7 @@ export type Message = Prisma.MessageModel
  */
 export type Notification = Prisma.NotificationModel
 /**
- * Model UnseenNotification
+ * Model UnseenNotificationCount
  * 
  */
-export type UnseenNotification = Prisma.UnseenNotificationModel
+export type UnseenNotificationCount = Prisma.UnseenNotificationCountModel

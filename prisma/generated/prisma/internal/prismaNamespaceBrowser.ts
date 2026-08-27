@@ -64,7 +64,7 @@ export const ModelName = {
   ConversationParticipant: 'ConversationParticipant',
   Message: 'Message',
   Notification: 'Notification',
-  UnseenNotification: 'UnseenNotification'
+  UnseenNotificationCount: 'UnseenNotificationCount'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -230,13 +230,13 @@ export const NotificationScalarFieldEnum = {
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
-export const UnseenNotificationScalarFieldEnum = {
+export const UnseenNotificationCountScalarFieldEnum = {
   id: 'id',
   count: 'count',
   userId: 'userId'
 } as const
 
-export type UnseenNotificationScalarFieldEnum = (typeof UnseenNotificationScalarFieldEnum)[keyof typeof UnseenNotificationScalarFieldEnum]
+export type UnseenNotificationCountScalarFieldEnum = (typeof UnseenNotificationCountScalarFieldEnum)[keyof typeof UnseenNotificationCountScalarFieldEnum]
 
 
 export const SortOrder = {

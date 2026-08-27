@@ -37,7 +37,7 @@ model User {
   from_s                   Notification[]            @relation("from")
   to_s                     Notification[]            @relation("to")
   conversationParticipants ConversationParticipant[]
-  unseenNotifications      UnseenNotification[]
+  unseenNotificationCounts      UnseenNotificationCount[]
 
   @@index([id, createdAt])
 }
@@ -194,7 +194,7 @@ model Notification {
   opened Boolean           @default(false)
 }
 
-model UnseenNotification {
+model UnseenNotificationCount {
   id    String @id @default(cuid())
   count Int    @default(0)
 

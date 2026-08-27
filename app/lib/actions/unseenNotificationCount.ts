@@ -15,10 +15,10 @@ export type UnseenNotificationState = {};
 // send plus one to the user
 // user update the ui with plus one
 // when the user finally click on the notification bell,
-// it reset the unseenNotification count to 0
+// it reset the unseenNotificationCount count to 0
 // and return  the zero to update the ui notification count
 
-export async function incrementUnseenNotification({
+export async function incrementUnseenNotificationCount({
   userId
 }: {
   userId: string;
@@ -32,7 +32,7 @@ export async function incrementUnseenNotification({
   }
 
   try {
-    const unseenNotification = await prisma.unseenNotification.upsert({
+    const unseenNotificationCount = await prisma.unseenNotificationCount.upsert({
       where: {
         userId
       },
@@ -48,7 +48,7 @@ export async function incrementUnseenNotification({
     });
 
     updateTag(`UnseenNotification-${userId}`);
-    return { success: true, unseenNotification };
+    return { success: true, unseenNotificationCount };
   } catch (error) {
     console.error("Error incrementing unseen notification:", error);
     return {
@@ -74,13 +74,13 @@ export async function getUnseenNotificationCount(): Promise<UnseenNotificationSt
   cacheTag(`UnseenNotification-${userId}`);
 
   try {
-    const unseenNotification = (await prisma.unseenNotification.findUnique({
+    const unseenNotificationCount = (await prisma.unseenNotificationCount.findUnique({
       where: {
         userId
       }
     })) || { count: 0 };
 
-    return { success: true, unseenNotification };
+    return { success: true, unseenNotificationCount };
   } catch (error) {
     console.error("Error getting unseen notification:", error);
     return {
@@ -102,7 +102,7 @@ export async function resetUnseenNotificationCount(): Promise<UnseenNotification
   const userId = session.user?.id as string;
 
   try {
-    const unseenNotification = await prisma.unseenNotification.upsert({
+    const unseenNotificationCount = await prisma.unseenNotificationCount.upsert({
       where: {
         userId
       },
@@ -116,7 +116,7 @@ export async function resetUnseenNotificationCount(): Promise<UnseenNotification
     });
 
     updateTag(`UnseenNotification-${userId}`);
-    return { success: true, unseenNotification };
+    return { success: true, unseenNotificationCount };
   } catch (error) {
     console.error("Error resetting unseen notification:", error);
     return {
