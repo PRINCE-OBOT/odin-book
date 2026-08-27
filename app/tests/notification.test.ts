@@ -1,3 +1,7 @@
+import {
+  getUnseenNotificationCount,
+  resetUnseenNotificationCount
+} from "../lib/actions/unseenNotification";
 import { prisma } from "../lib/prisma";
 
 vi.mock("@/auth", () => ({
@@ -30,7 +34,7 @@ describe("Comment", () => {
     });
   });
 
-  it("Should return comment, post like and follow notification for `user-id`, and comment like for `user-id-two`", async () => {
+  it.only("Should return comment, post like and follow notification for `user-id`, and comment like for `user-id-two`", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
@@ -39,6 +43,7 @@ describe("Comment", () => {
     const fn = await import("../lib/actions/post");
     const fn2 = await import("../lib/actions/notification");
     const fn6 = await import("../lib/actions/commentLike");
+    const fn8 = await import("../lib/actions/unseenNotification");
     await fn.createPost(null, formData);
 
     const postId = (
@@ -81,6 +86,7 @@ describe("Comment", () => {
     )?.comment?.id;
     await fn4.createPostLike(null, { postId, to_id: "user-id" });
     await fn5.createFollow(null, { followingId: "user-id" });
+
     await fn6.createCommentLike(null, {
       commentId,
       postId,
@@ -95,10 +101,23 @@ describe("Comment", () => {
       (await fn7.getNotifications(null)) as { notifications: {}[] }
     ).notifications;
 
-    // Assert
-    console.log("user-id-notifications", userIdNotifications);
-    console.log("user-id-two-notifications", userIdTwoNotifications);
+    const unseenNotification1 = (
+      (await fn8.getUnseenNotificationCount()) as {
+        unseenNotification: { count: number };
+      }
+    ).unseenNotification;
 
+    await fn8.resetUnseenNotificationCount();
+
+    const unseenNotification2 = (
+      (await fn8.getUnseenNotificationCount()) as {
+        unseenNotification: { count: number };
+      }
+    ).unseenNotification;
+
+    // Assert
+    expect(unseenNotification1.count).toBe(3);
+    expect(unseenNotification2.count).toBe(0);
     expect(userIdNotifications).toHaveLength(3);
     expect(userIdTwoNotifications).toHaveLength(1);
   });

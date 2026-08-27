@@ -37,6 +37,7 @@ model User {
   from_s                   Notification[]            @relation("from")
   to_s                     Notification[]            @relation("to")
   conversationParticipants ConversationParticipant[]
+  unseenNotifications      UnseenNotification[]
 
   @@index([id, createdAt])
 }
@@ -191,6 +192,14 @@ model Notification {
   table  NotificationTable
   rowId  String
   opened Boolean           @default(false)
+}
+
+model UnseenNotification {
+  id    String @id @default(cuid())
+  count Int    @default(0)
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 enum NotificationType {

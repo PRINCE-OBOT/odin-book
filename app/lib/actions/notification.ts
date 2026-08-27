@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { incrementUnseenNotification } from "./unseenNotification";
 
 export type NotificationState = {};
 
@@ -14,13 +15,15 @@ interface Data {
   table: "POST" | "COMMENT" | "USER";
   rowId: string;
 }
+// next feat: notification count
 
+// get unseen notification count
 // user perform an action
 // increment the count of the unseenNotificationcount
 // send plus one to the user
 // user update the ui with plus one
-// when the user finally click on the notification bell, 
-// it reset the unseennotification count to 0
+// when the user finally click on the notification bell,
+// it reset the unseenNotification count to 0
 // and return  the zero to update the ui notification count
 
 export async function createNotification(
@@ -39,8 +42,13 @@ export async function createNotification(
       data
     });
 
-    updateTag(`notifications-${data.to_id}`);
     // if updateTag does not run here due to not called directly from a server function, lift it up the function
+    updateTag(`notifications-${data.to_id}`);
+
+    const incrementSucceed = (await incrementUnseenNotification({ userId: data.to_id }) as { success: boolean}).success;
+    if(incrementSucceed){
+        // implement web socket updating of the UI here
+    }
 
     return notification;
   } catch (error) {

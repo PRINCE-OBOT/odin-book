@@ -9,8 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "migrate:test": "dotenv -e .env.test -- prisma migrate deploy",
-    "migrate": "prisma migrate dev --name",
-    "generate": "prisma generate",
+    "mig": "prisma migrate dev --name",
+    "gen": "prisma generate",
     "format": "prisma format",
     "test": "vitest run"
   },

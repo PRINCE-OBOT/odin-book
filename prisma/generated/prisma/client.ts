@@ -106,3 +106,8 @@ export type Message = Prisma.MessageModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model UnseenNotification
+ * 
+ */
+export type UnseenNotification = Prisma.UnseenNotificationModel
