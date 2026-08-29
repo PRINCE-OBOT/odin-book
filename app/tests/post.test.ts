@@ -158,10 +158,10 @@ describe("User Post", () => {
     }));
 
     await createUser({
-      id: "user-id",
-      email: "john@example.com",
-      username: "john123",
-      name: "John",
+      id: "user-id-two",
+      email: "grace@example.com",
+      username: "grace123",
+      name: "grace",
       password: "123"
     });
 

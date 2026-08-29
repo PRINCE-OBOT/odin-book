@@ -36,10 +36,10 @@ describe("Follow", () => {
     // Arrange
     const followingId = (
       await createUser({
-        id: "user-id",
-        email: "john@example.com",
-        username: "john123",
-        name: "John",
+        id: "user-id-two",
+        email: "grace@example.com",
+        username: "grace123",
+        name: "grace",
         password: "123"
       })
     ).id;
@@ -79,10 +79,10 @@ describe("Follow", () => {
     // Arrange
     const followingId = (
       await createUser({
-        id: "user-id",
-        email: "john@example.com",
-        username: "john123",
-        name: "John",
+        id: "user-id-two",
+        email: "grace@example.com",
+        username: "grace123",
+        name: "grace",
         password: "123"
       })
     ).id;

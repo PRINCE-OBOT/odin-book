@@ -9,7 +9,6 @@ import {
   getMessages
 } from "../lib/actions/message";
 import { createUser } from "../lib/auth/signup";
-import { prisma } from "../lib/prisma";
 
 interface Conversation {
   conversation: {
@@ -96,11 +95,11 @@ describe("Conversation", () => {
 
   it("Should create a conversation for `user-id` and `user-id-two`, and out of two messages should delete one", async () => {
     // Arrange
-    const user = await createUser({
-      id: "user-id",
-      email: "john@example.com",
-      username: "john123",
-      name: "John",
+    await createUser({
+      id: "user-id-two",
+      email: "grace@example.com",
+      username: "grace123",
+      name: "grace",
       password: "123"
     });
 
@@ -133,11 +132,11 @@ describe("Conversation", () => {
 
   it("Should return an empty conversation after deleting conversation", async () => {
     // Arrange
-    const user = await createUser({
-      id: "user-id",
-      email: "john@example.com",
-      username: "john123",
-      name: "John",
+    await createUser({
+      id: "user-id-two",
+      email: "grace@example.com",
+      username: "grace123",
+      name: "grace",
       password: "123"
     });
 
