@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { createComment, getComment } from "../lib/actions/comment";
 import { createCommentLike, undoCommentLike } from "../lib/actions/commentLike";
 import { getNotifications } from "../lib/actions/notification";
+import { createUser } from "../lib/auth/signup";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -26,12 +27,13 @@ vi.mock("next/cache", () => ({
 
 describe("Post", () => {
   beforeEach(async () => {
-    await prisma.user.create({
-      data: {
-        id: "user-id",
-        email: "john@example.com"
-      }
-    });
+    await createUser({
+          id: "user-id",
+          email: "john@example.com",
+          username: "john123",
+          name: "John",
+          password: "123"
+        });
   });
 
   it("Should increment comment like count", async () => {

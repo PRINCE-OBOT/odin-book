@@ -38,7 +38,7 @@ export async function createMessage(
 }
 
 export async function getMessages(_prevState: null, conversationId: string) {
-  ("use cache");
+  "use cache";
   cacheTag(`messages-${conversationId}`);
 
   const session = await auth();

@@ -4,9 +4,13 @@ import type { SignupInput } from "@/app/lib/validation/auth";
 
 export class SignupError extends Error {}
 
-export async function createUser(input: Omit<SignupInput, "confirmPassword">) {
-    const { email, username, firstName, lastName, password } = input
-
+export async function createUser({
+  id,
+  email,
+  name,
+  username,
+  password
+}: Omit<SignupInput, "confirmPassword">) {
   const existing = await prisma.user.findUnique({
     where: { email }
   });
@@ -18,11 +22,11 @@ export async function createUser(input: Omit<SignupInput, "confirmPassword">) {
 
   const user = await prisma.user.create({
     data: {
+      ...(id && { id }),
       email,
+      name,
       username,
-      passwordHash,
-      firstName,
-      lastName
+      passwordHash
     }
   });
 

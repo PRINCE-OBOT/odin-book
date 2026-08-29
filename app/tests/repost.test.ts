@@ -1,5 +1,6 @@
 import { createPost, getPost } from "../lib/actions/post";
 import { createRepost, undoRepost, getReposts } from "../lib/actions/repost";
+import { createUser } from "../lib/auth/signup";
 import { prisma } from "../lib/prisma";
 import { Repost } from "../utils/type";
 
@@ -25,11 +26,12 @@ vi.mock("next/cache", () => ({
 
 describe("Post", () => {
   beforeEach(async () => {
-    await prisma.user.create({
-      data: {
-        id: "user-id",
-        email: "john@example.com"
-      }
+    await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
   });
 

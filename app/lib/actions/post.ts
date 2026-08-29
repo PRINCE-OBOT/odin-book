@@ -39,8 +39,7 @@ export async function createPost(
         });
 
         updateTag(`posts-${session.user.id}`);
-        updateTag('for-you-post');
-
+        updateTag("for-you-post");
 
         return { success: true, post };
       } catch (error) {
@@ -57,7 +56,7 @@ export async function createPost(
 }
 
 export async function getPost(_prevState: null, postId: string) {
-  ("use cache");
+  "use cache";
   cacheTag(`post-${postId}`);
 
   const session = await auth();
@@ -115,7 +114,7 @@ export async function getPost(_prevState: null, postId: string) {
 }
 
 export async function getPosts(_prevState: null) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {
@@ -131,8 +130,8 @@ export async function getPosts(_prevState: null) {
 
   try {
     const posts = await prisma.post.findMany({
-            orderBy: {
-        createdAt: 'asc'
+      orderBy: {
+        createdAt: "asc"
       },
       where: {
         authorId
@@ -177,21 +176,21 @@ export async function getPosts(_prevState: null) {
 }
 
 export async function getForYouPosts(_prevState: null) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {
     return { success: false, error: `${LOGGED_IN_MSG} to get for you post.` };
   }
 
-  cacheTag('for-you-post');
+  cacheTag("for-you-post");
 
   const authorId = session.user.id;
 
   try {
     const posts = await prisma.post.findMany({
       orderBy: {
-        createdAt: 'asc'
+        createdAt: "asc"
       },
       include: {
         _count: {
@@ -269,8 +268,7 @@ export async function updatePost(
 
         // render fresh post from `getPost`
         updateTag(`post-${postId}`);
-        updateTag('for-you-post');
-
+        updateTag("for-you-post");
 
         return { success: true, post };
       } catch (error) {
@@ -303,8 +301,7 @@ export async function deletePost(_prevState: null, postId: string) {
     });
 
     updateTag(`posts-${session.user.id}`);
-    updateTag('for-you-post');
-
+    updateTag("for-you-post");
 
     return { success: true };
   } catch (error) {

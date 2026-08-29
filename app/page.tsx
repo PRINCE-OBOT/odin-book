@@ -1,7 +1,7 @@
 export default async function Home() {
   return (
     <div>
-      <div>Not logged in</div>
+      <div>Home page</div>
     </div>
   );
 }

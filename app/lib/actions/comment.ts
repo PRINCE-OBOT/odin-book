@@ -65,7 +65,7 @@ export async function createComment(
 }
 
 export async function getComment(_prevState: null, commentId: string) {
-  ("use cache");
+  "use cache";
   cacheTag(`comment-${commentId}`);
 
   const session = await auth();
@@ -108,7 +108,7 @@ export async function getComment(_prevState: null, commentId: string) {
 }
 
 export async function getComments(_prevState: null, postId: string) {
-  ("use cache");
+  "use cache";
   cacheTag(`comments-${postId}`);
 
   const session = await auth();

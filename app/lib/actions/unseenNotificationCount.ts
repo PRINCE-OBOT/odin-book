@@ -32,20 +32,22 @@ export async function incrementUnseenNotificationCount({
   }
 
   try {
-    const unseenNotificationCount = await prisma.unseenNotificationCount.upsert({
-      where: {
-        userId
-      },
-      update: {
-        count: {
-          increment: 1
+    const unseenNotificationCount = await prisma.unseenNotificationCount.upsert(
+      {
+        where: {
+          userId
+        },
+        update: {
+          count: {
+            increment: 1
+          }
+        },
+        create: {
+          userId,
+          count: 1
         }
-      },
-      create: {
-        userId,
-        count: 1
       }
-    });
+    );
 
     updateTag(`UnseenNotification-${userId}`);
     return { success: true, unseenNotificationCount };
@@ -59,7 +61,7 @@ export async function incrementUnseenNotificationCount({
 }
 
 export async function getUnseenNotificationCount(): Promise<UnseenNotificationState> {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {
@@ -74,11 +76,12 @@ export async function getUnseenNotificationCount(): Promise<UnseenNotificationSt
   cacheTag(`UnseenNotification-${userId}`);
 
   try {
-    const unseenNotificationCount = (await prisma.unseenNotificationCount.findUnique({
-      where: {
-        userId
-      }
-    })) || { count: 0 };
+    const unseenNotificationCount =
+      (await prisma.unseenNotificationCount.findUnique({
+        where: {
+          userId
+        }
+      })) || { count: 0 };
 
     return { success: true, unseenNotificationCount };
   } catch (error) {
@@ -102,18 +105,20 @@ export async function resetUnseenNotificationCount(): Promise<UnseenNotification
   const userId = session.user?.id as string;
 
   try {
-    const unseenNotificationCount = await prisma.unseenNotificationCount.upsert({
-      where: {
-        userId
-      },
-      update: {
-        count: 0
-      },
-      create: {
-        userId,
-        count: 0
+    const unseenNotificationCount = await prisma.unseenNotificationCount.upsert(
+      {
+        where: {
+          userId
+        },
+        update: {
+          count: 0
+        },
+        create: {
+          userId,
+          count: 0
+        }
       }
-    });
+    );
 
     updateTag(`UnseenNotification-${userId}`);
     return { success: true, unseenNotificationCount };

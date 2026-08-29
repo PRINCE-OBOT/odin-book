@@ -62,7 +62,7 @@ export async function createNotification(
 }
 
 export async function getNotifications(_prevState: null) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {

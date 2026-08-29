@@ -1,9 +1,12 @@
-import { createBookmark, getBookmarks, undoBookmark } from "../lib/actions/bookmark";
+import {
+  createBookmark,
+  getBookmarks,
+  undoBookmark
+} from "../lib/actions/bookmark";
 import { createPost, getPost } from "../lib/actions/post";
+import { createUser } from "../lib/auth/signup";
 import { prisma } from "../lib/prisma";
 import { Bookmark } from "../utils/type";
-
-
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -27,11 +30,12 @@ vi.mock("next/cache", () => ({
 
 describe("Post", () => {
   beforeEach(async () => {
-    await prisma.user.create({
-      data: {
-        id: "user-id",
-        email: "john@example.com"
-      }
+    await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
   });
 
@@ -66,8 +70,9 @@ describe("Post", () => {
       (await createPost(null, formData)) as { post: { id: string } }
     ).post?.id as string;
 
-    const bookmarkId = ((await createBookmark(null, postId)) as { bookmark: Bookmark })
-      ?.bookmark?.id;
+    const bookmarkId = (
+      (await createBookmark(null, postId)) as { bookmark: Bookmark }
+    )?.bookmark?.id;
 
     // Action
     await undoBookmark(null, bookmarkId, postId);
@@ -96,8 +101,8 @@ describe("Post", () => {
       (await createPost(null, formDataTwo)) as { post: { id: string } }
     ).post?.id as string;
 
-    await createBookmark(null, postId)
-    await createBookmark(null, postIdTwo)
+    await createBookmark(null, postId);
+    await createBookmark(null, postIdTwo);
 
     // Action
     const res = await getBookmarks(null);

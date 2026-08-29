@@ -2,6 +2,7 @@ import {
   getUnseenNotificationCount,
   resetUnseenNotificationCount
 } from "../lib/actions/unseenNotificationCount";
+import { createUser } from "../lib/auth/signup";
 import { prisma } from "../lib/prisma";
 
 vi.mock("@/auth", () => ({
@@ -26,11 +27,12 @@ vi.mock("next/cache", () => ({
 
 describe("Comment", () => {
   beforeEach(async () => {
-    await prisma.user.create({
-      data: {
-        id: "user-id",
-        email: "john@example.com"
-      }
+    await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
   });
 
@@ -46,7 +48,7 @@ describe("Comment", () => {
     formData.set("media", "");
 
     // fn, fm are just namespace for separating modules been exported between logged in `user-id` and `user-id-two` respectively.
-    
+
     // All fn import resolve to `user-id` via session.user.id
     const fn = await import("../lib/actions/post");
     const fn2 = await import("../lib/actions/notification");
@@ -68,11 +70,12 @@ describe("Comment", () => {
       })
     }));
 
-    await prisma.user.create({
-      data: {
-        id: "user-id-two",
-        email: "grace@example.com"
-      }
+    await createUser({
+      id: "user-id-two",
+      email: "grace@example.com",
+      username: "grace123",
+      name: "grace",
+      password: "123"
     });
 
     vi.resetModules();

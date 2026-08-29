@@ -8,6 +8,7 @@ import {
   deleteMessage,
   getMessages
 } from "../lib/actions/message";
+import { createUser } from "../lib/auth/signup";
 import { prisma } from "../lib/prisma";
 
 interface Conversation {
@@ -33,21 +34,23 @@ vi.mock("next/cache", () => ({
 
 describe("Conversation", () => {
   beforeEach(async () => {
-    await prisma.user.create({
-      data: {
-        id: "user-id",
-        email: "john@example.com"
-      }
+    await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
   });
 
   it("Should create a conversation for `user-id` and `user-id-two`, get two messages, and also include the last message sent in the conversation", async () => {
     // Arrange
-    await prisma.user.create({
-      data: {
-        id: "user-id-two",
-        email: "grace@example.com"
-      }
+    await createUser({
+      id: "user-id-two",
+      email: "grace@example.com",
+      username: "grace123",
+      name: "grace",
+      password: "123"
     });
 
     const conversationId = (
@@ -93,11 +96,12 @@ describe("Conversation", () => {
 
   it("Should create a conversation for `user-id` and `user-id-two`, and out of two messages should delete one", async () => {
     // Arrange
-    await prisma.user.create({
-      data: {
-        id: "user-id-two",
-        email: "grace@example.com"
-      }
+    const user = await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
 
     const conversationId = (
@@ -129,11 +133,12 @@ describe("Conversation", () => {
 
   it("Should return an empty conversation after deleting conversation", async () => {
     // Arrange
-    await prisma.user.create({
-      data: {
-        id: "user-id-two",
-        email: "grace@example.com"
-      }
+    const user = await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
 
     const conversationId = (

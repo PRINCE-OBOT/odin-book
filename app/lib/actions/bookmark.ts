@@ -36,7 +36,7 @@ export async function createBookmark(
 }
 
 export async function getBookmark(_prevState: null, bookmarkId: string) {
-  ("use cache");
+  "use cache";
   cacheTag(`bookmark-${bookmarkId}`);
 
   const session = await auth();
@@ -68,7 +68,7 @@ export async function getBookmark(_prevState: null, bookmarkId: string) {
 }
 
 export async function getBookmarks(_prevState: null) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {

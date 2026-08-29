@@ -56,7 +56,7 @@ export async function createPostLike(
 }
 
 export async function getPostLikes(_prevState: null) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {
@@ -115,7 +115,6 @@ export async function undoPostLike(_prevState: null, postLikeId: string) {
     };
   }
 }
-export function createFollow(arg0: null, arg1: { followingId: string; }) {
-    throw new Error("Function not implemented.");
+export function createFollow(arg0: null, arg1: { followingId: string }) {
+  throw new Error("Function not implemented.");
 }
-

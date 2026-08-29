@@ -51,8 +51,8 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  User: 'User',
   Account: 'Account',
+  User: 'User',
   Post: 'Post',
   Repost: 'Repost',
   PostLike: 'PostLike',
@@ -83,22 +83,6 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-export const UserScalarFieldEnum = {
-  id: 'id',
-  username: 'username',
-  email: 'email',
-  name: 'name',
-  firstName: 'firstName',
-  lastName: 'lastName',
-  passwordHash: 'passwordHash',
-  createdAt: 'createdAt',
-  emailVerified: 'emailVerified',
-  image: 'image'
-} as const
-
-export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
-
-
 export const AccountScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -115,6 +99,23 @@ export const AccountScalarFieldEnum = {
 } as const
 
 export type AccountScalarFieldEnum = (typeof AccountScalarFieldEnum)[keyof typeof AccountScalarFieldEnum]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
+  username: 'username',
+  email: 'email',
+  name: 'name',
+  bio: 'bio',
+  coverImgUrl: 'coverImgUrl',
+  profileImgUrl: 'profileImgUrl',
+  passwordHash: 'passwordHash',
+  createdAt: 'createdAt',
+  emailVerified: 'emailVerified',
+  image: 'image'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
 export const PostScalarFieldEnum = {

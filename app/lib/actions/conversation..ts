@@ -44,7 +44,7 @@ export async function createConversation(
 }
 
 export async function getConversations(_prevState: null) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {

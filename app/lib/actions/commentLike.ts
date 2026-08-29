@@ -58,7 +58,7 @@ export async function createCommentLike(
 }
 
 export async function getCommentLikes(_prevState: null, postId: string) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {

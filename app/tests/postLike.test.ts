@@ -2,6 +2,7 @@ import { PostLike } from "@/prisma/generated/prisma/client";
 import { createPost, getPost } from "../lib/actions/post";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { prisma } from "../lib/prisma";
+import { createUser } from "../lib/auth/signup";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -25,11 +26,12 @@ vi.mock("next/cache", () => ({
 
 describe("Post", () => {
   beforeEach(async () => {
-    await prisma.user.create({
-      data: {
-        id: "user-id",
-        email: "john@example.com"
-      }
+    const user = await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
   });
 

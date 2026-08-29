@@ -6,6 +6,7 @@ import {
   getPosts,
   updatePost
 } from "../lib/actions/post";
+import { createUser } from "../lib/auth/signup";
 import { prisma } from "../lib/prisma";
 
 vi.mock("@/auth", () => ({
@@ -30,11 +31,12 @@ vi.mock("next/cache", () => ({
 
 describe("User Post", () => {
   beforeEach(async () => {
-    await prisma.user.create({
-      data: {
-        id: "user-id",
-        email: "john@example.com"
-      }
+    await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
   });
 
@@ -155,11 +157,12 @@ describe("User Post", () => {
       })
     }));
 
-    await prisma.user.create({
-      data: {
-        id: "user-id-two",
-        email: "grace@example.com"
-      }
+    await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
 
     // Resetting the modules ensure that auth in `fn2.createPost` doesn't resolve to the old auth.session.id (user-id) value

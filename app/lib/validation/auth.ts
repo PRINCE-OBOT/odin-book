@@ -8,8 +8,7 @@ export const signupSchema = z
       .min(8, "Password must be at least 8 characters")
       .regex(/[A-Z]/, "Password must contain an uppercase letter")
       .regex(/[0-9]/, "Password must contain a number"),
-    firstName: z.string().min(1, "First name is required"),
-    lastName: z.string().min(1, "Last name is required"),
+    name: z.string().min(1, "First name is required"),
     username: z.string().min(1, "Username is required"),
     confirmPassword: z.string()
   })
@@ -18,11 +17,20 @@ export const signupSchema = z
     path: ["confirmPassword"]
   });
 
-export type SignupInput = z.infer<typeof signupSchema>;
-
 export const loginSchema = z.object({
   email: z.email("Invalid email address"),
   password: z.string().min(1, "Password is required")
 });
 
+export const profileSchema = z.object({
+  name: z.string().min(1, "name is required"),
+  bio: z.string().optional(),
+  profileImgUrl: z.string().optional(),
+  coverImgUrl: z.string().optional()
+});
+ 
+export type SignupInput = { id?: string } & z.infer<typeof signupSchema>;
+
 export type LoginInput = z.infer<typeof loginSchema>;
+
+export type profileInput = z.infer<typeof profileSchema>;

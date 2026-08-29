@@ -55,7 +55,7 @@ export async function createFollow(
 }
 
 export async function getFollowers(_prevState: null) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {
@@ -86,7 +86,7 @@ export async function getFollowers(_prevState: null) {
 }
 
 export async function getFollowings(_prevState: null) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {

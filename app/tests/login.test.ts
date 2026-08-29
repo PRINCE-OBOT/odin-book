@@ -4,15 +4,15 @@ import { authorizeCredentials } from "../lib/auth/login";
 describe.skip("Login", () => {
   beforeEach(async () => {
     await createUser({
-      email: "jane@example.com",
-      password: "123456",
-      username: "jane23",
-      firstName: "Jane",
-      lastName: "Strong"
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
   });
 
-  it("Should respond with user logged in email using correct password", async () => {
+  it("Should respond with user logged in email using the correct logged in credentials", async () => {
     const result = await authorizeCredentials("jane@example.com", "123456");
 
     expect(result?.email).toBe("jane@example.com");

@@ -36,7 +36,7 @@ export async function createRepost(
 }
 
 export async function getRepost(_prevState: null, repostId: string) {
-  ("use cache");
+  "use cache";
   cacheTag(`repost-${repostId}`);
 
   const session = await auth();
@@ -49,7 +49,6 @@ export async function getRepost(_prevState: null, repostId: string) {
 
   try {
     const repost = await prisma.repost.findUnique({
-  
       where: {
         id: repostId
       },
@@ -69,7 +68,7 @@ export async function getRepost(_prevState: null, repostId: string) {
 }
 
 export async function getReposts(_prevState: null) {
-  ("use cache");
+  "use cache";
 
   const session = await auth();
   if (!session?.user) {
@@ -83,8 +82,8 @@ export async function getReposts(_prevState: null) {
 
   try {
     const reposts = await prisma.repost.findMany({
-            orderBy: {
-        createdAt: 'asc'
+      orderBy: {
+        createdAt: "asc"
       },
       where: {
         authorId: session.user.id

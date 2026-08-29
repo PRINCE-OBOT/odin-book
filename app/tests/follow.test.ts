@@ -1,3 +1,4 @@
+import { createUser } from "../lib/auth/signup";
 import { prisma } from "../lib/prisma";
 
 vi.mock("@/auth", () => ({
@@ -22,22 +23,24 @@ vi.mock("next/cache", () => ({
 
 describe("Follow", () => {
   beforeEach(async () => {
-    await prisma.user.create({
-      data: {
-        id: "user-id",
-        email: "john@example.com"
-      }
+    const user = await createUser({
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
     });
   });
 
   it("Should increment followingCount for `user-id` and increment followerCount for `user-id-two`", async () => {
     // Arrange
     const followingId = (
-      await prisma.user.create({
-        data: {
-          id: "user-id-two",
-          email: "grace@example.com"
-        }
+      await createUser({
+        id: "user-id",
+        email: "john@example.com",
+        username: "john123",
+        name: "John",
+        password: "123"
       })
     ).id;
 
@@ -75,11 +78,12 @@ describe("Follow", () => {
   it("Should decrement followingCount for `user-id` and decrement followerCount for `user-id-two`", async () => {
     // Arrange
     const followingId = (
-      await prisma.user.create({
-        data: {
-          id: "user-id-two",
-          email: "grace@example.com"
-        }
+      await createUser({
+        id: "user-id",
+        email: "john@example.com",
+        username: "john123",
+        name: "John",
+        password: "123"
       })
     ).id;
 
