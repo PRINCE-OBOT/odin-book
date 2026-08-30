@@ -22,7 +22,7 @@ vi.mock("next/cache", () => ({
 }));
 
 describe("Profile", () => {
-  it("Should update user profile data", async () => {
+  it("Should update user profile name from John to Fred", async () => {
     // Arrange
     const user = await createUser({
       id: "user-id",

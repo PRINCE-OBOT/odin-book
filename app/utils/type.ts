@@ -38,3 +38,10 @@ export interface Follow {
   followerId: string;
   followingId: string;
 }
+
+// Frontend
+
+export interface GithubIconProps {
+  width: number;
+  theme?: string
+}
