@@ -45,7 +45,7 @@ export function Input({ placeholder }: InputProps) {
     <input
       type="text"
       placeholder={placeholder}
-      className="flex-1 min-h-10 border-1 border-gray-500 rounded-lg h-12 px-2"
+      className="flex-1 min-h-14 border-1 border-gray-500 rounded-lg h-12 px-2"
     />
   );
 }

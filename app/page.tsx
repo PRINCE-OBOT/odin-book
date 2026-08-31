@@ -1,11 +1,12 @@
 import * as Icon from "./components/SvgIcon";
 import { Button, Input, Separator } from "./components/Ui";
+import XHero from "./components/XHero";
 
 export default async function Home() {
   return (
     <main className="max-w-[1200px] m-auto px-4 py-10 h-dvh flex">
       <aside className="flex flex-col flex-1 gap-y-20">
-        <h1 className="text-wrap text-5xl font-semibold text-white">
+        <h1 className="text-wrap text-7xl font-bold text-white">
           Happening now.
         </h1>
 
@@ -23,7 +24,7 @@ export default async function Home() {
         </div>
       </aside>
       <aside className="flex-[0.6]"></aside>
-      <aside className="bg-amber-100 flex-1">X</aside>
+      <XHero/>
     </main>
   );
 }
