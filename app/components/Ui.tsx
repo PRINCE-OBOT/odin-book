@@ -49,3 +49,7 @@ export function Input({ placeholder }: InputProps) {
     />
   );
 }
+
+export function Period() {
+  return <div>•</div>;
+}
