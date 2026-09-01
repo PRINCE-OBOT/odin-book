@@ -34,9 +34,15 @@ export async function handleSignup(
   await signIn("credentials", {
     email: parsed.data.email,
     password: parsed.data.password,
-    redirectTo: "/dashboard"
+    redirectTo: "/home"
   });
   return null;
 }
 
+export const googleSignIn = async () => {
+  await signIn("google", { redirectTo: "/home" });
+};
 
+export const githubSignIn = async () => {
+  await signIn("github", { redirectTo: "/home" });
+};

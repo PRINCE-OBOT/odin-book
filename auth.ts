@@ -39,7 +39,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id;
         token.username = (user as { username?: string }).username;
-        // token.name = `${(user as { firstName?: string }).firstName} ${(user as { lastName?: string }).lastName}`;
         token.name = `${user.name}`;
       }
       return token;

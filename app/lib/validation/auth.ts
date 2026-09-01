@@ -17,20 +17,13 @@ export const signupSchema = z
     path: ["confirmPassword"]
   });
 
-export const loginSchema = z.object({
-  email: z.email("Invalid email address"),
-  password: z.string().min(1, "Password is required")
-});
-
 export const profileSchema = z.object({
   name: z.string().min(1, "name is required"),
   bio: z.string().optional(),
   profileImgUrl: z.string().optional(),
   coverImgUrl: z.string().optional()
 });
- 
-export type SignupInput = { id?: string } & z.infer<typeof signupSchema>;
 
-export type LoginInput = z.infer<typeof loginSchema>;
+export type SignupInput = { id?: string } & z.infer<typeof signupSchema>;
 
 export type profileInput = z.infer<typeof profileSchema>;

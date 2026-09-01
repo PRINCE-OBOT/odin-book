@@ -35,7 +35,7 @@ export default function XHero() {
 
   return (
     <div
-      className="relative flex flex-1 h-screen w-full items-center justify-center overflow-hidden hidden lg:flex"
+      className="fixed right-0 flex-1 h-screen w-[50%] items-center justify-center overflow-hidden hidden lg:flex"
       style={cssVars}
     >
       {/* Soft ambient background glow (full page) */}
@@ -50,7 +50,6 @@ export default function XHero() {
           viewBox="0 0 1200 1227"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="absolute "
           aria-hidden="true"
           style={{
             maskImage: `radial-gradient(430px circle at var(--mx) var(--my), black 0%, black 30%, transparent 70%)`,
@@ -73,9 +72,9 @@ export default function XHero() {
 
         {/* Soft bloom */}
         <div
-          className="pointer-events-none absolute inset-0 rounded-full opacity-60 mix-blend-screen"
+          className="pointer-events-none absolute inset-0 rounded-full mix-blend-screen"
           style={{
-            background: `radial-gradient(300px circle at var(--mx) var(--my), rgba(220, 220, 255, 0.38), transparent 55%)`,
+            background: `radial-gradient(300px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.38), transparent 55%)`,
             filter: "blur(14px)"
           }}
         />

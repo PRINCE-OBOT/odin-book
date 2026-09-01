@@ -8,17 +8,35 @@ interface ButtonProps {
   CustomIcon?: ComponentType<GithubIconProps>;
   Icon?: LucideIcon;
   text: string;
+  pending: boolean;
 }
 
-export function Button({ Icon, CustomIcon, text }: ButtonProps) {
+export function Button({ Icon, CustomIcon, text, pending }: ButtonProps) {
   return (
-    <button className="flex flex-1 items-center justify-center gap-x-2 text-nowrap dark:text-black dark:bg-white p-3 rounded-2xl">
+    <button
+      disabled={pending}
+      className="flex flex-1 items-center justify-center gap-x-2 text-nowrap dark:text-black dark:bg-white p-3 rounded-2xl"
+    >
       {Icon && <Icon />}
       {CustomIcon && (
         <CustomIcon width={20} theme="fill-white dark:fill-black" />
       )}
       {text}
+      {pending && <Spinner />}
     </button>
+  );
+}
+
+interface FormProps {
+  action: () => void;
+  children: React.ReactNode;
+}
+
+export function Form({ action, children }: FormProps) {
+  return (
+    <form className="flex flex-1 max-h-fit" action={action}>
+      {children}
+    </form>
   );
 }
 
@@ -38,13 +56,32 @@ export function Separator({ text }: SeparatorProps) {
 
 interface InputProps {
   placeholder: string;
+  name: string;
+  type: string;
+  value?: string;
+  hidden?: boolean;
+  readOnly?: boolean;
+  onChange?: () => void;
 }
 
-export function Input({ placeholder }: InputProps) {
+export function Input({
+  placeholder,
+  name,
+  type,
+  hidden,
+  readOnly,
+  value,
+  onChange
+}: InputProps) {
   return (
     <input
-      type="text"
+      type={type}
       placeholder={placeholder}
+      name={name}
+      hidden={hidden}
+      readOnly={readOnly}
+      value={value}
+      onChange={onChange}
       className="flex-1 min-h-14 border-1 border-gray-500 rounded-lg h-12 px-2"
     />
   );
@@ -52,4 +89,17 @@ export function Input({ placeholder }: InputProps) {
 
 export function Period() {
   return <div>•</div>;
+}
+
+export function Spinner() {
+  const size = {
+    sm: "w-4 h-4"
+  };
+  return (
+    <div
+      className={`${size.sm} rounded-full border-2 border-white border-t-black dark:border-black dark:border-t-white animate-spin`}
+      aria-label="Loading"
+      role="status"
+    />
+  );
 }

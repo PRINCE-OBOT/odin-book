@@ -12,6 +12,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
+.animate-spin {
+  animation: spin 0.7s linear infinite;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
