@@ -7,7 +7,7 @@ export default async function Home() {
     <>
       <main className="max-w-[1200px] m-auto px-4 py-10 min-h-dvh flex max-lg:w-fit">
         <div className="flex flex-col flex-1 gap-y-20 max-lg:items-center">
-          <h1 className="text-wrap text-7xl font-bold text-white  max-lg:text-center">
+          <h1 className="text-wrap text-[clamp(2.5rem,8vw,5rem)] font-bold text-white lg:text-center">
             Happening now.
           </h1>
 
@@ -33,7 +33,7 @@ export default async function Home() {
         <div className="flex-[0.3] hidden lg:flex"></div>
         <XHero />
       </main>
-      <footer className="flex flex-wrap justify-center gap-x-2 p-5 text-sm text-gray-500">
+      <footer className="flex flex-wrap justify-center gap-x-2 p-2 text-sm text-gray-500">
         <div>About</div>
         <Period />
         <div>Get App</div>
