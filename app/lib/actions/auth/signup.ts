@@ -12,10 +12,10 @@ export async function handleSignup(
 ): Promise<SignupState> {
   const parsed = signupSchema.safeParse({
     email: formData.get("email"),
+    name: formData.get("name"),
+    username: formData.get("username"),
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
-    firstName: formData.get("firstName"),
-    lastName: formData.get("lastName")
   });
 
   if (!parsed.success) {

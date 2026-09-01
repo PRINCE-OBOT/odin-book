@@ -3,6 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { GithubIconProps } from "../utils/type";
+import React from "react";
 
 interface ButtonProps {
   CustomIcon?: ComponentType<GithubIconProps>;
@@ -55,16 +56,18 @@ export function Separator({ text }: SeparatorProps) {
 }
 
 interface InputProps {
+  id?: string;
   placeholder: string;
   name: string;
   type: string;
   value?: string;
   hidden?: boolean;
   readOnly?: boolean;
-  onChange?: () => void;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export function Input({
+  id,
   placeholder,
   name,
   type,
@@ -75,6 +78,7 @@ export function Input({
 }: InputProps) {
   return (
     <input
+      id={id}
       type={type}
       placeholder={placeholder}
       name={name}
@@ -102,4 +106,12 @@ export function Spinner() {
       role="status"
     />
   );
+}
+
+interface FieldWrapProps {
+  children: React.ReactNode;
+}
+
+export function FieldWrap({ children }: FieldWrapProps) {
+  return <div className="flex flex-col gap-y-2">{children}</div>;
 }

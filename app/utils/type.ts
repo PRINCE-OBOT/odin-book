@@ -7,16 +7,21 @@ export interface Post {
   comments: [];
   bookmarks: [];
   likes: [];
-  _count: { comments: number; likes: number; reposts: number, bookmarks: number };
+  _count: {
+    comments: number;
+    likes: number;
+    reposts: number;
+    bookmarks: number;
+  };
   createdAt: Date;
 }
 
 export interface Repost {
- id: string; 
+  id: string;
 }
 
 export interface Bookmark {
- id: string; 
+  id: string;
 }
 
 export interface PostLike {
@@ -43,5 +48,7 @@ export interface Follow {
 
 export interface GithubIconProps {
   width: number;
-  theme?: string
+  theme?: string;
 }
+
+export type ViewChangeProps = (currentView: string) => void;
