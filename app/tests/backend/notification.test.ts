@@ -1,9 +1,9 @@
 import {
   getUnseenNotificationCount,
   resetUnseenNotificationCount
-} from "../lib/actions/unseenNotificationCount";
-import { createUser } from "../lib/auth/signup";
-import { prisma } from "../lib/prisma";
+} from "../../lib/actions/unseenNotificationCount";
+import { createUser } from "../../lib/auth/signup";
+import { prisma } from "@/app/lib/prisma";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -50,10 +50,10 @@ describe("Comment", () => {
     // fn, fm are just namespace for separating modules been exported between logged in `user-id` and `user-id-two` respectively.
 
     // All fn import resolve to `user-id` via session.user.id
-    const fn = await import("../lib/actions/post");
-    const fn2 = await import("../lib/actions/notification");
-    const fn3 = await import("../lib/actions/commentLike");
-    const fn4 = await import("../lib/actions/unseenNotificationCount");
+    const fn = await import("../../lib/actions/post");
+    const fn2 = await import("../../lib/actions/notification");
+    const fn3 = await import("../../lib/actions/commentLike");
+    const fn4 = await import("../../lib/actions/unseenNotificationCount");
 
     await fn.createPost(null, formData);
 
@@ -80,10 +80,10 @@ describe("Comment", () => {
 
     vi.resetModules();
     // All fm import resolve to `user-id-two` via session.user.id
-    const fm = await import("../lib/actions/comment");
-    const fm2 = await import("../lib/actions/postLike");
-    const fm3 = await import("../lib/actions/follow");
-    const fm4 = await import("../lib/actions/notification");
+    const fm = await import("../../lib/actions/comment");
+    const fm2 = await import("../../lib/actions/postLike");
+    const fm3 = await import("../../lib/actions/follow");
+    const fm4 = await import("../../lib/actions/notification");
 
     const formDataComment = new FormData();
     formDataComment.set("content", "Test comment");

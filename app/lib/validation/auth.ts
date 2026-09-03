@@ -5,10 +5,10 @@ export const signupSchema = z
     email: z.email("Invalid email address"),
     password: z
       .string()
-      .min(8, "Password must be at least 8 characters")
-      .regex(/[A-Z]/, "Password must contain an uppercase letter")
-      .regex(/[0-9]/, "Password must contain a number"),
-    name: z.string().min(1, "First name is required"),
+      .min(8, "at least 8 characters")
+      .regex(/[A-Z]/, "an uppercase letter")
+      .regex(/[0-9]/, "a number"),
+    name: z.string().min(1, "Name is required"),
     username: z.string().min(1, "Username is required"),
     confirmPassword: z.string()
   })

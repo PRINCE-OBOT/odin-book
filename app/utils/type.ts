@@ -46,9 +46,8 @@ export interface Follow {
 
 // Frontend
 
-export interface GithubIconProps {
+export interface SvgIconProps {
   width: number;
-  theme?: string;
 }
 
 export type ViewChangeProps = (currentView: string) => void;

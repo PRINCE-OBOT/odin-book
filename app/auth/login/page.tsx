@@ -1,25 +1,21 @@
 "use client";
 
 import * as Icon from "@/app/components/SvgIcon";
-import React, { useActionState, useState } from "react";
-import { Button, Form, Input, Separator } from "@/app/components/Ui";
+import React, { useActionState, useEffect, useState } from "react";
+import { Button, Form, Input, Separator, Toast } from "@/app/components/Ui";
 import { githubSignIn, googleSignIn } from "@/app/lib/actions/auth/signup";
 import { handleLogin } from "@/app/lib/actions/auth/login";
 
-import type { ViewChangeProps } from "@/app/utils/type";
 import Link from "next/link";
-
-interface LoginViewProps {
-  viewChange: ViewChangeProps;
-}
 
 const loginDataInit = {
   email: "",
   password: ""
 };
 
-export default function LoginView({ viewChange }: LoginViewProps) {
+export default function LoginView() {
   const [loginData, setLoginData] = useState(loginDataInit);
+  const [show, setShow] = useState(false);
 
   const [googleState, googleAction, googlePending] = useActionState(
     googleSignIn,
@@ -43,6 +39,12 @@ export default function LoginView({ viewChange }: LoginViewProps) {
   function handleLoginInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     setLoginData((data) => ({ ...data, [e.target.name]: e.target.value }));
   }
+
+  useEffect(() => {
+    if (loginState?.error && !show) {
+      setShow(true);
+    }
+  }, [loginState?.random]);
 
   return (
     <>
@@ -98,8 +100,11 @@ export default function LoginView({ viewChange }: LoginViewProps) {
         <Separator text="or" />
 
         <form action={loginAction} className="flex flex-col gap-y-6">
-          {/* Use a tooltip to show when the login is invalid */}
-          {loginState?.error && <p>{loginState.error}</p>}
+          {show ? (
+            <Toast show={show} setShow={setShow} message={loginState?.error} />
+          ) : (
+            ""
+          )}
 
           <Input
             placeholder="Email"

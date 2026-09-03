@@ -2,11 +2,11 @@
 
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
-import { GithubIconProps } from "../utils/type";
-import React from "react";
+import { SvgIconProps } from "../utils/type";
+import React, { useEffect, useRef, useState } from "react";
 
 interface ButtonProps {
-  CustomIcon?: ComponentType<GithubIconProps>;
+  CustomIcon?: ComponentType<SvgIconProps>;
   Icon?: LucideIcon;
   text: string;
   pending: boolean;
@@ -19,9 +19,7 @@ export function Button({ Icon, CustomIcon, text, pending }: ButtonProps) {
       className="flex flex-1 items-center justify-center gap-x-2 text-nowrap dark:text-black dark:bg-white p-3 rounded-2xl"
     >
       {Icon && <Icon />}
-      {CustomIcon && (
-        <CustomIcon width={20} theme="fill-white dark:fill-black" />
-      )}
+      {CustomIcon && <CustomIcon width={20} />}
       {text}
       {pending && <Spinner />}
     </button>
@@ -114,4 +112,45 @@ interface FieldWrapProps {
 
 export function FieldWrap({ children }: FieldWrapProps) {
   return <div className="flex flex-col gap-y-2">{children}</div>;
+}
+
+export function FieldError({ message }: { message: string }) {
+  return <div className="text-red-700">{message}</div>;
+}
+
+export function Toast({
+  setShow,
+  message
+}: {
+  message: string;
+  setShow: (arg: boolean) => void;
+}) {
+  const toastRef = useRef<HTMLDivElement>(null);
+  const [slideIn, setSlideIn] = useState(false);
+
+  useEffect(() => {
+    setSlideIn(true);
+
+    const slideTimeout = setTimeout(() => {
+      setSlideIn(false);
+
+      // listening for when `translate-x-full` ends
+      toastRef?.current?.addEventListener("transitionend", () => {
+        setShow(false);
+      });
+    }, 3000);
+
+    return () => {
+      clearTimeout(slideTimeout);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={toastRef}
+      className={`${slideIn ? "translate-x-0" : "translate-x-full"} fixed top-20 right-0 text-white transition-transform duration-300`}
+    >
+      {message}
+    </div>
+  );
 }

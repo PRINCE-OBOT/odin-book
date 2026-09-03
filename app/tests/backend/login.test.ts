@@ -1,5 +1,5 @@
 import { createUser } from "@/app/lib/auth/signup";
-import { authorizeCredentials } from "../lib/auth/login";
+import { authorizeCredentials } from "../../lib/auth/login";
 
 describe.skip("Login", () => {
   beforeEach(async () => {

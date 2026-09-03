@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistMono.className} antialiased`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full relative">{children}</body>
     </html>
   );
 }

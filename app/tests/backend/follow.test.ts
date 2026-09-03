@@ -1,5 +1,5 @@
-import { createUser } from "../lib/auth/signup";
-import { prisma } from "../lib/prisma";
+import { createUser } from "../../lib/auth/signup";
+import { prisma } from "@/app/lib/prisma";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -44,7 +44,7 @@ describe("Follow", () => {
       })
     ).id;
 
-    const fn = await import("../lib/actions/follow");
+    const fn = await import("../../lib/actions/follow");
 
     // Action
     await fn.createFollow(null, { followingId });
@@ -63,7 +63,7 @@ describe("Follow", () => {
 
     vi.resetModules();
 
-    const fn2 = await import("../lib/actions/follow");
+    const fn2 = await import("../../lib/actions/follow");
     const userIdTwoFollowingRes = await fn2.getFollowings(null);
     const userIdTwoFollowersRes = await fn2.getFollowers(null);
 
@@ -87,7 +87,7 @@ describe("Follow", () => {
       })
     ).id;
 
-    const fn = await import("../lib/actions/follow");
+    const fn = await import("../../lib/actions/follow");
 
     // Action
     const followId = (
@@ -111,7 +111,7 @@ describe("Follow", () => {
 
     vi.resetModules();
 
-    const fn2 = await import("../lib/actions/follow");
+    const fn2 = await import("../../lib/actions/follow");
     const userIdTwoFollowingRes = await fn2.getFollowings(null);
     const userIdTwoFollowersRes = await fn2.getFollowers(null);
 

@@ -3,7 +3,7 @@
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 
-export type LoginState = { error: string } | null;
+export type LoginState = { error: string; random: string } | null;
 
 export async function handleLogin(
   _prevState: LoginState,
@@ -21,7 +21,10 @@ export async function handleLogin(
     return null;
   } catch (err) {
     if (err instanceof AuthError) {
-      return { error: "Invalid email or password" };
+      return {
+        error: "Invalid email or password",
+        random: crypto.randomUUID()
+      };
     }
     throw err; // rethrow redirects and unexpected errors
   }

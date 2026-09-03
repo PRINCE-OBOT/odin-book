@@ -1,20 +1,37 @@
-// vitest.config.ts
 import path from "path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  test: {
-    environment: "node", // or 'jsdom' if you test React components
-    globals: true, // lets you skip importing describe/it/expect
-    setupFiles: "./app/tests/setup.ts",
-    fileParallelism: false,
-    sequence: {
-      concurrent: false
-    }
-  },
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "./") // Adjust the path as needed
+      "@": path.resolve(import.meta.dirname, "./")
     }
+  },
+  test: {
+    globals: true,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "backend",
+          environment: "node",
+          setupFiles: "./app/tests/backend/setup.ts",
+          include: ["app/tests/backend/**/*.test.ts"],
+          fileParallelism: false,
+          sequence: { concurrent: false }
+        }
+      },
+      {
+        extends: true,
+        test: {
+          name: "ui",
+          environment: "jsdom",
+          setupFiles: "./app/tests/ui/setup.ts",
+          include: ["app/tests/ui/**/*.test.tsx"],
+          fileParallelism: false,
+          sequence: { concurrent: false }
+        }
+      }
+    ]
   }
 });

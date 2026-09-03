@@ -2,13 +2,13 @@ import {
   createConversation,
   deleteConversation,
   getConversations
-} from "../lib/actions/conversation.";
+} from "../../lib/actions/conversation.";
 import {
   createMessage,
   deleteMessage,
   getMessages
-} from "../lib/actions/message";
-import { createUser } from "../lib/auth/signup";
+} from "../../lib/actions/message";
+import { createUser } from "../../lib/auth/signup";
 
 interface Conversation {
   conversation: {
@@ -59,7 +59,7 @@ describe("Conversation", () => {
       ])) as { conversation: { id: string } }
     ).conversation.id;
 
-    const fn = await import("../lib/actions/message");
+    const fn = await import("../../lib/actions/message");
     await fn.createMessage("foo", conversationId);
 
     vi.doMock("@/auth", () => ({
@@ -73,7 +73,7 @@ describe("Conversation", () => {
 
     vi.resetModules();
 
-    const fm = await import("../lib/actions/message");
+    const fm = await import("../../lib/actions/message");
     await fm.createMessage("bar", conversationId);
 
     // Action

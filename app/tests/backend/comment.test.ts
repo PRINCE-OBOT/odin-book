@@ -1,8 +1,8 @@
-import { createComment, deleteComment } from "../lib/actions/comment";
-import { createPost, getPost } from "../lib/actions/post";
-import { createUser } from "../lib/auth/signup";
-import { prisma } from "../lib/prisma";
-import { Comment, Post } from "../utils/type";
+import { createComment, deleteComment } from "../../lib/actions/comment";
+import { createPost, getPost } from "../../lib/actions/post";
+import { createUser } from "../../lib/auth/signup";
+import { prisma } from "@/app/lib/prisma";
+import { Comment, Post } from "../../utils/type";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -27,12 +27,12 @@ vi.mock("next/cache", () => ({
 describe("Comment", () => {
   beforeEach(async () => {
     await createUser({
-          id: "user-id",
-          email: "john@example.com",
-          username: "john123",
-          name: "John",
-          password: "123"
-        });
+      id: "user-id",
+      email: "john@example.com",
+      username: "john123",
+      name: "John",
+      password: "123"
+    });
   });
 
   it("Should increment comment count on post and comment postId must be associated with the post id, after creating comment", async () => {

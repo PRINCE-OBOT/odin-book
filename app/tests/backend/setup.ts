@@ -1,4 +1,4 @@
-import { prisma } from "../lib/prisma.js";
+import { prisma } from "../../lib/prisma.js";
 
 beforeEach(async () => {
   // Clean tables before every test
@@ -21,4 +21,3 @@ afterAll(async () => {
   // Close Prisma connection so Jest exits cleanly
   await prisma.$disconnect();
 });
-      

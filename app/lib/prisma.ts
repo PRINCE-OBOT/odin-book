@@ -1,6 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/prisma/generated/prisma/client";
 import { env } from "../utils/env";
+import { PrismaClient } from "@/prisma/generated/prisma/client";
 
 
 const connectionString =
@@ -8,5 +8,5 @@ const connectionString =
 
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
-
+   
 export { prisma };

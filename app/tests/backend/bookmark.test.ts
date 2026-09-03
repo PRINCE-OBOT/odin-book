@@ -2,11 +2,11 @@ import {
   createBookmark,
   getBookmarks,
   undoBookmark
-} from "../lib/actions/bookmark";
-import { createPost, getPost } from "../lib/actions/post";
-import { createUser } from "../lib/auth/signup";
-import { prisma } from "../lib/prisma";
-import { Bookmark } from "../utils/type";
+} from "../../lib/actions/bookmark";
+import { createPost, getPost } from "../../lib/actions/post";
+import { createUser } from "../../lib/auth/signup";
+import { prisma } from "@/app/lib/prisma";
+import { Bookmark } from "../../utils/type";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({

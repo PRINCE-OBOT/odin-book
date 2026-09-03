@@ -5,9 +5,8 @@ import {
   getPost,
   getPosts,
   updatePost
-} from "../lib/actions/post";
-import { createUser } from "../lib/auth/signup";
-import { prisma } from "../lib/prisma";
+} from "../../lib/actions/post";
+import { createUser } from "../../lib/auth/signup";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -145,7 +144,7 @@ describe("User Post", () => {
     formDataTwo.set("caption", "Test caption two");
     formDataTwo.set("media", "");
 
-    const fn = await import("../lib/actions/post");
+    const fn = await import("../../lib/actions/post");
     await fn.createPost(null, formData);
 
     vi.doMock("@/auth", () => ({
@@ -169,7 +168,7 @@ describe("User Post", () => {
     // Hence it use (user-id-two), the new mock resolve value
     vi.resetModules();
 
-    const fn2 = await import("../lib/actions/post");
+    const fn2 = await import("../../lib/actions/post");
     await fn2.createPost(null, formDataTwo);
 
     // Action

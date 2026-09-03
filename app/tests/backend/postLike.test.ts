@@ -1,7 +1,7 @@
 import { PostLike } from "@/prisma/generated/prisma/client";
-import { createPost, getPost } from "../lib/actions/post";
-import { createPostLike, undoPostLike } from "../lib/actions/postLike";
-import { createUser } from "../lib/auth/signup";
+import { createPost, getPost } from "../../lib/actions/post";
+import { createPostLike, undoPostLike } from "../../lib/actions/postLike";
+import { createUser } from "../../lib/auth/signup";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({

@@ -1,5 +1,5 @@
-import { editProfile, getProfile } from "../lib/actions/profile";
-import { createUser } from "../lib/auth/signup";
+import { editProfile, getProfile } from "../../lib/actions/profile";
+import { createUser } from "../../lib/auth/signup";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
