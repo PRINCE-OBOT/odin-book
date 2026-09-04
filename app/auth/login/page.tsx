@@ -16,7 +16,7 @@ const loginDataInit = {
 
 export default function LoginView() {
   const [loginData, setLoginData] = useState(loginDataInit);
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState({ login: false, guestLogin: false });
 
   const [googleState, googleAction, googlePending] = useActionState(
     googleSignIn,
@@ -43,16 +43,29 @@ export default function LoginView() {
 
   useEffect(() => {
     if (!loginState?.error) return;
-    setShow(true);
+    setShow((data) => ({ ...data, login: true }));
 
-    const slideTimeout = setTimeout(() => {
-      setShow(false);
+    const timeout = setTimeout(() => {
+      setShow((data) => ({ ...data, login: false }));
     }, 3000);
 
     return () => {
-      clearTimeout(slideTimeout);
+      clearTimeout(timeout);
     };
   }, [loginState?.random]);
+
+  useEffect(() => {
+    if (!loginGuestState?.error) return;
+    setShow((data) => ({ ...data, guestLogin: true }));
+
+    const timeout = setTimeout(() => {
+      setShow((data) => ({ ...data, guestLogin: false }));
+    }, 3000);
+
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [loginGuestState?.random]);
 
   return (
     <>
@@ -77,9 +90,11 @@ export default function LoginView() {
         </Form>
 
         <form action={loginGuestAction} className="flex flex-col">
-          {loginGuestState?.error && (
-            <p className="text-center">{loginGuestState.error}</p>
-          )}
+          <AnimatePresence initial={false}>
+            {show.guestLogin ? (
+              <Toast message={loginGuestState?.error} color="warning" />
+            ) : null}
+          </AnimatePresence>
 
           <Input
             placeholder="Email"
@@ -109,8 +124,8 @@ export default function LoginView() {
 
         <form action={loginAction} className="flex flex-col gap-y-6">
           <AnimatePresence initial={false}>
-            {show ? (
-              <Toast message={loginState?.error} color="neutral" />
+            {show.login ? (
+              <Toast message={loginState?.error} color="warning" />
             ) : null}
           </AnimatePresence>
 
