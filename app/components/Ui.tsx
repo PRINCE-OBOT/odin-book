@@ -3,7 +3,8 @@
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { SvgIconProps } from "../utils/type";
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
+import { AnimatePresence, motion } from "motion/react";
 
 interface ButtonProps {
   CustomIcon?: ComponentType<SvgIconProps>;
@@ -118,39 +119,16 @@ export function FieldError({ message }: { message: string }) {
   return <div className="text-red-700">{message}</div>;
 }
 
-export function Toast({
-  setShow,
-  message
-}: {
-  message: string;
-  setShow: (arg: boolean) => void;
-}) {
-  const toastRef = useRef<HTMLDivElement>(null);
-  const [slideIn, setSlideIn] = useState(false);
-
-  useEffect(() => {
-    setSlideIn(true);
-
-    const slideTimeout = setTimeout(() => {
-      setSlideIn(false);
-
-      // listening for when `translate-x-full` ends
-      toastRef?.current?.addEventListener("transitionend", () => {
-        setShow(false);
-      });
-    }, 3000);
-
-    return () => {
-      clearTimeout(slideTimeout);
-    };
-  }, []);
-
+export function Toast({ message }: { message: string }) {
   return (
-    <div
-      ref={toastRef}
-      className={`${slideIn ? "translate-x-0" : "translate-x-full"} fixed top-20 right-0 text-white transition-transform duration-300`}
+    <motion.div
+      className="w-[200px] h-[200px] bg-amber-400 text-black fixed top-10 right-0"
+      initial={{ translateX: "100%" }}
+      animate={{ translateX: 0 }}
+      exit={{ translateX: "100%" }}
+      key="toast"
     >
       {message}
-    </div>
+    </motion.div>
   );
 }

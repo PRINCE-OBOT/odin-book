@@ -7,6 +7,7 @@ import { githubSignIn, googleSignIn } from "@/app/lib/actions/auth/signup";
 import { handleLogin } from "@/app/lib/actions/auth/login";
 
 import Link from "next/link";
+import { AnimatePresence } from "motion/react";
 
 const loginDataInit = {
   email: "",
@@ -41,9 +42,16 @@ export default function LoginView() {
   }
 
   useEffect(() => {
-    if (loginState?.error && !show) {
-      setShow(true);
-    }
+    if (!loginState?.error) return;
+    setShow(true);
+
+    const slideTimeout = setTimeout(() => {
+      setShow(false);
+    }, 3000);
+
+    return () => {
+      clearTimeout(slideTimeout);
+    };
   }, [loginState?.random]);
 
   return (
@@ -100,11 +108,9 @@ export default function LoginView() {
         <Separator text="or" />
 
         <form action={loginAction} className="flex flex-col gap-y-6">
-          {show ? (
-            <Toast show={show} setShow={setShow} message={loginState?.error} />
-          ) : (
-            ""
-          )}
+          <AnimatePresence initial={false}>
+            {show ? <Toast message={loginState?.random} /> : null}
+          </AnimatePresence>
 
           <Input
             placeholder="Email"
