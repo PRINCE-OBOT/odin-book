@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { SvgIconProps } from "../utils/type";
 import React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 
 interface ButtonProps {
   CustomIcon?: ComponentType<SvgIconProps>;
@@ -119,10 +119,21 @@ export function FieldError({ message }: { message: string }) {
   return <div className="text-red-700">{message}</div>;
 }
 
-export function Toast({ message }: { message: string }) {
+interface ToastProps {
+  message: string | undefined;
+  color: "warning" | "success" | "neutral";
+}
+
+export function Toast({ message, color }: ToastProps) {
+  const colorMap = {
+    warning: "text-warning-fg bg-warning-bg",
+    success: "text-success-fg bg-success-bg",
+    neutral: "text-black bg-pri dark:text-gray-100"
+  };
+
   return (
     <motion.div
-      className="w-[200px] h-[200px] bg-amber-400 text-black fixed top-10 right-0"
+      className={`${colorMap[color]} px-3 py-2 fixed top-10 right-0 rounded-tl-lg rounded-bl-lg`}
       initial={{ translateX: "100%" }}
       animate={{ translateX: 0 }}
       exit={{ translateX: "100%" }}

@@ -3,9 +3,19 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --pri: #0078d4;
+  --warning-bg: #eaa899;
+  --warning-fg: #b40000;
+  --success-bg: #94cd93;
+  --success-fg: #0d5d01;
 }
 
 @theme inline {
+  --color-pri: var(--pri);
+  --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-bg: var(--warning-bg);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);

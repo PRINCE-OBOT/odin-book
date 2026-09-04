@@ -109,7 +109,9 @@ export default function LoginView() {
 
         <form action={loginAction} className="flex flex-col gap-y-6">
           <AnimatePresence initial={false}>
-            {show ? <Toast message={loginState?.random} /> : null}
+            {show ? (
+              <Toast message={loginState?.error} color="neutral" />
+            ) : null}
           </AnimatePresence>
 
           <Input
