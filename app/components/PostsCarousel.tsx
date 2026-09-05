@@ -1,9 +1,10 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ButtonHomeCarousel, Period, ProfileImg } from "./Ui";
 import { Post } from "../utils/type";
+import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 
 interface PostsCarouselProps {
   forYouPosts: Post[];
@@ -14,16 +15,25 @@ interface PostCardProps {
   post: Post;
 }
 
+interface PostActionButtonProps {
+  children: React.ReactNode;
+}
+
+function PostActionButton({ children }: PostActionButtonProps) {
+  return <button className="flex items-center gap-x-1">{children}</button>;
+}
+
 function PostCard({ post }: PostCardProps) {
   return (
     <div className="flex flex-1 gap-x-2 p-2">
-      <ProfileImg />
+      <ProfileImg profileImgUrl={post.author.profileImgUrl} />
+
       {/* 
       `max-w-fit` allow the container to shrink extremely, thus enabling it content to have the ellipsis, 
       unlike self-start, that does not assure the container it can be shrink lower than it content size
       */}
-      <div className="flex-1 flex max-w-fit flex-col gap-y-2">
-        <div className="flex gap-x-2 text-gray-400">
+      <div className="flex-1 flex flex-col max-w-[400px] gap-y-2">
+        <div className="flex gap-x-2 text-gray-400 max-w-fit ">
           <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
             {post.author.name}
           </div>
@@ -41,6 +51,28 @@ function PostCard({ post }: PostCardProps) {
           src={`${post.mediaUrl}`}
           alt=""
         />
+
+        <div className="flex justify-between lg:max-w-[500px]">
+          <PostActionButton>
+            <MessageCircle size={17} />
+            <div>{post._count.comments}</div>
+          </PostActionButton>
+
+          <PostActionButton>
+            <Repeat2 size={17} />
+            <div>{post._count.reposts}</div>
+          </PostActionButton>
+
+          <PostActionButton>
+            <Heart size={17} />
+            <div>{post._count.likes}</div>
+          </PostActionButton>
+
+          <PostActionButton>
+            <Bookmark size={17} />
+            <div>{post._count.bookmarks}</div>
+          </PostActionButton>
+        </div>
       </div>
     </div>
   );

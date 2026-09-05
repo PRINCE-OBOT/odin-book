@@ -8,7 +8,8 @@ const obj = {
   \nAnd I mean it`,
   author: {
     name: "Hon. Grokenolienu Bull",
-    username: "hon._grokenolienu_bull"
+    username: "hon._grokenolienu_bull",
+    profileImgUrl: "/shoe_belt_trouser.jpg"
   },
   createdAt: new Date(),
   authorId: "",
@@ -31,7 +32,8 @@ const obj2 = {
 And I mean it`,
   author: {
     name: "Hon. Grokenolienu Bull",
-    username: "hon._grokenolienu_bull"
+    username: "hon._grokenolienu_bull",
+    profileImgUrl: "/hero_page_image.jpg"
   },
   createdAt: new Date(),
   authorId: "",
@@ -55,7 +57,7 @@ export default async function Home() {
   return (
     <div className="flex flex-col h-dvh bg-background">
       <header className="flex justify-between p-2 gap-y-6">
-        <ProfileImg />
+        <ProfileImg profileImgUrl="/hero_page_image.jpg" />
         <XLogo dim="flex-profile" />
         <div className="flex-profile min-h-ssm rounded-full"></div>
       </header>

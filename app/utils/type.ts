@@ -1,7 +1,7 @@
 export interface Post {
   id: string;
   authorId: string;
-  author: { name: string; username: string };
+  author: { name: string; username: string; profileImgUrl: string };
   caption: string;
   mediaUrl: string | null;
   mediaType: string | null;

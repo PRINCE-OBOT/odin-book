@@ -169,9 +169,16 @@ export function ButtonHomeCarousel({
     </button>
   );
 }
+interface ProfileImgProps {
+  profileImgUrl: string;
+}
 
-export function ProfileImg() {
+export function ProfileImg({ profileImgUrl }: ProfileImgProps) {
   return (
-    <div className="border-amber-600 border-2 flex-profile h-ssm rounded-full"></div>
+    <img
+      className="flex-profile h-ssm rounded-full"
+      src={profileImgUrl}
+      alt=""
+    />
   );
 }
