@@ -47,7 +47,7 @@ export interface Follow {
 // Frontend
 
 export interface SvgIconProps {
-  width: number;
+  dim: string;
 }
 
 export type ViewChangeProps = (currentView: string) => void;

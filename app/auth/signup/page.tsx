@@ -76,7 +76,7 @@ export default function Signup() {
     >
       <div>
         <div className="py-10">
-          <XLogo width={60} />
+          <XLogo width='w-ssm' />
         </div>
         <h1 className="text-3xl">Set up your account</h1>
         <p className="text-gray-400">

@@ -1,10 +1,13 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
-import type { ComponentType } from "react";
-import { SvgIconProps } from "../utils/type";
 import React from "react";
 import { motion } from "motion/react";
+
+import { SvgIconProps } from "../utils/type";
+
+import type { LucideIcon } from "lucide-react";
+import type { ComponentType } from "react";
+import type { EmblaCarouselType } from "embla-carousel";
 
 interface ButtonProps {
   CustomIcon?: ComponentType<SvgIconProps>;
@@ -141,5 +144,28 @@ export function Toast({ message, color }: ToastProps) {
     >
       {message}
     </motion.div>
+  );
+}
+
+interface ButtonHomeCarouselProps {
+  text: string;
+  tab: number;
+  activeTab: number;
+  emblaApi: EmblaCarouselType | undefined;
+}
+
+export function ButtonHomeCarousel({
+  text,
+  tab,
+  activeTab,
+  emblaApi
+}: ButtonHomeCarouselProps) {
+  return (
+    <button
+      className={`dark:border-black border-white ${activeTab === tab && "font-bold dark:border-pri  border-pri"} border-b-6  py-3`}
+      onClick={() => emblaApi?.scrollTo(tab)}
+    >
+      {text}
+    </button>
   );
 }

@@ -3,11 +3,13 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --pri: #0078d4;
+  --pri: #069cf9;
   --warning-bg: #eaa899;
   --warning-fg: #b40000;
   --success-bg: #94cd93;
   --success-fg: #0d5d01;
+
+  --sz-sm: 40px;
 }
 
 @theme inline {
@@ -18,8 +20,16 @@
   --color-warning-bg: var(--warning-bg);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --width-ssm: var(--sz-sm);
+  --height-ssm: var(--sz-sm);
+  --min-width-ssm: var(--sz-sm);
+  --min-height-ssm: var(--sz-sm);
+  --max-width-ssm: var(--sz-sm);
+  /* --max-height-ssm: var(--sz-sm); */
 }
 
 .animate-spin {
@@ -39,6 +49,20 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.show{
+.show {
   transform: translateX(0);
+}
+
+.embla__viewport {
+  overflow: hidden;
+}
+
+.embla__container {
+  display: flex;
+  touch-action: pan-y pinch-zoom;
+}
+
+.embla__slide {
+  flex: 0 0 100%;
+  min-width: 0;
 }
