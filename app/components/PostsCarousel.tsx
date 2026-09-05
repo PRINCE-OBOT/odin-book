@@ -2,10 +2,68 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState } from "react";
-import { ButtonHomeCarousel } from "./Ui";
+import { ButtonHomeCarousel, Period, ProfileImg } from "./Ui";
+import { Post } from "../utils/type";
 
+interface PostsCarouselProps {
+  forYouPosts: Post[];
+  followingPosts: Post[];
+}
 
-export function PostsCarousel() {
+interface PostCardProps {
+  post: Post;
+}
+
+function PostCard({ post }: PostCardProps) {
+  return (
+    <div className="flex flex-1 gap-x-2 p-2">
+      <ProfileImg />
+      {/* 
+      `max-w-fit` allow the container to shrink extremely, thus enabling it content to have the ellipsis, 
+      unlike self-start, that does not assure the container it can be shrink lower than it content size
+      */}
+      <div className="flex-1 flex max-w-fit flex-col gap-y-2">
+        <div className="flex gap-x-2 text-gray-400">
+          <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
+            {post.author.name}
+          </div>
+          <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
+            @{post.author.username}
+          </div>
+          <Period />
+          <div className="text-nowrap">{post.createdAt.getMonth()} Aug</div>
+        </div>
+
+        <div className="whitespace-pre-wrap text-sm">{post.caption}</div>
+
+        <img
+          className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
+          src={`${post.mediaUrl}`}
+          alt=""
+        />
+      </div>
+    </div>
+  );
+}
+
+interface PostListProps {
+  posts: Post[];
+}
+
+function PostList({ posts }: PostListProps) {
+  return (
+    <div className="flex-1 flex flex-col gap-y-4">
+      {posts.map((post, index) => (
+        <PostCard key={index} post={post} />
+      ))}
+    </div>
+  );
+}
+
+export function PostsCarousel({
+  forYouPosts,
+  followingPosts
+}: PostsCarouselProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
   const [activeTab, setActiveTab] = useState(0);
 
@@ -24,8 +82,8 @@ export function PostsCarousel() {
   }, [emblaApi]);
 
   return (
-    <div className="embla">
-      <div className="flex gap-x-10">
+    <div>
+      <div className="flex gap-x-8">
         <ButtonHomeCarousel
           text="For you"
           tab={0}
@@ -40,11 +98,17 @@ export function PostsCarousel() {
         />
       </div>
 
-      <div className="embla__viewport" ref={emblaRef}>
-        <div className="embla__container">
-          <div className="embla__slide border-amber-500 border-2">Slide 1</div>
-          <div className="embla__slide border-amber-500 border-2">Slide 2</div>
-          <div className="embla__slide border-amber-500 border-2">Slide 3</div>
+      <div className="py-4">
+        <div className="embla__viewport" ref={emblaRef}>
+          <div className="embla__container">
+            <div className="embla__slide">
+              <PostList posts={forYouPosts} />
+            </div>
+            <div className="embla__slide">
+              <PostList posts={followingPosts} />
+            </div>
+            <div className="embla__slide">Slide 3</div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,12 +1,13 @@
 export interface Post {
   id: string;
   authorId: string;
+  author: { name: string; username: string };
   caption: string;
   mediaUrl: string | null;
   mediaType: string | null;
-  comments: [];
-  bookmarks: [];
-  likes: [];
+  comments: Comment[];
+  bookmarks: Bookmark[];
+  likes: PostLike[];
   _count: {
     comments: number;
     likes: number;

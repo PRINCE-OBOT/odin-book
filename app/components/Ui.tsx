@@ -162,10 +162,16 @@ export function ButtonHomeCarousel({
 }: ButtonHomeCarouselProps) {
   return (
     <button
-      className={`dark:border-black border-white ${activeTab === tab && "font-bold dark:border-pri  border-pri"} border-b-6  py-3`}
+      className={`dark:border-black border-white ${activeTab === tab && "font-bold dark:border-pri border-pri"} border-b-6 py-3 px-4 active:bg-white-trans`}
       onClick={() => emblaApi?.scrollTo(tab)}
     >
       {text}
     </button>
+  );
+}
+
+export function ProfileImg() {
+  return (
+    <div className="border-amber-600 border-2 flex-profile h-ssm rounded-full"></div>
   );
 }

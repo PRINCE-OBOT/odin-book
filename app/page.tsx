@@ -1,20 +1,71 @@
 import { PostsCarousel } from "./components/PostsCarousel";
 import { XLogo } from "./components/SvgIcon";
+import { ProfileImg } from "./components/Ui";
+
+const obj = {
+  id: "",
+  caption: `This is the day i will say to you, move on bro
+  \nAnd I mean it`,
+  author: {
+    name: "Hon. Grokenolienu Bull",
+    username: "hon._grokenolienu_bull"
+  },
+  createdAt: new Date(),
+  authorId: "",
+  mediaUrl: "/shoe_belt_trouser.jpg",
+  mediaType: "",
+  comments: [],
+  bookmarks: [],
+  likes: [],
+  _count: {
+    comments: 1,
+    likes: 1,
+    reposts: 1,
+    bookmarks: 1
+  }
+};
+
+const obj2 = {
+  id: "",
+  caption: `This is the day i will say to you, move on bro
+And I mean it`,
+  author: {
+    name: "Hon. Grokenolienu Bull",
+    username: "hon._grokenolienu_bull"
+  },
+  createdAt: new Date(),
+  authorId: "",
+  mediaUrl: "/hero_page_image.jpg",
+  mediaType: "",
+  comments: [],
+  bookmarks: [],
+  likes: [],
+  _count: {
+    comments: 1,
+    likes: 1,
+    reposts: 1,
+    bookmarks: 1
+  }
+};
 
 export default async function Home() {
-  return (
-    <div className="flex flex-col h-dvh dark:bg-black">
-      <header className="flex flex-col p-2 gap-y-6">
-        <div className="flex justify-between">
-          <div className="border-amber-600 border-2 min-w-ssm min-h-ssm rounded-full"></div>
-          <XLogo dim="max-w-ssm" />
-          <div className="min-w-ssm min-h-ssm rounded-full"></div>
-        </div>
+  const forYouPosts = [obj, obj2];
+  const followingPosts = [obj, obj];
 
-        <PostsCarousel />
+  return (
+    <div className="flex flex-col h-dvh bg-background">
+      <header className="flex justify-between p-2 gap-y-6">
+        <ProfileImg />
+        <XLogo dim="flex-profile" />
+        <div className="flex-profile min-h-ssm rounded-full"></div>
       </header>
 
-      {/* <main className="flex-1 bg-red-300">ko</main> */}
+      <main className="flex-1 py-4">
+        <PostsCarousel
+          forYouPosts={forYouPosts}
+          followingPosts={followingPosts}
+        />
+      </main>
 
       <footer className="bg-pink-500">oa</footer>
     </div>

@@ -19,11 +19,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistMono.className} antialiased`}
-    >
-      <body className="min-h-full relative">{children}</body>
+    <html lang="en" className={`${geistMono.className} antialiased`}>
+      <body className="min-h-full m-auto max-w-[1200px] relative">
+        {children}
+      </body>
     </html>
   );
 }

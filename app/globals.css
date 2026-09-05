@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --white-trans: rgb(255, 255, 255, 0.2);
   --background: #ffffff;
   --foreground: #171717;
   --pri: #069cf9;
@@ -14,6 +15,7 @@
 
 @theme inline {
   --color-pri: var(--pri);
+  --color-white-trans: var(--white-trans);
   --color-success-bg: var(--success-bg);
   --color-success-fg: var(--success-fg);
   --color-warning-fg: var(--warning-fg);
@@ -32,8 +34,8 @@
   /* --max-height-ssm: var(--sz-sm); */
 }
 
-.animate-spin {
-  animation: spin 0.7s linear infinite;
+@utility flex-profile {
+  flex: 0 0 40px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -41,6 +43,10 @@
     --background: #0a0a0a;
     --foreground: #ededed;
   }
+}
+
+.animate-spin {
+  animation: spin 0.7s linear infinite;
 }
 
 body {
@@ -64,5 +70,9 @@ body {
 
 .embla__slide {
   flex: 0 0 100%;
+  min-width: 0;
+}
+
+*{
   min-width: 0;
 }
