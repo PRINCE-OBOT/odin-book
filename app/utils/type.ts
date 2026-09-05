@@ -1,3 +1,5 @@
+import { EmblaViewportRefType } from "embla-carousel-react";
+
 export interface Post {
   id: string;
   authorId: string;
@@ -49,6 +51,11 @@ export interface Follow {
 
 export interface SvgIconProps {
   dim: string;
+}
+export interface PostsCarouselProps {
+  forYouPosts: Post[];
+  followingPosts: Post[];
+  emblaRef: EmblaViewportRefType;
 }
 
 export type ViewChangeProps = (currentView: string) => void;

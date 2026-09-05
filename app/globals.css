@@ -2,6 +2,7 @@
 
 :root {
   --white-trans: rgb(255, 255, 255, 0.2);
+  --black-trans: rgba(7, 1, 1, 0.6);
   --background: #ffffff;
   --foreground: #171717;
   --pri: #069cf9;
@@ -16,12 +17,14 @@
 @theme inline {
   --color-pri: var(--pri);
   --color-white-trans: var(--white-trans);
+  --color-black-trans: var(--black-trans);
   --color-success-bg: var(--success-bg);
   --color-success-fg: var(--success-fg);
   --color-warning-fg: var(--warning-fg);
   --color-warning-bg: var(--warning-bg);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-post-action: var(--color-gray-500);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -73,6 +76,6 @@ body {
   min-width: 0;
 }
 
-*{
+* {
   min-width: 0;
 }

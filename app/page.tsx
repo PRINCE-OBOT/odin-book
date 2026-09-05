@@ -1,6 +1,4 @@
-import { PostsCarousel } from "./components/PostsCarousel";
-import { XLogo } from "./components/SvgIcon";
-import { ProfileImg } from "./components/Ui";
+import { HomeContent } from "./components/HomeContent";
 
 const obj = {
   id: "",
@@ -51,25 +49,10 @@ And I mean it`,
 };
 
 export default async function Home() {
-  const forYouPosts = [obj, obj2];
+  const forYouPosts = [obj, obj2, obj2, obj2];
   const followingPosts = [obj, obj];
 
   return (
-    <div className="flex flex-col h-dvh bg-background">
-      <header className="flex justify-between p-2 gap-y-6">
-        <ProfileImg profileImgUrl="/hero_page_image.jpg" />
-        <XLogo dim="flex-profile" />
-        <div className="flex-profile min-h-ssm rounded-full"></div>
-      </header>
-
-      <main className="flex-1 py-4">
-        <PostsCarousel
-          forYouPosts={forYouPosts}
-          followingPosts={followingPosts}
-        />
-      </main>
-
-      <footer className="bg-pink-500">oa</footer>
-    </div>
+    <HomeContent forYouPosts={forYouPosts} followingPosts={followingPosts} />
   );
 }

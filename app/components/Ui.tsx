@@ -182,3 +182,15 @@ export function ProfileImg({ profileImgUrl }: ProfileImgProps) {
     />
   );
 }
+
+interface PostActionButtonProps {
+  children: React.ReactNode;
+}
+
+export function PostActionButton({ children }: PostActionButtonProps) {
+  return (
+    <button className="flex items-center gap-x-1 text-post-action">
+      {children}
+    </button>
+  );
+}
