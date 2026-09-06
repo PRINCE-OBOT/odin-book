@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { ButtonHomeCarousel, Period, PostActionButton, ProfileImg } from "./Ui";
+import { Period, PostActionButton, ProfileImg } from "./Ui";
 import type { Post, PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 

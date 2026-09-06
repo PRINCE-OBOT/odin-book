@@ -65,7 +65,15 @@ export function HomeContent({
     <div className="flex flex-col h-dvh bg-background max-w-[450px] ">
       <AnimatePresence>
         {!show && (
-          <motion.header className="flex flex-col fixed top-0 left-0 right-0 z-2 border-gray-200 px-4 py-3 text-white bg-black">
+          <motion.header
+            initial={{ y: "-100%", opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "-100%", opacity: 0 }}
+            transition={{
+              bounce: 0.1
+            }}
+            className="flex flex-col fixed top-0 left-0 right-0 z-2 border-gray-200 px-4 py-3 text-white bg-black"
+          >
             <div className="flex justify-between p-2 gap-y-6 ">
               <ProfileImg profileImgUrl="/hero_page_image.jpg" />
               <XLogo dim="flex-profile" />
@@ -97,6 +105,19 @@ export function HomeContent({
           emblaRef={emblaRef}
         />
       </main>
+
+      <AnimatePresence>
+        {!show && (
+          <motion.button
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            exit={{ scale: 0 }}
+            className="origin-bottom-right rounded-full bg-pri fixed bottom-18 right-6 flex justify-center items-center text-5xl w-[70px] h-[70px]"
+          >
+            +
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {!show && (
