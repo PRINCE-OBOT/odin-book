@@ -36,7 +36,6 @@ export function HomeContent({
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [lastScrollY]);
-  console.log(show);
 
   useEffect(() => {
     if (!emblaApi) return;
