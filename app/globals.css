@@ -12,6 +12,8 @@
   --success-fg: #0d5d01;
 
   --sz-sm: 40px;
+
+  --mobile: 490px;
 }
 
 @theme inline {
@@ -34,7 +36,8 @@
   --min-width-ssm: var(--sz-sm);
   --min-height-ssm: var(--sz-sm);
   --max-width-ssm: var(--sz-sm);
-  /* --max-height-ssm: var(--sz-sm); */
+  
+  --max-width-mobile: var(--mobile)
 }
 
 @utility flex-profile {
