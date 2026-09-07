@@ -8,8 +8,8 @@
   --pri: #29c1f9;
   --warning-bg: #eaa899;
   --warning-fg: #f4d108;
-  --text-error: #ee3001;
-  --text-warning: yellow;
+  --error: #ee3001;
+  --warning: yellow;
   --success-bg: #94cd93;
   --success-fg: #0d5d01;
 
@@ -26,6 +26,7 @@
   --color-success-fg: var(--success-fg);
   --color-warning-fg: var(--warning-fg);
   --color-warning-bg: var(--warning-bg);
+  --color-error: var(--error);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-post-action: var(--color-gray-500);
@@ -38,8 +39,8 @@
   --min-width-ssm: var(--sz-sm);
   --min-height-ssm: var(--sz-sm);
   --max-width-ssm: var(--sz-sm);
-  
-  --max-width-mobile: var(--mobile)
+
+  --max-width-mobile: var(--mobile);
 }
 
 @utility flex-profile {

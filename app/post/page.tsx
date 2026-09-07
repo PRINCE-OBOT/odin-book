@@ -18,6 +18,7 @@ export default function PostPage() {
   const textLengthRef = useRef<HTMLDivElement>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const [content, setContent] = useState("");
+  const [textLengthError, setTextLengthError] = useState(0);
 
   function handleInputChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const currentContent = e.target.value;
@@ -25,12 +26,20 @@ export default function PostPage() {
     const isTextLengthWarning =
       indicatorValue >= MAX_TEXT_LENGTH - WARNING_RANGE;
     const isTextLengthError = indicatorValue > MAX_TEXT_LENGTH;
+    const textLengthErrorValue = isTextLengthError
+      ? MAX_TEXT_LENGTH - indicatorValue
+      : 0;
 
     if (textLengthRef.current) {
-      textLengthRef.current.style.background = `linear-gradient(black, black) padding-box, conic-gradient(var(${isTextLengthError ? "--text-error" : isTextLengthWarning ? "--text-warning" : "--pri"}) 0deg ${indicatorValue}deg, grey ${indicatorValue}deg 360deg) border-box`;
+      if (isTextLengthError) {
+        textLengthRef.current.style.background = "transparent";
+      } else {
+        textLengthRef.current.style.background = `linear-gradient(black, black) padding-box, conic-gradient(var(${isTextLengthError ? "--error" : isTextLengthWarning ? "--warning" : "--pri"}) 0deg ${indicatorValue}deg, grey ${indicatorValue}deg 360deg) border-box`;
+      }
     }
 
     setContent(currentContent);
+    setTextLengthError(textLengthErrorValue);
   }
 
   useEffect(() => {
@@ -70,8 +79,10 @@ export default function PostPage() {
         <div>
           <div
             ref={textLengthRef}
-            className="w-[34px] h-[34px] rounded-full bg-transparent border-4 border-transparent"
-          ></div>
+            className="flex justify-center items-center w-[32px] h-[32px] rounded-full bg-transparent border-4 border-transparent text-error text-sm"
+          >
+            {textLengthError ? textLengthError : ""}
+          </div>
         </div>
       </div>
     </motion.form>
