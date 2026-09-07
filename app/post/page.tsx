@@ -3,27 +3,39 @@
 import { motion, AnimatePresence } from "motion/react";
 import { ProfileImg } from "../components/Ui";
 import { Image } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // allow text is 100
 // when text is 100 - length = 20
 // it should yellow background and showing the text remaining
 // when it is less than 0 it should be red
+const TEXT_OFFSET = 1;
+const DEG = 360;
+const MAX_TEXT_LENGTH = DEG / TEXT_OFFSET;
+const WARNING_RANGE = 20;
 
 export default function PostPage() {
   const textLengthRef = useRef<HTMLDivElement>(null);
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const [content, setContent] = useState("");
 
   function handleInputChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const currentContent = e.target.value;
-    const TEXT_LENGTH_OFFSET = 10 * currentContent.length;
+    const indicatorValue = TEXT_OFFSET * currentContent.length;
+    const isTextLengthWarning =
+      indicatorValue >= MAX_TEXT_LENGTH - WARNING_RANGE;
+    const isTextLengthError = indicatorValue > MAX_TEXT_LENGTH;
 
     if (textLengthRef.current) {
-      textLengthRef.current.style.background = `linear-gradient(black, black) padding-box, conic-gradient(var(--pri) 0deg ${TEXT_LENGTH_OFFSET}deg, grey ${TEXT_LENGTH_OFFSET}deg 360deg) border-box`;
+      textLengthRef.current.style.background = `linear-gradient(black, black) padding-box, conic-gradient(var(${isTextLengthError ? "--text-error" : isTextLengthWarning ? "--text-warning" : "--pri"}) 0deg ${indicatorValue}deg, grey ${indicatorValue}deg 360deg) border-box`;
     }
 
     setContent(currentContent);
   }
+
+  useEffect(() => {
+    textAreaRef?.current?.focus();
+  }, [textAreaRef.current]);
 
   return (
     <motion.form
@@ -42,8 +54,9 @@ export default function PostPage() {
           name="post"
           id="post"
           placeholder="What's happening?"
-          className="p-2 flex-1"
+          className="p-2 flex-1 focus:outline-none"
           value={content}
+          ref={textAreaRef}
           onChange={handleInputChange}
         ></textarea>
       </div>

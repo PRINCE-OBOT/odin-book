@@ -5,9 +5,11 @@
   --black-trans: rgba(7, 1, 1, 0.6);
   --background: #ffffff;
   --foreground: #171717;
-  --pri: #069cf9;
+  --pri: #29c1f9;
   --warning-bg: #eaa899;
-  --warning-fg: #b40000;
+  --warning-fg: #f4d108;
+  --text-error: #ee3001;
+  --text-warning: yellow;
   --success-bg: #94cd93;
   --success-fg: #0d5d01;
 
