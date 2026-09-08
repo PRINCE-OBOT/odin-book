@@ -3,20 +3,12 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MORE_THAN_FOUR_HUNDRED_CHARACTER } from "./helper";
 
-// vi.mock("@/app/lib/auth/signup", () => ({
-//   createUser: vi.fn()
-// }));
-
-// vi.mock("@/auth", () => ({
-//   signIn: vi.fn()
-// }));
-
-describe("Signup form", () => {
+describe("Post", () => {
   beforeEach(() => {
     render(<Post />);
   });
 
-  it("Should increment background conical on type, decrement it on backspace, and transparent when text exceed max length limit while displaying it trimmed number", async () => {
+  it("Should increment background conical on type, decrement it on backspace, and make it transparent when text exceed max length limit while displaying it trimmed number", async () => {
     // Arrange
     const user = userEvent.setup();
 

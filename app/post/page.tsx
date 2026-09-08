@@ -13,8 +13,10 @@ const WARNING_RANGE = 20;
 export default function PostPage() {
   const textLengthRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
+  const mediaRef = useRef<HTMLInputElement>(null);
   const [content, setContent] = useState("");
   const [textLengthError, setTextLengthError] = useState(0);
+  const [mediaPreview, setMediaPreview] = useState("");
 
   function handleInputChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const currentContent = e.target.value;
@@ -38,6 +40,26 @@ export default function PostPage() {
     setTextLengthError(curTextLengthError);
   }
 
+  // select an image or video
+  // set the object url
+  // preview it
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const objectUrl = URL.createObjectURL(file);
+    setMediaPreview(objectUrl);
+  }
+
+  function removeMedia() {
+    setMediaPreview("");
+
+    if (mediaRef.current) {
+      mediaRef.current.value = "";
+    }
+  }
+
   useEffect(() => {
     contentRef?.current?.focus();
   }, [contentRef.current]);
@@ -50,7 +72,12 @@ export default function PostPage() {
     >
       <div className="flex justify-between p-2">
         <button className="text-3xl">x</button>
-        <button className="px-5 py-2 bg-pri rounded-3xl">Post</button>
+        <button
+          disabled={textLengthError < 0 ? true : false}
+          className="px-5 py-2 bg-pri rounded-3xl disabled:bg-pri/50"
+        >
+          Post
+        </button>
       </div>
 
       <div className="flex flex-1">
@@ -67,14 +94,39 @@ export default function PostPage() {
         ></textarea>
       </div>
 
-      <div className="flex justify-between items-center text-pri sticky bottom-0">
+      {mediaPreview && (
+        <div className="relative max-w-fit">
+          <img
+            src={mediaPreview}
+            className="max-h-[150px] object-contain"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = "none";
+            }}
+          />
+          <button
+            onClick={removeMedia}
+            className="absolute top-1 right-1 text-error bg-black-trans p-2 rounded-full h-7 w-7 flex justify-center items-center"
+          >
+            x
+          </button>
+        </div>
+      )}
+
+      <div className="flex justify-between items-center text-pri sticky bottom-0 ">
         <div>
-          <div>
-            <Image />
+          <div className="relative max-w-[20px] overflow-x-hidden">
+            <input
+              ref={mediaRef}
+              name="media"
+              type="file"
+              className="absolute inset-0 opacity-0"
+              onChange={handleFileChange}
+            />
+            <Image size={20} />
           </div>
         </div>
         <div>
-          <div 
+          <div
             data-testid="text-length-indicator"
             ref={textLengthRef}
             className="flex justify-center items-center w-[32px] h-[32px] rounded-full bg-transparent border-4 border-transparent text-error text-sm"
