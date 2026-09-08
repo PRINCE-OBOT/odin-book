@@ -1,6 +1,7 @@
 import Post from "@/app/post/page";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MORE_THAN_FOUR_HUNDRED_CHARACTER } from "./helper";
 
 // vi.mock("@/app/lib/auth/signup", () => ({
 //   createUser: vi.fn()
@@ -15,69 +16,41 @@ describe("Signup form", () => {
     render(<Post />);
   });
 
-  it.only("Should return all fields data as invalid", async () => {
+  it("Should increment background conical on type, decrement it on backspace, and transparent when text exceed max length limit while displaying it trimmed number", async () => {
     // Arrange
     const user = userEvent.setup();
 
-    // const continueBtn = screen.getByRole("button", { name: "Continue" });
-
-    // // Action
-    // await user.click(continueBtn);
-
-    // const emailMsg = screen.queryByText("Invalid email address");
-    // const nameMsg = screen.queryByText("Name is required");
-    // const usernameMsg = screen.queryByText("Username is required");
-    // const passwordMsg = screen.queryByText(
-    //   "Password must contain at least 8 characters, an uppercase letter, a number"
-    // );
-
-    // const issues = [emailMsg, nameMsg, usernameMsg, passwordMsg].every(
-    //   (text) => !!text
-    // );
-
-    // // Assert
-    // expect(issues).toBeTruthy();
-    screen.debug()
-  });
-
-  it("Should not find any invalid field data", async () => {
-    // Arrange
-    const user = userEvent.setup();
-
-    const continueBtn = screen.getByRole("button", { name: "Continue" });
-
-    const email = screen.getByRole("textbox", { name: "Email" });
-    const name = screen.getByRole("textbox", { name: "Name" });
-    const username = screen.getByRole("textbox", { name: "Username" });
-    const password = screen.getByLabelText("Password");
-    const confirmPassword = screen.getByLabelText("Confirm Password");
+    const content = screen.getByRole("textbox");
+    const textLengthIndicator = screen.getByTestId("text-length-indicator");
 
     // Action
-    email.focus();
-    await user.keyboard("john@gmail.com");
-    name.focus();
-    await user.keyboard("John Bull");
-    username.focus();
-    await user.keyboard("john_bull");
-    password.focus();
-    await user.keyboard("123456John");
-    confirmPassword.focus();
-    await user.keyboard("123456John");
+    content.focus();
+    await user.keyboard("john");
 
-    await user.click(continueBtn);
+    const textLengthIndicatorColor =
+      getComputedStyle(textLengthIndicator).background;
 
-    const emailMsg = screen.queryByText("Invalid email address");
-    const nameMsg = screen.queryByText("Name is required");
-    const usernameMsg = screen.queryByText("Username is required");
-    const passwordMsg = screen.queryByText(
-      "Password must be at least 8 characters, must contain an uppercase letter, must contain a number"
+    await user.keyboard("{Backspace}");
+    await user.keyboard("{Backspace}");
+    await user.keyboard("{Backspace}");
+    await user.keyboard("{Backspace}");
+
+    const textLengthIndicatorColorTwo =
+      getComputedStyle(textLengthIndicator).background;
+
+    await user.keyboard(MORE_THAN_FOUR_HUNDRED_CHARACTER);
+
+    const textLengthIndicatorColorThree =
+      getComputedStyle(textLengthIndicator).background;
+
+    //   Assert
+    expect(textLengthIndicatorColor).toBe(
+      "linear-gradient(black, black) padding-box, conic-gradient(var(--pri) 0deg 4deg, grey 4deg 360deg) border-box"
     );
-
-    const issues = [emailMsg, nameMsg, usernameMsg, passwordMsg].every(
-      (text) => !!text
+    expect(textLengthIndicatorColorTwo).toBe(
+      "linear-gradient(black, black) padding-box, conic-gradient(var(--pri) 0deg 0deg, grey 0deg 360deg) border-box"
     );
-
-    // Assert
-    expect(issues).toBeFalsy();
+    expect(textLengthIndicatorColorThree).toBe("rgba(0, 0, 0, 0)");
+    expect(textLengthIndicator.textContent).toBe("-2");
   });
 });
