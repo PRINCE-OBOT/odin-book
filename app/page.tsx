@@ -1,6 +1,6 @@
 import { HomeContent } from "./components/HomeContent";
 
-const obj = {
+export const obj = {
   id: "",
   caption: `This is the day i will say to you, move on bro
   \nAnd I mean it`,
@@ -24,7 +24,7 @@ const obj = {
   }
 };
 
-const obj2 = {
+export const obj2 = {
   id: "",
   caption: `This is the day i will say to you, move on bro
 And I mean it`,

@@ -53,8 +53,7 @@ export interface SvgIconProps {
   dim: string;
 }
 export interface PostsCarouselProps {
-  forYouPosts: Post[];
-  followingPosts: Post[];
+  postCategory: {}[][];
   emblaRef: EmblaViewportRefType;
 }
 

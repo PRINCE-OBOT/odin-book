@@ -79,23 +79,17 @@ function PostList({ posts }: PostListProps) {
   );
 }
 
-export function PostsCarousel({
-  forYouPosts,
-  followingPosts,
-  emblaRef
-}: PostsCarouselProps) {
+export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
   return (
-    <div>
+    <div className="flex-1 py-4">
       <div className="py-4">
         <div className="embla__viewport" ref={emblaRef}>
           <div className="embla__container">
-            <div className="embla__slide">
-              <PostList posts={forYouPosts} />
-            </div>
-            <div className="embla__slide">
-              <PostList posts={followingPosts} />
-            </div>
-            <div className="embla__slide">Slide 3</div>
+            {postCategory.map((category, key) => (
+              <div className="embla__slide" key={key}>
+                <PostList posts={category} />
+              </div>
+            ))}
           </div>
         </div>
       </div>

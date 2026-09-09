@@ -2,19 +2,20 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState } from "react";
-import { PostsCarouselProps } from "../utils/type";
 import { PostsCarousel } from "./PostsCarousel";
 import { XLogo } from "./SvgIcon";
-import { ButtonHomeCarousel, ProfileImg } from "./Ui";
+import { ButtonCarousel, ProfileImg } from "./Ui";
 import { motion, AnimatePresence } from "motion/react";
 import { Bell, Home, MessageCircle, Search } from "lucide-react";
 
 const postActionButtonSize = 30;
 
-export function HomeContent({
-  forYouPosts,
-  followingPosts
-}: PostsCarouselProps) {
+interface HomeContentProps {
+  forYouPosts: {}[];
+  followingPosts: {}[];
+}
+
+export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
   const [show, setShow] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
@@ -71,13 +72,13 @@ export function HomeContent({
             </div>
 
             <div className="flex gap-x-8">
-              <ButtonHomeCarousel
+              <ButtonCarousel
                 text="For you"
                 tab={0}
                 activeTab={activeTab}
                 emblaApi={emblaApi}
               />
-              <ButtonHomeCarousel
+              <ButtonCarousel
                 text="Following"
                 tab={1}
                 activeTab={activeTab}
@@ -88,13 +89,10 @@ export function HomeContent({
         )}
       </AnimatePresence>
 
-      <main className="flex-1 py-4">
-        <PostsCarousel
-          forYouPosts={forYouPosts}
-          followingPosts={followingPosts}
-          emblaRef={emblaRef}
-        />
-      </main>
+      <PostsCarousel
+        postCategory={[forYouPosts, followingPosts]}
+        emblaRef={emblaRef}
+      />
 
       <AnimatePresence>
         {show && (

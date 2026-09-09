@@ -147,19 +147,19 @@ export function Toast({ message, color }: ToastProps) {
   );
 }
 
-interface ButtonHomeCarouselProps {
+interface ButtonCarouselProps {
   text: string;
   tab: number;
   activeTab: number;
   emblaApi: EmblaCarouselType | undefined;
 }
 
-export function ButtonHomeCarousel({
+export function ButtonCarousel({
   text,
   tab,
   activeTab,
   emblaApi
-}: ButtonHomeCarouselProps) {
+}: ButtonCarouselProps) {
   return (
     <button
       className={`dark:border-black border-white ${activeTab === tab && "font-bold dark:border-pri border-pri"} border-b-6 py-3 px-4 active:bg-white-trans`}
