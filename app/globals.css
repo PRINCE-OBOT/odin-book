@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --faint: lab(65.9269% -0.832707 -8.17473);
   --white-trans: rgb(255, 255, 255, 0.2);
   --black-trans: rgba(7, 1, 1, 0.6);
   --background: #ffffff;
@@ -20,6 +21,7 @@
 
 @theme inline {
   --color-pri: var(--pri);
+  --color-faint: var(--faint);
   --color-white-trans: var(--white-trans);
   --color-black-trans: var(--black-trans);
   --color-success-bg: var(--success-bg);

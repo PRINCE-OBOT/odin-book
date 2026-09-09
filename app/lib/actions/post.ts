@@ -9,7 +9,7 @@ import { LOGGED_IN_MSG } from "@/app/utils/helper";
 export type PostState = {};
 
 export async function createPost(
-  _prevState: null,
+  _prevState: null | PostState,
   formData: FormData
 ): Promise<PostState> {
   const session = await auth();

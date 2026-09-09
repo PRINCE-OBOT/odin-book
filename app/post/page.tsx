@@ -3,7 +3,9 @@
 import { motion } from "motion/react";
 import { ProfileImg } from "../components/Ui";
 import { Image } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { createPost } from "../lib/actions/post";
+import { useRouter } from "next/navigation";
 
 const TEXT_OFFSET = 1;
 const DEG = 360;
@@ -11,6 +13,8 @@ const MAX_TEXT_LENGTH = DEG / TEXT_OFFSET;
 const WARNING_RANGE = 20;
 
 export default function PostPage() {
+  const router = useRouter();
+  const [postState, postAction, postPending] = useActionState(createPost, null);
   const textLengthRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const mediaRef = useRef<HTMLInputElement>(null);
@@ -40,10 +44,6 @@ export default function PostPage() {
     setTextLengthError(curTextLengthError);
   }
 
-  // select an image or video
-  // set the object url
-  // preview it
-
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -66,12 +66,21 @@ export default function PostPage() {
 
   return (
     <motion.form
+      action={postAction}
       initial={{ scale: 0.9 }}
       animate={{ scale: 1 }}
       className="h-dvh flex flex-col gap-y-3 py-2"
     >
       <div className="flex justify-between p-2">
-        <button className="text-3xl">x</button>
+        <button
+          type="button"
+          className="text-3xl"
+          onClick={() => {
+            router.back();
+          }}
+        >
+          x
+        </button>
         <button
           disabled={textLengthError < 0 ? true : false}
           className="px-5 py-2 bg-pri rounded-3xl disabled:bg-pri/50"
@@ -138,3 +147,12 @@ export default function PostPage() {
     </motion.form>
   );
 }
+
+
+// [profile]
+// [slug]
+// prince
+// data of prince
+// okon
+// data of prince 
+// okon
