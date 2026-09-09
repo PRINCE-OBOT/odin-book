@@ -81,8 +81,8 @@ function PostList({ posts }: PostListProps) {
 
 export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
   return (
-    <div className="flex-1 py-4">
-      <div className="py-4">
+    <div className="flex-1">
+      <div className="py-2">
         <div className="embla__viewport" ref={emblaRef}>
           <div className="embla__container">
             {postCategory.map((category, key) => (

@@ -5,6 +5,47 @@ import { useEffect, useState } from "react";
 import { ButtonCarousel } from "../components/Ui";
 import { PostsCarousel } from "../components/PostsCarousel";
 import { obj, obj2 } from "../page";
+import {
+  ArrowLeft,
+  Heart,
+  MessageCircle,
+  PenLine,
+  Repeat2,
+  Search
+} from "lucide-react";
+
+const buttonCarouselData = [
+  {
+    text: "Post",
+    Icon: PenLine
+  },
+  {
+    text: "Replies",
+    Icon: MessageCircle
+  },
+  {
+    text: "Reposts",
+    Icon: Repeat2
+  },
+  {
+    text: "Likes",
+    Icon: Heart
+  }
+];
+
+interface FollowProps {
+  count: number;
+  text: string;
+}
+
+function Follow({ count, text }: FollowProps) {
+  return (
+    <div className="flex gap-x-2">
+      <div className=" font-bold">{count}</div>
+      <div className="text-faint">{text}</div>
+    </div>
+  );
+}
 
 export default function Profile() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
@@ -25,64 +66,75 @@ export default function Profile() {
   }, [emblaApi]);
 
   return (
-    <div className="flex flex-col gap-y-2">
-      <div className="grid grid-cols-[max-content_1fr_max-content] items-center flex-1">
-        <div className="px-4 py-2">Return</div>
-        <div className="p-2">
+    <div className="flex flex-col gap-y-3">
+      <div className="pt-2 grid grid-cols-[max-content_1fr_max-content] items-center flex-1">
+        <div className="pl-4 pr-8">
+          <ArrowLeft />
+        </div>
+        <div>
           <div>Prince Obot</div>
           <div className="text-faint">20 posts</div>
         </div>
-        <div className="">Search</div>
+        <div className="pr-2">
+          <Search />
+        </div>
       </div>
       <div>
-        <div className="relative min-h-[180px] bg-amber-300">
-          <div className="absolute bottom-0 translate-y-[50%] left-3 h-[130px] w-[130px] rounded-full bg-white"></div>
-          <button className="absolute bg-amber-900 bottom-[-50px] right-4 py-2 px-4 rounded-3xl">
+        <div className="relative h-[180px] bg-pri">
+          <img
+            src="/hero_page_image.jpg"
+            alt=""
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute bottom-0 translate-y-[50%] left-3 h-[130px] w-[130px] rounded-full bg-white">
+            <img
+              src="/shoe_belt_trouser.jpg"
+              alt=""
+              className="h-full w-full object-cover rounded-full"
+            />
+          </div>
+          <button className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm">
             Edit Profile
           </button>
         </div>
 
-        <div className="pt-[85px] flex flex-col gap-y-3">
+        <div className="pt-[85px] p-3 flex flex-col gap-y-3">
           <div>
             <h2 className="font-bold text-2xl">Prince Obot</h2>
             <div className="text-faint">@prince_obot</div>
           </div>
+
           <div>Full Stack Software Developer - The Odin</div>
           <div className="text-faint">Join May 2024</div>
           <div className="flex gap-x-6">
-            <div className="flex gap-x-2">
-              <div>109</div>
-              <div className="text-faint">Following</div>
-            </div>
-            <div className="flex gap-x-2">
-              <div>109</div>
-              <div className="text-faint">Followers</div>
-            </div>
+            <Follow count={109} text="Following" />
+            <Follow count={109} text="Following" />
           </div>
         </div>
       </div>
-      <div className="flex gap-x-8">
-        <ButtonCarousel
-          text="Posts"
-          tab={0}
-          activeTab={activeTab}
-          emblaApi={emblaApi}
-        />
-        <ButtonCarousel
-          text="Replies"
-          tab={1}
-          activeTab={activeTab}
-          emblaApi={emblaApi}
-        />
-        <ButtonCarousel
-          text="Reposts"
-          tab={2}
-          activeTab={activeTab}
-          emblaApi={emblaApi}
-        />
+
+      <div className="flex gap-x-8 overflow-x-auto">
+        {buttonCarouselData.map(({ text, Icon }, index) => (
+          <ButtonCarousel
+            text={text}
+            tab={index}
+            Icon={Icon}
+            activeTab={activeTab}
+            emblaApi={emblaApi}
+            key={index}
+          />
+        ))}
       </div>
 
-      <PostsCarousel postCategory={[[obj, obj2]]} emblaRef={emblaRef} />
+      <PostsCarousel
+        postCategory={[
+          [obj, obj2],
+          [obj, obj2],
+          [obj, obj2],
+          [obj, obj2]
+        ]}
+        emblaRef={emblaRef}
+      />
     </div>
   );
 }

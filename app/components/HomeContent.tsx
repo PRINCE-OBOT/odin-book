@@ -10,6 +10,15 @@ import { Bell, Home, MessageCircle, Search } from "lucide-react";
 
 const postActionButtonSize = 30;
 
+const buttonCarouselData = [
+  {
+    text: "For you"
+  },
+  {
+    text: "Following"
+  }
+];
+
 interface HomeContentProps {
   forYouPosts: {}[];
   followingPosts: {}[];
@@ -72,18 +81,15 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
             </div>
 
             <div className="flex gap-x-8">
-              <ButtonCarousel
-                text="For you"
-                tab={0}
-                activeTab={activeTab}
-                emblaApi={emblaApi}
-              />
-              <ButtonCarousel
-                text="Following"
-                tab={1}
-                activeTab={activeTab}
-                emblaApi={emblaApi}
-              />
+              {buttonCarouselData.map(({ text }, index) => (
+                <ButtonCarousel
+                  text={text}
+                  tab={index}
+                  activeTab={activeTab}
+                  emblaApi={emblaApi}
+                  key={index}
+                />
+              ))}
             </div>
           </motion.header>
         )}
@@ -125,5 +131,3 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
     </div>
   );
 }
-
-// continue from click on the button to display form to post

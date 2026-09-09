@@ -150,6 +150,7 @@ export function Toast({ message, color }: ToastProps) {
 interface ButtonCarouselProps {
   text: string;
   tab: number;
+  Icon?: LucideIcon;
   activeTab: number;
   emblaApi: EmblaCarouselType | undefined;
 }
@@ -157,14 +158,16 @@ interface ButtonCarouselProps {
 export function ButtonCarousel({
   text,
   tab,
+  Icon,
   activeTab,
   emblaApi
 }: ButtonCarouselProps) {
   return (
     <button
-      className={`dark:border-black border-white ${activeTab === tab && "font-bold dark:border-pri border-pri"} border-b-6 py-3 px-4 active:bg-white-trans`}
+      className={`flex-[0_0_auto] flex justify-center items-center gap-x-2 border-black ${activeTab === tab && "font-bold dark:border-pri border-pri border-white"} border-b-6 py-2 px-4 active:bg-white-trans text-sm`}
       onClick={() => emblaApi?.scrollTo(tab)}
     >
+      {Icon && activeTab === tab && <Icon size={15} />}
       {text}
     </button>
   );
