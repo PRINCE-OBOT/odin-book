@@ -13,6 +13,7 @@ import {
   Repeat2,
   Search
 } from "lucide-react";
+import Link from "next/link";
 
 const buttonCarouselData = [
   {
@@ -72,7 +73,7 @@ export default function Profile() {
           <ArrowLeft />
         </div>
         <div>
-          <div>Prince Obot</div>
+          <div>John Bull</div>
           <div className="text-faint">20 posts</div>
         </div>
         <div className="pr-2">
@@ -93,18 +94,22 @@ export default function Profile() {
               className="h-full w-full object-cover rounded-full"
             />
           </div>
-          <button className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm">
+
+          <Link
+            href="prince/setting"
+            className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm"
+          >
             Edit Profile
-          </button>
+          </Link>
         </div>
 
         <div className="pt-[85px] p-3 flex flex-col gap-y-3">
           <div>
-            <h2 className="font-bold text-2xl">Prince Obot</h2>
-            <div className="text-faint">@prince_obot</div>
+            <h2 className="font-bold text-2xl">John Bull</h2>
+            <div className="text-faint">@john_bull</div>
           </div>
 
-          <div>Full Stack Software Developer - The Odin</div>
+          <div>Fashion 🤖</div>
           <div className="text-faint">Join May 2024</div>
           <div className="flex gap-x-6">
             <Follow count={109} text="Following" />

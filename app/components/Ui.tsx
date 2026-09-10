@@ -5,9 +5,10 @@ import { motion } from "motion/react";
 
 import { SvgIconProps } from "../utils/type";
 
-import type { LucideIcon } from "lucide-react";
+import { X, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { EmblaCarouselType } from "embla-carousel";
+import { useRouter } from "next/navigation";
 
 interface ButtonProps {
   CustomIcon?: ComponentType<SvgIconProps>;
@@ -195,5 +196,50 @@ export function PostActionButton({ children }: PostActionButtonProps) {
     <button className="flex items-center gap-x-1 text-post-action">
       {children}
     </button>
+  );
+}
+
+export function EditProfileReturn() {
+  const router = useRouter();
+
+  return (
+    <button className="pr-6" onClick={() => router.back()}>
+      <X />
+    </button>
+  );
+}
+
+export function CloseModal({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+
+  return (
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) router.back();
+      }}
+
+      className="fixed inset-0 bg-black/80"
+    >
+      {children}
+    </div>
+  );
+}
+
+export function EditProfileField({
+  name,
+  desc,
+  value,
+  onChange
+}: {
+  name: string;
+  desc: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+}) {
+  return (
+    <div>
+      <div className="text-faint">{desc}</div>
+      <input type="text" name={name} value={value} onChange={onChange} />
+    </div>
   );
 }

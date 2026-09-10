@@ -14,10 +14,12 @@ const WARNING_RANGE = 20;
 
 export default function PostPage() {
   const router = useRouter();
-  const [postState, postAction, postPending] = useActionState(createPost, null);
-  const textLengthRef = useRef<HTMLDivElement>(null);
+ 
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const mediaRef = useRef<HTMLInputElement>(null);
+  const textLengthRef = useRef<HTMLDivElement>(null);
+  
+  const [postState, postAction, postPending] = useActionState(createPost, null);
   const [content, setContent] = useState("");
   const [textLengthError, setTextLengthError] = useState(0);
   const [mediaPreview, setMediaPreview] = useState("");
