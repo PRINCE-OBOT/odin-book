@@ -24,7 +24,7 @@ export function Button({ Icon, CustomIcon, text, pending }: ButtonProps) {
       className="flex flex-1 items-center justify-center gap-x-2 text-nowrap dark:text-black dark:bg-white p-3 rounded-2xl"
     >
       {Icon && <Icon />}
-      {CustomIcon && <CustomIcon width={20} />}
+      {CustomIcon && <CustomIcon dim="flex-[0_0_20px]" />}
       {text}
       {pending && <Spinner />}
     </button>
@@ -199,11 +199,11 @@ export function PostActionButton({ children }: PostActionButtonProps) {
   );
 }
 
-export function EditProfileReturn() {
+export function EditProfileClose() {
   const router = useRouter();
 
   return (
-    <button className="pr-6" onClick={() => router.back()}>
+    <button className="pl-2 pr-6" onClick={() => router.back()}>
       <X />
     </button>
   );
@@ -218,7 +218,7 @@ export function CloseModal({ children }: { children: React.ReactNode }) {
         if (e.target === e.currentTarget) router.back();
       }}
 
-      className="fixed inset-0 bg-black/80"
+      className="fixed inset-0 z-50 bg-black/80"
     >
       {children}
     </div>

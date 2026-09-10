@@ -15,12 +15,12 @@ export function XLogo({ dim }: SvgIconProps) {
   );
 }
 
-export function Github({ width }: SvgIconProps) {
+export function Github({ dim }: SvgIconProps) {
   return (
     <svg
-      width={width}
+      width={dim}
       viewBox="0 0 48 48"
-      className="fill-white dark:fill-black"
+      className={`${dim} fill-white dark:fill-black`}
       xmlns="http://www.w3.org/2000/svg"
     >
       <title>github</title>
@@ -37,10 +37,10 @@ export function Github({ width }: SvgIconProps) {
   );
 }
 
-export function Google({ width }: SvgIconProps) {
+export function Google({ dim }: SvgIconProps) {
   return (
     <svg
-      width={width}
+      className={`${dim}`}
       viewBox="-3 0 262 262"
       version="1.1"
       xmlns="http://www.w3.org/2000/svg"
@@ -68,14 +68,13 @@ export function Google({ width }: SvgIconProps) {
   );
 }
 
-export function Guest({ width }: SvgIconProps) {
+export function Guest({ dim }: SvgIconProps) {
   return (
     <svg
       fill="none"
-      width={width}
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 16 16"
-      className="fill-white dark:fill-black"
+      className={`${dim} fill-white dark:fill-black`}
     >
       <g clipPath="url(#a)">
         <path

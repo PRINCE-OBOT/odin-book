@@ -96,7 +96,7 @@ export default function Profile() {
           </div>
 
           <Link
-            href="prince/setting"
+            href="/setting"
             className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm"
           >
             Edit Profile
@@ -113,7 +113,7 @@ export default function Profile() {
           <div className="text-faint">Join May 2024</div>
           <div className="flex gap-x-6">
             <Follow count={109} text="Following" />
-            <Follow count={109} text="Following" />
+            <Follow count={109} text="Followers" />
           </div>
         </div>
       </div>

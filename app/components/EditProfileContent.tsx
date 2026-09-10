@@ -1,6 +1,6 @@
 "use client";
 
-import { EditProfileField, EditProfileReturn } from "@/app/components/Ui";
+import { EditProfileField, EditProfileClose } from "@/app/components/Ui";
 import { Camera, LucideIcon, X } from "lucide-react";
 import React, { useState } from "react";
 
@@ -28,11 +28,11 @@ export function EditProfileContent() {
 
   return (
     <div className="mx-auto max-w-[450px] items-center rounded-md bg-black border border-white-trans py-4 px-2">
-      <div className="grid grid-cols-[auto_1fr_auto] py-4">
-        <EditProfileReturn />
+      <div className="grid grid-cols-[auto_1fr_auto] items-center py-4">
+        <EditProfileClose />
 
         <div className="font-bold">Edit Profile</div>
-        <button>Save</button>
+        <button className="bg-white  px-3 py-1 rounded-3xl text-black font-bold">Save</button>
       </div>
 
       <div className="relative h-[140px] bg-pri">

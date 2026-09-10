@@ -4,7 +4,7 @@ import XHero from "../components/XHero";
 export default function Auth({ children }: LayoutProps<"/">) {
   return (
     <>
-      <main className="px-4 py-10 min-h-dvh flex max-lg:max-w-fit">
+      <main className="px-4 py-10 min-h-dvh mx-auto flex max-lg:max-w-fit">
         <div className="flex flex-col flex-1 gap-y-20 max-w-[500px]">
           {children}
         </div>
