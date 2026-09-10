@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { SvgIconProps } from "../utils/type";
 
 import { X, type LucideIcon } from "lucide-react";
-import type { ComponentType } from "react";
+import type { ComponentType, RefObject } from "react";
 import type { EmblaCarouselType } from "embla-carousel";
 import { useRouter } from "next/navigation";
 
@@ -237,9 +237,33 @@ export function EditProfileField({
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
   return (
-    <div>
+    <div className="flex flex-col">
       <div className="text-faint">{desc}</div>
-      <input type="text" name={name} value={value} onChange={onChange} />
+      <input
+        type="text"
+        name={name}
+        value={value}
+        onChange={onChange}
+        className="h-8 outline-none border-b-2 border-transparent focus:border-white-trans"
+      />
     </div>
+  );
+}
+
+interface InputUploader {
+  name: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  ref?: RefObject<HTMLInputElement | null>;
+}
+
+export function InputUploader({ ref, name, onChange }: InputUploader) {
+  return (
+    <input
+      ref={ref}
+      name={name}
+      type="file"
+      className="absolute inset-0 opacity-0"
+      onChange={onChange}
+    />
   );
 }

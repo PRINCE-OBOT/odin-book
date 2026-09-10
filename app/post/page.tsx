@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ProfileImg } from "../components/Ui";
+import { InputUploader, ProfileImg } from "../components/Ui";
 import { Image } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createPost } from "../lib/actions/post";
@@ -14,11 +14,11 @@ const WARNING_RANGE = 20;
 
 export default function PostPage() {
   const router = useRouter();
- 
+
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const mediaRef = useRef<HTMLInputElement>(null);
   const textLengthRef = useRef<HTMLDivElement>(null);
-  
+
   const [postState, postAction, postPending] = useActionState(createPost, null);
   const [content, setContent] = useState("");
   const [textLengthError, setTextLengthError] = useState(0);
@@ -126,11 +126,9 @@ export default function PostPage() {
       <div className="flex justify-between items-center text-pri sticky bottom-0 ">
         <div>
           <div className="relative max-w-[20px] overflow-x-hidden">
-            <input
+            <InputUploader
               ref={mediaRef}
               name="media"
-              type="file"
-              className="absolute inset-0 opacity-0"
               onChange={handleFileChange}
             />
             <Image size={20} />
@@ -149,12 +147,3 @@ export default function PostPage() {
     </motion.form>
   );
 }
-
-
-// [profile]
-// [slug]
-// prince
-// data of prince
-// okon
-// data of prince 
-// okon

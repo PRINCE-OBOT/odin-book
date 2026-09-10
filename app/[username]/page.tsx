@@ -81,13 +81,15 @@ export default function Profile() {
         </div>
       </div>
       <div>
-        <div className="relative h-[180px] bg-pri">
+        <div className="relative h-[100px] bg-pri">
           <img
             src="/hero_page_image.jpg"
             alt=""
             className="h-full w-full object-cover"
           />
-          <div className="absolute bottom-0 translate-y-[50%] left-3 h-[130px] w-[130px] rounded-full bg-white">
+          <div className="absolute inset-0 bg-black/20"></div>
+
+          <div className="absolute bottom-0 translate-y-[80%] left-3 h-[130px] w-[130px] rounded-full bg-white">
             <img
               src="/shoe_belt_trouser.jpg"
               alt=""
@@ -103,7 +105,7 @@ export default function Profile() {
           </Link>
         </div>
 
-        <div className="pt-[85px] p-3 flex flex-col gap-y-3">
+        <div className="pt-[125px] p-3 flex flex-col gap-y-3">
           <div>
             <h2 className="font-bold text-2xl">John Bull</h2>
             <div className="text-faint">@john_bull</div>

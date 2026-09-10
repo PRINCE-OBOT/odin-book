@@ -1,3 +1,5 @@
+"use cache";
+
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { auth } from "@/auth";
 import { cacheTag, updateTag } from "next/cache";
@@ -7,8 +9,6 @@ import { prisma } from "../prisma";
 export type EditProfileState = {} | null;
 
 export async function getProfile(_prevState: null) {
-  "use cache";
-
   const session = await auth();
   if (!session?.user) {
     return {
@@ -79,7 +79,7 @@ export async function editProfile(
 
       updateTag(`profile-${userId}`);
 
-      return user;
+      return { success: true, user };
     } catch (error) {
       console.error("Error editing profile", error);
       return { success: false, error: "Failed to edit profile." };

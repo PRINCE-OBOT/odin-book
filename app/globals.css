@@ -24,8 +24,8 @@
   --color-faint: var(--faint);
   --color-white-trans: var(--white-trans);
   --color-black-trans: var(--black-trans);
-  --color-success-bg: var(--success-bg);
-  --color-success-fg: var(--success-fg);
+  --color-success-bg: var(--pri);
+  --color-success-fg: var(--black-trans);
   --color-warning-fg: var(--warning-fg);
   --color-warning-bg: var(--warning-bg);
   --color-error: var(--error);
