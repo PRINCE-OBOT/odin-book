@@ -98,7 +98,7 @@ export default function Profile() {
           </div>
 
           <Link
-            href="/setting"
+            href="/edit-profile"
             className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm"
           >
             Edit Profile

@@ -77,6 +77,7 @@ export function EditProfileContent() {
             Save
           </button>
         </div>
+        
         {/* Cover picture */}
         <div className="relative h-[100px] bg-pri">
           <div className="absolute inset-0 bg-black/50 flex justify-center items-center gap-x-6">
