@@ -1,13 +1,30 @@
 "use client";
 
 import { Period, PostActionButton, ProfileImg } from "./Ui";
-import type { Post, PostsCarouselProps } from "../utils/type";
+import type {  PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 
 const postActionButtonSize = 14;
 
+export interface PostProps {
+  author: {
+    profileImgUrl: string;
+    username: string;
+    name: string;
+  };
+  createdAt: Date;
+  caption: string;
+  mediaUrl: string | null;
+  _count: {
+    comments: number;
+    reposts: number;
+    likes: number;
+    bookmarks: number;
+  };
+}
+
 interface PostCardProps {
-  post: Post;
+  post: PostProps;
 }
 
 function PostCard({ post }: PostCardProps) {
@@ -66,7 +83,7 @@ function PostCard({ post }: PostCardProps) {
 }
 
 interface PostListProps {
-  posts: Post[];
+  posts: PostProps[];
 }
 
 function PostList({ posts }: PostListProps) {
@@ -91,7 +108,7 @@ export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
               </div>
             ))}
           </div>
-        </div>
+        </div> 
       </div>
     </div>
   );

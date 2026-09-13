@@ -1,4 +1,5 @@
 import { EmblaViewportRefType } from "embla-carousel-react";
+import { PostProps } from "../components/PostsCarousel";
 
 export interface Post {
   id: string;
@@ -52,8 +53,9 @@ export interface Follow {
 export interface SvgIconProps {
   dim: string;
 }
+
 export interface PostsCarouselProps {
-  postCategory: {}[][];
+  postCategory: PostProps[][];
   emblaRef: EmblaViewportRefType;
 }
 

@@ -1,8 +1,10 @@
 "use client";
 
+import type { PostProps } from "./PostsCarousel";
+
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState } from "react";
-import { PostsCarousel } from "./PostsCarousel";
+import {  PostsCarousel } from "./PostsCarousel";
 import { XLogo } from "./SvgIcon";
 import { ButtonCarousel, ProfileImg } from "./Ui";
 import { motion, AnimatePresence } from "motion/react";
@@ -20,8 +22,8 @@ const buttonCarouselData = [
 ];
 
 interface HomeContentProps {
-  forYouPosts: {}[];
-  followingPosts: {}[];
+  forYouPosts: PostProps[];
+  followingPosts: PostProps[];
 }
 
 export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {

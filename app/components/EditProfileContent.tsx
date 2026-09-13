@@ -21,8 +21,8 @@ function EditIcon({ Icon }: { Icon: LucideIcon }) {
 }
 
 const fieldInit = {
-  name: "Prince",
-  bio: "Full stack web"
+  name: "",
+  bio: ""
 };
 
 /*
@@ -35,14 +35,25 @@ const mediaPreviewInit = {
   coverImg: "/hero_page_image.jpg"
 };
 
+const initialData = {
+  name: "",
+  bio: ""
+};
+
+// got data from data
+// store two object as previous state and new state
+// page render and check if the previous state is equal to the current one, if so disable button, else do not disable
+
 export function EditProfileContent() {
   const router = useRouter();
 
   const [field, setField] = useState(fieldInit);
   const [mediaPreview, setMediaPreview] = useState(mediaPreviewInit);
+  const [dataFromDb, setDataFromDb ] = useState(initialData)
 
   const [editProfileState, editProfileAction, editProfilePending] =
     useActionState(editProfile, null);
+
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
@@ -72,7 +83,8 @@ export function EditProfileContent() {
           <div className="font-bold">Edit Profile</div>
           <button
             onClick={() => router.back()}
-            className="bg-white text-sm px-3 py-1 rounded-3xl text-black font-bold"
+            disabled={`${dataFromDb}` === `${field}`}
+            className="bg-white text-sm px-3 py-1 rounded-3xl text-black font-bold disabled:bg-pri/50"
           >
             Save
           </button>

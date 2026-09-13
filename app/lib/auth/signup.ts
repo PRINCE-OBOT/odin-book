@@ -11,9 +11,11 @@ export async function createUser({
   username,
   password
 }: Omit<SignupInput, "confirmPassword">) {
-  const existing = await prisma.user.findUnique({
-    where: { email }
+  
+  const existing = await prisma.user.findFirst({
+    where: { OR: [{ username, email }] }
   });
+
   if (existing) {
     throw new SignupError("An account with this email already exists");
   }
