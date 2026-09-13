@@ -2,100 +2,35 @@
 
 import type { PostProps } from "./PostsCarousel";
 
-import useEmblaCarousel from "embla-carousel-react";
-import { useEffect, useState } from "react";
 import {  PostsCarousel } from "./PostsCarousel";
-import { XLogo } from "./SvgIcon";
-import { ButtonCarousel, ProfileImg } from "./Ui";
 import { motion, AnimatePresence } from "motion/react";
-import { Bell, Home, MessageCircle, Search } from "lucide-react";
+import {  useScroll } from "../hooks";
+import { EmblaContext } from "./RootContent";
+import { useContext } from "react";
 
-const postActionButtonSize = 30;
 
-const buttonCarouselData = [
-  {
-    text: "For you"
-  },
-  {
-    text: "Following"
-  }
-];
 
 interface HomeContentProps {
   forYouPosts: PostProps[];
   followingPosts: PostProps[];
 }
+/* 
+home header to appear on home page
+notification header to appear on noti page
+
+footer to appear on noti, header
+
+note of the header or footer appear
+ */
 
 export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
-  const [show, setShow] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
-  const [activeTab, setActiveTab] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      if (currentScrollY > lastScrollY) {
-        setShow(false);
-      } else if (currentScrollY < lastScrollY) {
-        setShow(true);
-      }
-
-      setLastScrollY(currentScrollY);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-
-    const onSelect = () => {
-      setActiveTab(emblaApi.selectedScrollSnap());
-    };
-
-    emblaApi.on("select", onSelect);
-
-    return () => {
-      emblaApi.off("select", onSelect);
-    };
-  }, [emblaApi]);
+  const { show } = useScroll()
+  const emblaContext  = useContext(EmblaContext)
+  if(!emblaContext) return
+  const { emblaRef } = emblaContext
 
   return (
     <div className="flex flex-col h-dvh bg-background">
-      <AnimatePresence>
-        {show && (
-          <motion.header
-            initial={{ y: "-100%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "-100%", opacity: 0 }}
-            transition={{
-              bounce: 0.1
-            }}
-            className="flex flex-col fixed top-0 left-0 right-0 z-2 max-w-mobile mx-auto border-gray-200 py-3 text-white bg-black"
-          >
-            <div className="flex justify-between gap-y-6 ">
-              <ProfileImg profileImgUrl="/hero_page_image.jpg" />
-              <XLogo dim="flex-profile" />
-              <div className="flex-profile min-h-ssm rounded-full"></div>
-            </div>
-
-            <div className="flex gap-x-8">
-              {buttonCarouselData.map(({ text }, index) => (
-                <ButtonCarousel
-                  text={text}
-                  tab={index}
-                  activeTab={activeTab}
-                  emblaApi={emblaApi}
-                  key={index}
-                />
-              ))}
-            </div>
-          </motion.header>
-        )}
-      </AnimatePresence>
 
       <PostsCarousel
         postCategory={[forYouPosts, followingPosts]}
@@ -115,21 +50,6 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {show && (
-          <motion.footer
-            initial={{ y: "100%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "100%", opacity: 0 }}
-            className="fixed bottom-0 left-0 right-0 max-w-mobile mx-auto border-gray-200 px-4 py-3 flex justify-between text-white bg-black-trans backdrop-blur-3xl"
-          >
-            <Home size={postActionButtonSize} />
-            <Search size={postActionButtonSize} />
-            <Bell size={postActionButtonSize} />
-            <MessageCircle size={postActionButtonSize} />
-          </motion.footer>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

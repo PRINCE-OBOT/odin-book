@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { RootContent } from "./components/RootContent";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,11 +19,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children, editProfile }: LayoutProps<"/">) {
+  
   return (
     <html lang="en" className={`${geistMono.className} antialiased`}>
       <body className="min-h-full m-auto lg:max-w-[1200px] max-w-mobile  relative">
+        <RootContent>
         {children}
         {editProfile}
+        </RootContent>
       </body>
     </html>
   );

@@ -22,33 +22,24 @@ function EditIcon({ Icon }: { Icon: LucideIcon }) {
 
 const fieldInit = {
   name: "",
-  bio: ""
-};
-
-/*
-display picture from db
-click on save without updating anything - nothing happen
-select an image good, display the object url of it
-*/
-const mediaPreviewInit = {
+  bio: "",
   profileImg: "/shoe_belt_trouser.jpg",
   coverImg: "/hero_page_image.jpg"
 };
 
+// when data from db comes, update initialData and field
+
 const initialData = {
   name: "",
-  bio: ""
+  bio: "",
+  profileImg: "",
+  coverImg: ""
 };
-
-// got data from data
-// store two object as previous state and new state
-// page render and check if the previous state is equal to the current one, if so disable button, else do not disable
 
 export function EditProfileContent() {
   const router = useRouter();
 
   const [field, setField] = useState(fieldInit);
-  const [mediaPreview, setMediaPreview] = useState(mediaPreviewInit);
   const [dataFromDb, setDataFromDb ] = useState(initialData)
 
   const [editProfileState, editProfileAction, editProfilePending] =
@@ -66,9 +57,9 @@ export function EditProfileContent() {
     const name = e.target.name;
 
     if (!file) return;
-    console.log(name)
+
     const objectUrl = URL.createObjectURL(file);
-    setMediaPreview((prev) => ({ ...prev, [name]: objectUrl }));
+    setField((prev) => ({ ...prev, [name]: objectUrl }));
   }
 
   return (
@@ -97,7 +88,7 @@ export function EditProfileContent() {
           </div>
 
           <img
-            src={mediaPreview.coverImg}
+            src={field.coverImg}
             alt=""
             className="h-full w-full object-cover"
           />
@@ -110,7 +101,7 @@ export function EditProfileContent() {
             </div>
 
             <img
-              src={mediaPreview.profileImg}
+              src={field.profileImg}
               alt=""
               className="h-full w-full object-cover rounded-full"
             />
