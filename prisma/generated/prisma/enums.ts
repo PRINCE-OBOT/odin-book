@@ -17,12 +17,3 @@ export const NotificationType = {
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
-
-
-export const NotificationTable = {
-  POST: 'POST',
-  COMMENT: 'COMMENT',
-  USER: 'USER'
-} as const
-
-export type NotificationTable = (typeof NotificationTable)[keyof typeof NotificationTable]

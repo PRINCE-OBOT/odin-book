@@ -222,9 +222,9 @@ export const NotificationScalarFieldEnum = {
   createdAt: 'createdAt',
   from_id: 'from_id',
   to_id: 'to_id',
+  postId: 'postId',
+  commentId: 'commentId',
   type: 'type',
-  table: 'table',
-  rowId: 'rowId',
   opened: 'opened'
 } as const
 

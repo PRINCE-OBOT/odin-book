@@ -40,8 +40,7 @@ export async function createCommentLike(
         type: "COMMENT_LIKE",
         from_id: userId,
         to_id,
-        table: "COMMENT",
-        rowId: commentId
+        commentId: commentId
       });
 
       res.notification = notification;

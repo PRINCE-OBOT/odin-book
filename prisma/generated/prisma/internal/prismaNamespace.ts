@@ -1644,9 +1644,9 @@ export const NotificationScalarFieldEnum = {
   createdAt: 'createdAt',
   from_id: 'from_id',
   to_id: 'to_id',
+  postId: 'postId',
+  commentId: 'commentId',
   type: 'type',
-  table: 'table',
-  rowId: 'rowId',
   opened: 'opened'
 } as const
 
@@ -1745,20 +1745,6 @@ export type EnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'NotificationType[]'
  */
 export type ListEnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType[]'>
-    
-
-
-/**
- * Reference to a field of type 'NotificationTable'
- */
-export type EnumNotificationTableFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationTable'>
-    
-
-
-/**
- * Reference to a field of type 'NotificationTable[]'
- */
-export type ListEnumNotificationTableFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationTable[]'>
     
 
 

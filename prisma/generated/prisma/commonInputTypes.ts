@@ -169,13 +169,6 @@ export type EnumNotificationTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumNotificationTypeFilter<$PrismaModel> | $Enums.NotificationType
 }
 
-export type EnumNotificationTableFilter<$PrismaModel = never> = {
-  equals?: $Enums.NotificationTable | Prisma.EnumNotificationTableFieldRefInput<$PrismaModel>
-  in?: $Enums.NotificationTable[] | Prisma.ListEnumNotificationTableFieldRefInput<$PrismaModel>
-  notIn?: $Enums.NotificationTable[] | Prisma.ListEnumNotificationTableFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumNotificationTableFilter<$PrismaModel> | $Enums.NotificationTable
-}
-
 export type BoolFilter<$PrismaModel = never> = {
   equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
   not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
@@ -189,16 +182,6 @@ export type EnumNotificationTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumNotificationTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumNotificationTypeFilter<$PrismaModel>
-}
-
-export type EnumNotificationTableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.NotificationTable | Prisma.EnumNotificationTableFieldRefInput<$PrismaModel>
-  in?: $Enums.NotificationTable[] | Prisma.ListEnumNotificationTableFieldRefInput<$PrismaModel>
-  notIn?: $Enums.NotificationTable[] | Prisma.ListEnumNotificationTableFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumNotificationTableWithAggregatesFilter<$PrismaModel> | $Enums.NotificationTable
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumNotificationTableFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumNotificationTableFilter<$PrismaModel>
 }
 
 export type BoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -404,13 +387,6 @@ export type NestedEnumNotificationTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumNotificationTypeFilter<$PrismaModel> | $Enums.NotificationType
 }
 
-export type NestedEnumNotificationTableFilter<$PrismaModel = never> = {
-  equals?: $Enums.NotificationTable | Prisma.EnumNotificationTableFieldRefInput<$PrismaModel>
-  in?: $Enums.NotificationTable[] | Prisma.ListEnumNotificationTableFieldRefInput<$PrismaModel>
-  notIn?: $Enums.NotificationTable[] | Prisma.ListEnumNotificationTableFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumNotificationTableFilter<$PrismaModel> | $Enums.NotificationTable
-}
-
 export type NestedBoolFilter<$PrismaModel = never> = {
   equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
   not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
@@ -424,16 +400,6 @@ export type NestedEnumNotificationTypeWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumNotificationTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumNotificationTypeFilter<$PrismaModel>
-}
-
-export type NestedEnumNotificationTableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.NotificationTable | Prisma.EnumNotificationTableFieldRefInput<$PrismaModel>
-  in?: $Enums.NotificationTable[] | Prisma.ListEnumNotificationTableFieldRefInput<$PrismaModel>
-  notIn?: $Enums.NotificationTable[] | Prisma.ListEnumNotificationTableFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumNotificationTableWithAggregatesFilter<$PrismaModel> | $Enums.NotificationTable
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumNotificationTableFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumNotificationTableFilter<$PrismaModel>
 }
 
 export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {

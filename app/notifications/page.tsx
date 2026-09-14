@@ -14,8 +14,6 @@ const notifications: props[] = [
     from_id: "user-1d",
     to_id: "user-id-two",
     type: "POST_LIKE",
-    table: "POST",
-    rowId: "",
     createdAt: "15h",
     post: {
       mediaUrl: "/shoe_belt_trouser.jpg",
@@ -26,8 +24,6 @@ const notifications: props[] = [
     from_id: "user-1d",
     to_id: "user-id-two",
     type: "FOLLOW",
-    table: "USER",
-    rowId: "",
     createdAt: "15h",
     post: {
       mediaUrl: "/shoe_belt_trouser.jpg",
@@ -38,8 +34,6 @@ const notifications: props[] = [
     from_id: "user-1d",
     to_id: "user-id-two",
     type: "COMMENT_LIKE",
-    table: "COMMENT",
-    rowId: "",
     createdAt: "15h",
     post: {
       mediaUrl: "/shoe_belt_trouser.jpg",
@@ -50,8 +44,6 @@ const notifications: props[] = [
     from_id: "user-1d",
     to_id: "user-id-two",
     type: "FOLLOW",
-    table: "USER",
-    rowId: "",
     createdAt: "15h",
     post: {
       mediaUrl: "/shoe_belt_trouser.jpg",

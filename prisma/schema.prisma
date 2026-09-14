@@ -75,6 +75,8 @@ model Post {
   likes     PostLike[]
   comments  Comment[]
   bookmarks Bookmark[]
+  notifications Notification[] @relation("PostNotifications")
+
 
   @@index([authorId, createdAt])
 }
@@ -113,6 +115,7 @@ model Comment {
   likes     CommentLike[]
   createdAt DateTime      @default(now())
   postLikes PostLike[]
+  notifications Notification[] @relation("CommentNotifications")
 
   @@index([postId, createdAt])
 }
@@ -190,9 +193,13 @@ model Notification {
   to_id String
   to    User   @relation("to", fields: [to_id], references: [id], onDelete: Cascade)
 
+  postId  String?
+  post    Post?   @relation("PostNotifications", fields: [postId], references: [id], onDelete: Cascade)
+ 
+  commentId  String?
+  comment    Comment?   @relation("CommentNotifications", fields: [commentId], references: [id], onDelete: Cascade)
+ 
   type   NotificationType
-  table  NotificationTable
-  rowId  String
   opened Boolean           @default(false)
 }
 
@@ -211,8 +218,3 @@ enum NotificationType {
   FOLLOW
 }
 
-enum NotificationTable {
-  POST
-  COMMENT
-  USER
-}

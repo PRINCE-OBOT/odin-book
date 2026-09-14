@@ -9,7 +9,6 @@ import { NotificationProps } from "@/app/utils/type";
 
 export type NotificationState = {};
 
-
 // next feat: notification count
 
 // get unseen notification count
@@ -75,6 +74,10 @@ export async function getNotifications(_prevState: null) {
       },
       where: {
         to_id
+      },
+      include: {
+        post: true,
+        comment: true
       }
     });
 

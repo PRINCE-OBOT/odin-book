@@ -41,8 +41,7 @@ export async function createPostLike(
         type: "POST_LIKE",
         from_id: userId,
         to_id,
-        table: "POST",
-        rowId: postId
+        postId: postId
       });
 
       res.notification = notification;

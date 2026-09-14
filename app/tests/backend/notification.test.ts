@@ -1,9 +1,4 @@
-import {
-  getUnseenNotificationCount,
-  resetUnseenNotificationCount
-} from "../../lib/actions/unseenNotificationCount";
 import { createUser } from "../../lib/auth/signup";
-import { prisma } from "@/app/lib/prisma";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -127,6 +122,8 @@ describe("Comment", () => {
         unseenNotificationCount: { count: number };
       }
     ).unseenNotificationCount;
+
+    console.log(await fn2.getNotifications(null))
 
     // Assert
     expect(unseenNotification1.count).toBe(3);

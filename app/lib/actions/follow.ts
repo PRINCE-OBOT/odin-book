@@ -40,8 +40,6 @@ export async function createFollow(
         type: "FOLLOW",
         from_id: userId,
         to_id: followingId,
-        table: "USER",
-        rowId: followingId
       });
 
       res.notification = notification;

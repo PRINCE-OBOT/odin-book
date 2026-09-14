@@ -43,8 +43,7 @@ export async function createComment(
           type: "COMMENT",
           from_id: userId,
           to_id,
-          table: "COMMENT",
-          rowId: comment.id
+          commentId: comment.id
         });
 
         res.notification = notification;
