@@ -5,16 +5,11 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { incrementUnseenNotificationCount } from "./unseenNotificationCount";
+import { NotificationProps } from "@/app/utils/type";
 
 export type NotificationState = {};
 
-interface Data {
-  from_id: string;
-  to_id: string;
-  type: "POST_LIKE" | "COMMENT_LIKE" | "COMMENT" | "FOLLOW";
-  table: "POST" | "COMMENT" | "USER";
-  rowId: string;
-}
+
 // next feat: notification count
 
 // get unseen notification count
@@ -27,7 +22,7 @@ interface Data {
 // and return  the zero to update the ui notification count
 
 export async function createNotification(
-  data: Data
+  data: NotificationProps
 ): Promise<NotificationState> {
   const session = await auth();
   if (!session?.user) {

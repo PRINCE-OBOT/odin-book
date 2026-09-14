@@ -48,6 +48,15 @@ export interface Follow {
   followingId: string;
 }
 
+
+export interface NotificationProps {
+  from_id: string;
+  to_id: string;
+  type: "POST_LIKE" | "COMMENT_LIKE" | "COMMENT" | "FOLLOW";
+  table: "POST" | "COMMENT" | "USER";
+  rowId: string;
+}
+
 // Frontend
 
 export interface SvgIconProps {

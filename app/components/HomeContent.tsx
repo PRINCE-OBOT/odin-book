@@ -30,7 +30,7 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
   const { emblaRef } = emblaContext
 
   return (
-    <div className="flex flex-col h-dvh bg-background">
+    <div className="flex flex-col h-dvh bg-background pt-26">
 
       <PostsCarousel
         postCategory={[forYouPosts, followingPosts]}

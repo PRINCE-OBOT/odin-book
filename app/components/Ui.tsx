@@ -267,3 +267,7 @@ export function InputUploader({ ref, name, onChange }: InputUploader) {
     />
   );
 }
+
+export function Pathname({ name }: { name: string }) {
+  return <h1 className="font-bold text-lg">Notifications</h1>;
+}
