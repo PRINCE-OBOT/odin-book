@@ -71,7 +71,7 @@ function NotificationImg({ imgUrl }: { imgUrl: string }) {
 }
 
 function Notification({ notification }: { notification: props }) {
-  const { type } = notification;
+  const { type, post } = notification;
 
   return (
     <div className="flex gap-x-2 p-4 border-white-trans border">
@@ -83,35 +83,37 @@ function Notification({ notification }: { notification: props }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-y-2">
+      <div className="flex flex-1 flex-col gap-y-2">
         <NotificationImg imgUrl="/hero_page_image.jpg" />
 
-        <div>
-          {type === "POST_LIKE" ? (
+        {type === "POST_LIKE" ? (
+          <div className="flex justify-between">
             <div>
               <span className="font-bold">
                 John <span className="font-normal"> liked your post</span>
               </span>
-              <div className="text-faint">
-                {trimPostCaption(notification.post.caption)}
-              </div>
+              <div className="text-faint">{trimPostCaption(post.caption)}</div>
             </div>
-          ) : type === "COMMENT_LIKE" ? (
-            <div>
-              <span className="font-bold">
-                John <span className="font-normal"> liked your comment</span>
-              </span>
-            </div>
-          ) : type === "FOLLOW" ? (
-            <div>
-              <span className="font-bold">
-                John <span className="font-normal">Followed you</span>
-              </span>
-            </div>
-          ) : (
-            ""
-          )}
-        </div>
+
+            {post.mediaUrl && (
+              <img src={post.mediaUrl} alt="" className="w-20 rounded-2xl" />
+            )}
+          </div>
+        ) : type === "COMMENT_LIKE" ? (
+          <div>
+            <span className="font-bold">
+              John <span className="font-normal"> liked your comment</span>
+            </span>
+          </div>
+        ) : type === "FOLLOW" ? (
+          <div>
+            <span className="font-bold">
+              John <span className="font-normal">Followed you</span>
+            </span>
+          </div>
+        ) : (
+          ""
+        )}
       </div>
     </div>
   );
