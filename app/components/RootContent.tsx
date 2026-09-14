@@ -5,7 +5,7 @@ import { Bell, Home, MessageCircle, Search } from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScroll } from "../hooks";
-import { createContext } from "react";
+import { createContext, Suspense } from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -33,11 +33,44 @@ type EmblaContextType = {
 
 export const EmblaContext = createContext<EmblaContextType | null>(null);
 
+function PathnameHeader() {
+  const pathname = usePathname();
+
+  return pathname === "/notifications" ? (
+    <Pathname name="Notifications" />
+  ) : pathname === "/chat" ? (
+    <Pathname name="Chat" />
+  ) : pathname === "/search" ? (
+    <Pathname name="Search" />
+  ) : null;
+}
+
+function ButtonCarouselWrap({
+  activeTab,
+  emblaApi
+}: Omit<EmblaContextType, "emblaRef">) {
+  const pathname = usePathname();
+
+  return (
+    pathname === "/" && (
+      <div className="flex gap-x-8">
+        {buttonCarouselData.map(({ text }, index) => (
+          <ButtonCarousel
+            text={text}
+            tab={index}
+            activeTab={activeTab}
+            emblaApi={emblaApi}
+            key={index}
+          />
+        ))}
+      </div>
+    )
+  );
+}
+
 export function RootContent({ children }: RootContentProps) {
   const { show } = useScroll();
   const { activeTab, emblaApi, emblaRef } = useEmbla();
-
-  const pathname = usePathname();
 
   return (
     <EmblaContext value={{ activeTab, emblaApi, emblaRef }}>
@@ -55,32 +88,16 @@ export function RootContent({ children }: RootContentProps) {
             <div className="flex justify-between gap-y-6 ">
               <ProfileImg profileImgUrl="/hero_page_image.jpg" />
 
-              {pathname === "/notifications" ? (
-                <Pathname name="Notifications" />
-              ) : pathname === "/chat" ? (
-                <Pathname name="Chat" />
-              ) : pathname === "/search" ? (
-                <Pathname name="Search" />
-              ) : (
-                <XLogo dim="flex-profile" />
-              )}
+              <Suspense>
+                <PathnameHeader />
+              </Suspense>
 
               <div className="flex-profile min-h-ssm rounded-full"></div>
-            </div>
 
-            {pathname === "/" && (
-              <div className="flex gap-x-8">
-                {buttonCarouselData.map(({ text }, index) => (
-                  <ButtonCarousel
-                    text={text}
-                    tab={index}
-                    activeTab={activeTab}
-                    emblaApi={emblaApi}
-                    key={index}
-                  />
-                ))}
-              </div>
-            )}
+              <Suspense>
+                <ButtonCarouselWrap activeTab={activeTab} emblaApi={emblaApi} />
+              </Suspense>
+            </div>
           </motion.header>
         )}
       </AnimatePresence>

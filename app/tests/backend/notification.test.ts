@@ -20,6 +20,24 @@ vi.mock("next/cache", () => ({
   cacheTag: vi.fn()
 }));
 
+interface PostProps {
+  post: {
+    id: string;
+  };
+}
+
+interface notifications {
+  notifications: {}[];
+}
+
+interface unseenNotificationCountProps {
+  unseenNotificationCount: { count: number };
+}
+
+interface CommentProps {
+  comment: { id: string };
+}
+
 describe("Comment", () => {
   beforeEach(async () => {
     await createUser({
@@ -52,9 +70,8 @@ describe("Comment", () => {
 
     await fn.createPost(null, formData);
 
-    const postId = (
-      (await fn.createPost(null, formData)) as { post: { id: string } }
-    ).post?.id as string;
+    const postId = ((await fn.createPost(null, formData)) as PostProps).post
+      ?.id as string;
 
     vi.doMock("@/auth", () => ({
       auth: vi.fn().mockResolvedValue({
@@ -88,13 +105,10 @@ describe("Comment", () => {
         null,
         { postId, to_id: "user-id" },
         formDataComment
-      )) as {
-        comment: { id: string };
-      }
+      )) as CommentProps
     )?.comment?.id;
     await fm2.createPostLike(null, { postId, to_id: "user-id" });
     await fm3.createFollow(null, { followingId: "user-id" });
-
     await fn3.createCommentLike(null, {
       commentId,
       postId,
@@ -103,27 +117,21 @@ describe("Comment", () => {
 
     // Action
     const userIdNotifications = (
-      (await fn2.getNotifications(null)) as { notifications: {}[] }
+      (await fn2.getNotifications(null)) as notifications
     ).notifications;
     const userIdTwoNotifications = (
-      (await fm4.getNotifications(null)) as { notifications: {}[] }
+      (await fm4.getNotifications(null)) as notifications
     ).notifications;
 
     const unseenNotification1 = (
-      (await fn4.getUnseenNotificationCount()) as {
-        unseenNotificationCount: { count: number };
-      }
+      (await fn4.getUnseenNotificationCount()) as unseenNotificationCountProps
     ).unseenNotificationCount;
 
     await fn4.resetUnseenNotificationCount();
 
     const unseenNotification2 = (
-      (await fn4.getUnseenNotificationCount()) as {
-        unseenNotificationCount: { count: number };
-      }
+      (await fn4.getUnseenNotificationCount()) as unseenNotificationCountProps
     ).unseenNotificationCount;
-
-    console.log(await fn2.getNotifications(null))
 
     // Assert
     expect(unseenNotification1.count).toBe(3);

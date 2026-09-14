@@ -77,7 +77,9 @@ export async function getNotifications(_prevState: null) {
       },
       include: {
         post: true,
-        comment: true
+        comment: true,
+        from: true,
+        to: true
       }
     });
 

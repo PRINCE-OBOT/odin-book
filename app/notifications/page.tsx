@@ -1,12 +1,29 @@
 import { Heart, User } from "lucide-react";
 import { NotificationProps } from "../utils/type";
+import Link from "next/link";
+import { Period } from "../components/Ui";
+
+interface PostProps {
+  caption: string;
+  mediaUrl: string;
+}
+
+interface CommentProps {
+  content: string;
+}
+
+interface UserProps {
+  name?: string;
+  username?: string;
+  profileImgUrl?: string;
+}
 
 type props = NotificationProps & {
   createdAt: string;
-  post: {
-    caption: string;
-    mediaUrl: string;
-  };
+  post?: PostProps;
+  comment?: CommentProps;
+  from?: UserProps;
+  to?: UserProps;
 };
 
 const notifications: props[] = [
@@ -24,37 +41,39 @@ const notifications: props[] = [
     from_id: "user-1d",
     to_id: "user-id-two",
     type: "FOLLOW",
-    createdAt: "15h",
-    post: {
-      mediaUrl: "/shoe_belt_trouser.jpg",
-      caption: "The way of the superior man"
-    }
+    createdAt: "15h"
   },
   {
     from_id: "user-1d",
     to_id: "user-id-two",
     type: "COMMENT_LIKE",
     createdAt: "15h",
-    post: {
-      mediaUrl: "/shoe_belt_trouser.jpg",
-      caption: "The way of the superior man"
+    comment: {
+      content: "This is just a simple comment from John"
     }
   },
   {
     from_id: "user-1d",
     to_id: "user-id-two",
-    type: "FOLLOW",
+    type: "COMMENT",
     createdAt: "15h",
-    post: {
-      mediaUrl: "/shoe_belt_trouser.jpg",
-      caption: "The way of the superior man"
+    comment: {
+      content: "This is just a simple comment from John"
+    },
+    from: {
+      name: "John Bull",
+      username: "john_bull",
+      profileImgUrl: "/shoe_belt_trouser.jpg"
+    },
+    to: {
+      username: "chris_maggie"
     }
   }
 ];
 
 const MAX_CAPTION_LEN = 100;
 
-function trimPostCaption(caption: string) {
+function trim(caption: string) {
   return `${caption.slice(0, MAX_CAPTION_LEN)}${caption.length > MAX_CAPTION_LEN && "..."}`;
 }
 
@@ -62,47 +81,115 @@ function NotificationImg({ imgUrl }: { imgUrl: string }) {
   return <img className="h-7 w-7 rounded-full" src={imgUrl} alt="" />;
 }
 
+interface PostNotificationTypeProps {
+  post: PostProps | undefined;
+}
+
+function PostNotificationType({ post }: PostNotificationTypeProps) {
+  return (
+    <div className="flex justify-between">
+      <div>
+        <span className="font-bold">
+          John <span className="font-normal"> liked your post</span>
+        </span>
+        <div className="text-faint">{trim(`${post?.caption}`)}</div>
+      </div>
+
+      {post?.mediaUrl && (
+        <img src={post.mediaUrl} alt="" className="w-20 rounded-2xl" />
+      )}
+    </div>
+  );
+}
+
+function CommentLikeNotificationType({
+  comment
+}: {
+  comment: CommentProps | undefined;
+}) {
+  return (
+    <div>
+      <span className="font-bold">
+        John <span className="font-normal"> liked your reply</span>
+      </span>
+      <div className="text-faint">{trim(`${comment?.content}`)}</div>
+    </div>
+  );
+}
+
+interface CommentNotificationTypeProps {
+  comment: CommentProps | undefined;
+  from: UserProps | undefined;
+  to: UserProps | undefined;
+}
+
+function CommentNotificationType({
+  comment,
+  from,
+  to
+}: CommentNotificationTypeProps) {
+  return (
+    <div className="flex flex-col gap-y-2">
+      <div>
+        <span className="font-bold flex gap-x-2">
+          {from?.name}{" "}
+          <span className="font-normal text-faint flex gap-x-2">
+            @{from?.username} <Period /> 3d
+          </span>
+        </span>
+        <div className="text-faint">
+          Replying to{" "}
+          {to?.username && (
+            <Link href={`/${to.username}`} className="text-pri">
+              {to.username}
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <div className="text-faint">{trim(`${comment?.content}`)}</div>
+    </div>
+  );
+}
+
+function FollowNotificationType() {
+  return (
+    <div>
+      <span className="font-bold">
+        John <span className="font-normal">Followed you</span>
+      </span>
+    </div>
+  );
+}
+
 function Notification({ notification }: { notification: props }) {
-  const { type, post } = notification;
+  const { type, post, comment, from, to } = notification;
 
   return (
     <div className="flex gap-x-2 p-4 border-white-trans border">
       <div>
         {type === "FOLLOW" ? (
           <User className="fill-pri stroke-none" />
+        ) : type === "COMMENT" ? (
+          <NotificationImg imgUrl="/hero_page_image.jpg" />
         ) : (
           <Heart className="fill-red-500 stroke-none" />
         )}
       </div>
 
       <div className="flex flex-1 flex-col gap-y-2">
-        <NotificationImg imgUrl="/hero_page_image.jpg" />
+        {type !== "COMMENT" && (
+          <NotificationImg imgUrl="/hero_page_image.jpg" />
+        )}
 
         {type === "POST_LIKE" ? (
-          <div className="flex justify-between">
-            <div>
-              <span className="font-bold">
-                John <span className="font-normal"> liked your post</span>
-              </span>
-              <div className="text-faint">{trimPostCaption(post.caption)}</div>
-            </div>
-
-            {post.mediaUrl && (
-              <img src={post.mediaUrl} alt="" className="w-20 rounded-2xl" />
-            )}
-          </div>
+          <PostNotificationType post={post} />
         ) : type === "COMMENT_LIKE" ? (
-          <div>
-            <span className="font-bold">
-              John <span className="font-normal"> liked your comment</span>
-            </span>
-          </div>
+          <CommentLikeNotificationType comment={comment} />
+        ) : type === "COMMENT" ? (
+          <CommentNotificationType from={from} to={to} comment={comment} />
         ) : type === "FOLLOW" ? (
-          <div>
-            <span className="font-bold">
-              John <span className="font-normal">Followed you</span>
-            </span>
-          </div>
+          <FollowNotificationType />
         ) : (
           ""
         )}
