@@ -33,38 +33,97 @@ type EmblaContextType = {
 
 export const EmblaContext = createContext<EmblaContextType | null>(null);
 
-function PathnameHeader() {
-  const pathname = usePathname();
+const pathnames = ["/notifications", "/chat", "/search", "/"];
 
-  return pathname === "/notifications" ? (
-    <Pathname name="Notifications" />
-  ) : pathname === "/chat" ? (
-    <Pathname name="Chat" />
-  ) : pathname === "/search" ? (
-    <Pathname name="Search" />
-  ) : null;
-}
-
-function ButtonCarouselWrap({
-  activeTab,
-  emblaApi
+function HeaderContent({
+  emblaApi,
+  activeTab
 }: Omit<EmblaContextType, "emblaRef">) {
   const pathname = usePathname();
+  const show = pathnames.includes(pathname);
 
   return (
-    pathname === "/" && (
-      <div className="flex gap-x-8">
-        {buttonCarouselData.map(({ text }, index) => (
-          <ButtonCarousel
-            text={text}
-            tab={index}
-            activeTab={activeTab}
-            emblaApi={emblaApi}
-            key={index}
-          />
-        ))}
-      </div>
-    )
+    <>
+      {show && (
+        <motion.header
+          initial={{ y: "-100%", opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: "-100%", opacity: 0 }}
+          transition={{
+            bounce: 0.1
+          }}
+          className="flex flex-col fixed top-0 left-0 right-0 z-2 max-w-mobile mx-auto border-gray-200 py-3 text-white bg-black"
+        >
+          <div className="flex flex-col gap-y-6">
+            <div className="flex justify-between gap-y-6 ">
+              <ProfileImg profileImgUrl="/hero_page_image.jpg" />
+
+              {pathname === "/notifications" ? (
+                <Pathname name="Notifications" />
+              ) : pathname === "/chat" ? (
+                <Pathname name="Chat" />
+              ) : pathname === "/search" ? (
+                <Pathname name="Search" />
+              ) : pathname === "/" ? (
+                <XLogo dim="flex-profile" />
+              ) : (
+                ""
+              )}
+
+              <div className="flex-profile min-h-ssm rounded-full"></div>
+            </div>
+
+            {pathname === "/" && (
+              <div className="flex gap-x-8">
+                {buttonCarouselData.map(({ text }, index) => (
+                  <ButtonCarousel
+                    text={text}
+                    tab={index}
+                    activeTab={activeTab}
+                    emblaApi={emblaApi}
+                    key={index}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </motion.header>
+      )}
+    </>
+  );
+}
+
+function FooterContent() {
+  const pathname = usePathname();
+  const show = pathnames.includes(pathname);
+
+  return (
+    <>
+      {show && (
+        <motion.footer
+          initial={{ y: "100%", opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: "100%", opacity: 0 }}
+          className="fixed bottom-0 left-0 right-0 max-w-mobile mx-auto border-gray-200 px-4 py-3 flex justify-between text-white bg-black-trans backdrop-blur-3xl"
+        >
+          <Link href="/">
+            <Home size={postActionButtonSize} />
+          </Link>
+
+          <Link href="/">
+            <Search size={postActionButtonSize} />
+          </Link>
+
+          <Link href="/notifications">
+            <Bell size={postActionButtonSize} />
+          </Link>
+
+          <Link href="">
+            <MessageCircle size={postActionButtonSize} />
+          </Link>
+        </motion.footer>
+      )}
+    </>
   );
 }
 
@@ -76,29 +135,9 @@ export function RootContent({ children }: RootContentProps) {
     <EmblaContext value={{ activeTab, emblaApi, emblaRef }}>
       <AnimatePresence>
         {show && (
-          <motion.header
-            initial={{ y: "-100%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "-100%", opacity: 0 }}
-            transition={{
-              bounce: 0.1
-            }}
-            className="flex flex-col fixed top-0 left-0 right-0 z-2 max-w-mobile mx-auto border-gray-200 py-3 text-white bg-black"
-          >
-            <div className="flex justify-between gap-y-6 ">
-              <ProfileImg profileImgUrl="/hero_page_image.jpg" />
-
-              <Suspense>
-                <PathnameHeader />
-              </Suspense>
-
-              <div className="flex-profile min-h-ssm rounded-full"></div>
-
-              <Suspense>
-                <ButtonCarouselWrap activeTab={activeTab} emblaApi={emblaApi} />
-              </Suspense>
-            </div>
-          </motion.header>
+          <Suspense>
+            <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
+          </Suspense>
         )}
       </AnimatePresence>
 
@@ -106,28 +145,9 @@ export function RootContent({ children }: RootContentProps) {
 
       <AnimatePresence>
         {show && (
-          <motion.footer
-            initial={{ y: "100%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "100%", opacity: 0 }}
-            className="fixed bottom-0 left-0 right-0 max-w-mobile mx-auto border-gray-200 px-4 py-3 flex justify-between text-white bg-black-trans backdrop-blur-3xl"
-          >
-            <Link href="/">
-              <Home size={postActionButtonSize} />
-            </Link>
-
-            <Link href="/">
-              <Search size={postActionButtonSize} />
-            </Link>
-
-            <Link href="/notifications">
-              <Bell size={postActionButtonSize} />
-            </Link>
-
-            <Link href="">
-              <MessageCircle size={postActionButtonSize} />
-            </Link>
-          </motion.footer>
+          <Suspense>
+            <FooterContent />
+          </Suspense>
         )}
       </AnimatePresence>
     </EmblaContext>

@@ -71,10 +71,13 @@ const notifications: props[] = [
   }
 ];
 
-const MAX_CAPTION_LEN = 100;
+const MAX_TEXT_LEN = 100;
 
-function trim(caption: string) {
-  return `${caption.slice(0, MAX_CAPTION_LEN)}${caption.length > MAX_CAPTION_LEN && "..."}`;
+function trim(text: string) {
+  let trimText = text.slice(0, MAX_TEXT_LEN);
+
+  if (text.length > MAX_TEXT_LEN) trimText += "...";
+  return trimText;
 }
 
 function NotificationImg({ imgUrl }: { imgUrl: string }) {
@@ -87,18 +90,22 @@ interface PostNotificationTypeProps {
 
 function PostNotificationType({ post }: PostNotificationTypeProps) {
   return (
-    <div className="flex justify-between">
-      <div>
-        <span className="font-bold">
-          John <span className="font-normal"> liked your post</span>
-        </span>
-        <div className="text-faint">{trim(`${post?.caption}`)}</div>
-      </div>
+    <>
+      {post && (
+        <div className="flex justify-between">
+          <div>
+            <span className="font-bold">
+              John <span className="font-normal"> liked your post</span>
+            </span>
+            <div className="text-faint">{trim(`${post.caption}`)}</div>
+          </div>
 
-      {post?.mediaUrl && (
-        <img src={post.mediaUrl} alt="" className="w-20 rounded-2xl" />
+          {post.mediaUrl && (
+            <img src={post.mediaUrl} alt="" className="w-20 rounded-2xl" />
+          )}
+        </div>
       )}
-    </div>
+    </>
   );
 }
 
