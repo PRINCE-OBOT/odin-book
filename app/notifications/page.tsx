@@ -84,25 +84,31 @@ function NotificationImg({ imgUrl }: { imgUrl: string }) {
   return <img className="h-7 w-7 rounded-full" src={imgUrl} alt="" />;
 }
 
-interface PostNotificationTypeProps {
+interface PostLikeNotificationTypeProps {
   post: PostProps | undefined;
 }
 
-function PostNotificationType({ post }: PostNotificationTypeProps) {
+function PostLikeNotificationType({ post }: PostLikeNotificationTypeProps) {
   return (
     <>
       {post && (
         <div className="flex justify-between">
-          <div>
-            <span className="font-bold">
-              John <span className="font-normal"> liked your post</span>
-            </span>
+          <div className="flex flex-col">
+            <div className="flex gap-x-1">
+              <div className="font-bold flex">John</div>
+              <div className="font-normal"> liked your post</div>
+              <Period />
+              <div className="text-faint">13h</div>
+            </div>
+
             <div className="text-faint">{trim(`${post.caption}`)}</div>
           </div>
 
-          {post.mediaUrl && (
-            <img src={post.mediaUrl} alt="" className="w-20 rounded-2xl" />
-          )}
+          <div>
+            {post.mediaUrl && (
+              <img src={post.mediaUrl} alt="" className="w-20 rounded-2xl" />
+            )}
+          </div>
         </div>
       )}
     </>
@@ -116,9 +122,13 @@ function CommentLikeNotificationType({
 }) {
   return (
     <div>
-      <span className="font-bold">
-        John <span className="font-normal"> liked your reply</span>
-      </span>
+      <div className="flex gap-x-1">
+        <div className="font-bold">John</div>
+        <div className="font-normal"> liked your reply</div>
+        <Period />
+        <div className="text-faint">13h</div>
+      </div>
+
       <div className="text-faint">{trim(`${comment?.content}`)}</div>
     </div>
   );
@@ -161,10 +171,11 @@ function CommentNotificationType({
 
 function FollowNotificationType() {
   return (
-    <div>
-      <span className="font-bold">
-        John <span className="font-normal">Followed you</span>
-      </span>
+    <div className="flex gap-x-1">
+      <div className="font-bold">John </div>
+      <div className="font-normal">Followed you</div>
+      <Period />
+      <div className="text-faint">13h</div>
     </div>
   );
 }
@@ -190,7 +201,7 @@ function Notification({ notification }: { notification: props }) {
         )}
 
         {type === "POST_LIKE" ? (
-          <PostNotificationType post={post} />
+          <PostLikeNotificationType post={post} />
         ) : type === "COMMENT_LIKE" ? (
           <CommentLikeNotificationType comment={comment} />
         ) : type === "COMMENT" ? (

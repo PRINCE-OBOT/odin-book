@@ -94,8 +94,12 @@ export function Input({
   );
 }
 
-export function Period() {
-  return <div>•</div>;
+export function Period({ key }: { key?: "faint" }) {
+  const style = {
+    faint: "text-faint"
+  };
+
+  return <div className={`${style[key || "faint"]}`}>•</div>;
 }
 
 export function Spinner() {
