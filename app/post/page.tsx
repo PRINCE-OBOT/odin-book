@@ -24,6 +24,9 @@ export default function PostPage() {
   const [textLengthError, setTextLengthError] = useState(0);
   const [mediaPreview, setMediaPreview] = useState("");
 
+  const isDisabledButton =
+    content.length <= 0 || textLengthError < 0 ? true : false;
+
   function handleInputChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const currentContent = e.target.value;
     const indicatorValue = TEXT_OFFSET * currentContent.length;
@@ -84,7 +87,7 @@ export default function PostPage() {
           x
         </button>
         <button
-          disabled={textLengthError < 0 ? true : false}
+          disabled={isDisabledButton}
           className="px-5 py-2 bg-pri rounded-3xl disabled:bg-pri/50"
         >
           Post
@@ -97,7 +100,7 @@ export default function PostPage() {
           name="content"
           id="content"
           placeholder="What's happening?"
-          className="p-2 flex-1 focus:outline-none resize-none"
+          className="p-2 flex-1 focus:outline-none resize-none scrollbar-hide"
           value={content}
           ref={contentRef}
           wrap="hard"

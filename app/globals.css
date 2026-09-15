@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --faint: lab(65.9269% -0.832707 -8.17473);
-  --white-trans: rgb(255, 255, 255, 0.2);
+  --faint: lab(47.61% 0.03 -1.25);
+  --white-trans: rgb(255, 255, 255, 0.1);
   --black-trans: rgba(7, 1, 1, 0.6);
   --background: #ffffff;
   --foreground: #171717;
-  --pri: #29c1f9;
+  --pri: #00aaff;
   --warning-bg: #eaa899;
   --warning-fg: #f4d108;
   --error: #ee3001;
@@ -47,6 +47,15 @@
 
 @utility flex-profile {
   flex: 0 0 40px;
+}
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
 }
 
 @media (prefers-color-scheme: dark) {
