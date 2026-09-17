@@ -39,7 +39,7 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
             className="origin-bottom-right rounded-full bg-pri fixed left-[calc(50dvw+calc(var(--mobile)/2))] translate-x-[calc(-100%-20px)] bottom-20 w-[70px] h-[70px]"
           >
             <Link
-              href="/post"
+              href="compose/post"
               className="absolute inset-0 flex justify-center items-center text-5xl rounded-full"
             >
               +

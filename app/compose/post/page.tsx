@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "motion/react";
-import { InputUploader, ProfileImg } from "../components/Ui";
+import { InputUploader, ProfileImg } from "../../components/Ui";
 import { Image } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { createPost } from "../lib/actions/post";
+import { createPost } from "../../lib/actions/post";
 import { useRouter } from "next/navigation";
 
 const TEXT_OFFSET = 1;
@@ -150,4 +150,3 @@ export default function PostPage() {
     </motion.form>
   );
 }
-

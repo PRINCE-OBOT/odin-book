@@ -38,7 +38,6 @@ const notifications: props[] = [
         "As a network administrator tasked with this evaluation, it becomes essential to assess the vulnerabilities associated with cloud environments, investigate best practices for securing data in the cloud, and design a comprehensive security plan tailored to the organization’s needs NIST"
     }
   },
-  ,
   {
     from_id: "user-1d",
     to_id: "user-id-two",

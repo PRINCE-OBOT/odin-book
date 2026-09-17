@@ -131,10 +131,10 @@ export async function getComments(_prevState: null, postId: string) {
         },
         likes: {
           where: {
-            authorId: session.user.id as string,
-            select: {
-              id: true
-            }
+            authorId: session.user.id as string
+          },
+          select: {
+            id: true
           }
         }
       }

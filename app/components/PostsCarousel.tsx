@@ -38,7 +38,7 @@ function PostCard({ post }: PostCardProps) {
       unlike self-start, that does not assure the container it can be shrink lower than it content size
       */}
       <div className="flex-1 flex flex-col gap-y-2">
-        <Link href="">
+        <Link href={`/posts/a`}>
           <div className="flex gap-x-2 text-gray-400 max-w-fit ">
             <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
               {post.author.name}
@@ -116,3 +116,12 @@ export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
     </div>
   );
 }
+
+/* 
+1. how the page should be render normally
+2. in the same route add the modal (interceptor)
+
+<posts/ id/ page @modal
+posts/ 
+@post
+*/
