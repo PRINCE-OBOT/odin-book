@@ -30,7 +30,7 @@ interface PostCardProps {
 
 function PostCard({ post }: PostCardProps) {
   return (
-    <Link href="" className="flex flex-1 gap-x-2 p-2">
+    <div className="flex flex-1 gap-x-2 p-2">
       <ProfileImg profileImgUrl={post.author.profileImgUrl} />
 
       {/* 
@@ -38,24 +38,26 @@ function PostCard({ post }: PostCardProps) {
       unlike self-start, that does not assure the container it can be shrink lower than it content size
       */}
       <div className="flex-1 flex flex-col gap-y-2">
-        <div className="flex gap-x-2 text-gray-400 max-w-fit ">
-          <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
-            {post.author.name}
+        <Link href="">
+          <div className="flex gap-x-2 text-gray-400 max-w-fit ">
+            <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
+              {post.author.name}
+            </div>
+            <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
+              @{post.author.username}
+            </div>
+            <Period />
+            <div className="text-nowrap">{post.createdAt.getMonth()} Aug</div>
           </div>
-          <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
-            @{post.author.username}
-          </div>
-          <Period />
-          <div className="text-nowrap">{post.createdAt.getMonth()} Aug</div>
-        </div>
 
-        <div className="whitespace-pre-wrap text-sm">{post.caption}</div>
+          <div className="whitespace-pre-wrap text-sm">{post.caption}</div>
 
-        <img
-          className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
-          src={`${post.mediaUrl}`}
-          alt=""
-        />
+          <img
+            className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
+            src={`${post.mediaUrl}`}
+            alt=""
+          />
+        </Link>
 
         <div className="flex justify-between lg:max-w-[500px]">
           <PostActionButton>
@@ -79,7 +81,7 @@ function PostCard({ post }: PostCardProps) {
           </PostActionButton>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 

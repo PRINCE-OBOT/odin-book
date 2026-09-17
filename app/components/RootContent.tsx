@@ -10,6 +10,7 @@ import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import QueryProvider from "./QueryProvider";
 
 const queryClient = new QueryClient();
 
@@ -140,23 +141,25 @@ export function RootContent({ children }: RootContentProps) {
 
   return (
     <EmblaContext value={{ activeTab, emblaApi, emblaRef }}>
-      <AnimatePresence>
-        {show && (
-          <Suspense>
-            <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
-          </Suspense>
-        )}
-      </AnimatePresence>
+      <QueryProvider>
+        <AnimatePresence>
+          {show && (
+            <Suspense>
+              <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
+            </Suspense>
+          )}
+        </AnimatePresence>
 
-      {children}
+        {children}
 
-      <AnimatePresence>
-        {show && (
-          <Suspense>
-            <FooterContent />
-          </Suspense>
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+          {show && (
+            <Suspense>
+              <FooterContent />
+            </Suspense>
+          )}
+        </AnimatePresence>
+      </QueryProvider>
     </EmblaContext>
   );
 }

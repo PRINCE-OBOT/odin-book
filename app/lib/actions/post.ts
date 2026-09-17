@@ -175,20 +175,29 @@ export async function getPosts(_prevState: null) {
   }
 }
 
-export async function getForYouPosts(_prevState: null) {
+export async function getFollowingPosts(_prevState: null) {
   "use cache";
 
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to get for you post.` };
+    return { success: false, error: `${LOGGED_IN_MSG} to get following post.` };
   }
 
-  cacheTag("for-you-post");
+  cacheTag("following-post");
 
   const authorId = session.user.id;
 
   try {
     const posts = await prisma.post.findMany({
+      where: {
+        author: {
+          followers: {
+            some: {
+              followerId: authorId
+            }
+          }
+        }
+      },
       orderBy: {
         createdAt: "asc"
       },
@@ -223,10 +232,10 @@ export async function getForYouPosts(_prevState: null) {
 
     return { success: true, posts };
   } catch (error) {
-    console.error("Failed getting posts", error);
+    console.error("Failed getting following posts", error);
     return {
       success: false,
-      error: "Failed to get posts."
+      error: "Failed to get following posts."
     };
   }
 }

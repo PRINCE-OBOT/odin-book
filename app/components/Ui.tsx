@@ -197,7 +197,7 @@ interface PostActionButtonProps {
 
 export function PostActionButton({ children }: PostActionButtonProps) {
   return (
-    <button className="flex items-center gap-x-1 text-post-action">
+    <button className="flex flex-1 items-center gap-x-1 text-post-action">
       {children}
     </button>
   );

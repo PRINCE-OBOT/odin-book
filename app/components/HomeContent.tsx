@@ -4,7 +4,7 @@ import type { PostProps } from "./PostsCarousel";
 
 import { PostsCarousel } from "./PostsCarousel";
 import { motion, AnimatePresence } from "motion/react";
-import { useScroll } from "../hooks";
+import { useFollowingPosts, useForYouPosts, useScroll } from "../hooks";
 import { EmblaContext } from "./RootContent";
 import { useContext } from "react";
 import Link from "next/link";
@@ -16,6 +16,8 @@ interface HomeContentProps {
 
 export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
   const { show } = useScroll();
+  // const forYouPost = useForYouPosts()
+  // const followingPosts = useFollowingPosts()
 
   const emblaContext = useContext(EmblaContext);
   if (!emblaContext) return;
