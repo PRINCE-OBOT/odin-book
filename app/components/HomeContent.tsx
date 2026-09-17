@@ -13,14 +13,6 @@ interface HomeContentProps {
   forYouPosts: PostProps[];
   followingPosts: PostProps[];
 }
-/* 
-home header to appear on home page
-notification header to appear on noti page
-
-footer to appear on noti, header
-
-note of the header or footer appear
- */
 
 export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
   const { show } = useScroll();

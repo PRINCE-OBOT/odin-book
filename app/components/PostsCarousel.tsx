@@ -1,8 +1,9 @@
 "use client";
 
 import { Period, PostActionButton, ProfileImg } from "./Ui";
-import type {  PostsCarouselProps } from "../utils/type";
+import type { PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
+import Link from "next/link";
 
 const postActionButtonSize = 14;
 
@@ -29,7 +30,7 @@ interface PostCardProps {
 
 function PostCard({ post }: PostCardProps) {
   return (
-    <div className="flex flex-1 gap-x-2 p-2">
+    <Link href="" className="flex flex-1 gap-x-2 p-2">
       <ProfileImg profileImgUrl={post.author.profileImgUrl} />
 
       {/* 
@@ -78,7 +79,7 @@ function PostCard({ post }: PostCardProps) {
           </PostActionButton>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -108,7 +109,7 @@ export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
               </div>
             ))}
           </div>
-        </div> 
+        </div>
       </div>
     </div>
   );

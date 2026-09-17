@@ -1,6 +1,12 @@
 import { EmblaViewportRefType } from "embla-carousel-react";
 import { PostProps } from "../components/PostsCarousel";
 
+declare global {
+  interface Window {
+    __TANSTACK_QUERY_CLIENT__: import("@tanstack/query-core").QueryClient;
+  }
+}
+
 export interface Post {
   id: string;
   authorId: string;
@@ -48,13 +54,12 @@ export interface Follow {
   followingId: string;
 }
 
-
 export interface NotificationProps {
   from_id: string;
   to_id: string;
   type: "POST_LIKE" | "COMMENT_LIKE" | "COMMENT" | "FOLLOW";
-  postId?: string
-  commentId?: string
+  postId?: string;
+  commentId?: string;
 }
 
 // Frontend

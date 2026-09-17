@@ -34,7 +34,37 @@ const notifications: props[] = [
     createdAt: "15h",
     post: {
       mediaUrl: "/shoe_belt_trouser.jpg",
-      caption: "The way of the superior man"
+      caption:
+        "As a network administrator tasked with this evaluation, it becomes essential to assess the vulnerabilities associated with cloud environments, investigate best practices for securing data in the cloud, and design a comprehensive security plan tailored to the organization’s needs NIST"
+    }
+  },
+  ,
+  {
+    from_id: "user-1d",
+    to_id: "user-id-two",
+    type: "COMMENT",
+    createdAt: "15h",
+    comment: {
+      content: "Strong Authentication and Access Control "
+    },
+    from: {
+      name: "Usman Ali",
+      username: "john_bull",
+      profileImgUrl: "/shoe_belt_trouser.jpg"
+    },
+    to: {
+      username: "david_mark"
+    }
+  },
+  {
+    from_id: "user-1d",
+    to_id: "user-id-two",
+    type: "POST_LIKE",
+    createdAt: "15h",
+    post: {
+      mediaUrl: "/hero_page_image.jpg",
+      caption:
+        "The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data. Cloud storage offers companies numerous benefits, including scalability, cost efficiency, and flexibility, making it an attractive alternative to traditional on-premises systems."
     }
   },
   {
@@ -49,7 +79,7 @@ const notifications: props[] = [
     type: "COMMENT_LIKE",
     createdAt: "15h",
     comment: {
-      content: "This is just a simple comment from John"
+      content: "Unauthorized access to sensitive information"
     }
   },
   {
@@ -58,7 +88,7 @@ const notifications: props[] = [
     type: "COMMENT",
     createdAt: "15h",
     comment: {
-      content: "This is just a simple comment from John"
+      content: "Strong Authentication and Access Control "
     },
     from: {
       name: "John Bull",
@@ -95,7 +125,7 @@ function PostLikeNotificationType({ post }: PostLikeNotificationTypeProps) {
         <div className="flex justify-between">
           <div className="flex flex-col">
             <div className="flex gap-x-1">
-              <div className="font-bold flex">John</div>
+              <div className="font-bold flex">Fred Hall</div>
               <div className="font-normal"> liked your post</div>
               <Period />
               <div className="text-faint">13h</div>
@@ -106,7 +136,11 @@ function PostLikeNotificationType({ post }: PostLikeNotificationTypeProps) {
 
           <div>
             {post.mediaUrl && (
-              <img src={post.mediaUrl} alt="" className="w-20 rounded-2xl" />
+              <img
+                src={post.mediaUrl}
+                alt=""
+                className="w-[180px] h-[50px] rounded-2xl"
+              />
             )}
           </div>
         </div>

@@ -5,10 +5,13 @@ import { Bell, Home, MessageCircle, Search } from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScroll } from "../hooks";
-import { createContext, Suspense } from "react";
+import { createContext, Suspense, useEffect } from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const queryClient = new QueryClient();
 
 const postActionButtonSize = 30;
 
@@ -130,6 +133,10 @@ function FooterContent() {
 export function RootContent({ children }: RootContentProps) {
   const { show } = useScroll();
   const { activeTab, emblaApi, emblaRef } = useEmbla();
+
+  useEffect(() => {
+    window.__TANSTACK_QUERY_CLIENT__ = queryClient;
+  }, [queryClient]);
 
   return (
     <EmblaContext value={{ activeTab, emblaApi, emblaRef }}>
