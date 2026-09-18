@@ -91,39 +91,43 @@ send it to the current page
 set the value to local storage  and update the scroll history
 when i scroll, save it back to storage */
 
+const odinBook = {
+  scrollHistory: "odin-book:scroll-history"
+};
+
+class Local {
+  get(key: string) {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : null;
+  }
+
+  set(key: string, value: unknown) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+}
+
+const local = new Local();
+
 export function useScrollHistory({ page }: { page: ScrollHistory }) {
-  const [scrollHistory, setScrollHistory] = useState({
-    forYouPost: 0,
-    following: 0,
-    windowScroll: 0,
-    page
-  });
+  const [scrollHistory, setScrollHistory] = useState(0);
 
   useEffect(() => {
     function handleScroll() {
-      setScrollHistory(() => {
-        const history = localStorage.getItem("odin-book:scroll-history");
+      const history = local.get(odinBook.scrollHistory);
+      const scrollY = window.scrollY;
 
-        const scrollHistoryData = {
-          ...JSON.parse(history),
-          [page]: window.scrollY,
-          windowScroll: window.scrollY
-        };
+      // Only set the current history to localStorage when the page is the same with the page in localStorage
+      // to avoid the previous register page (e.g forYouPost) to get the scroll of the current Window.scrollY
+      // due to the fact that the handleScroll function still hold reference to the previous page variable
 
-        // console.log(page, page);
-        if (JSON.parse(history)?.page === page) {
-          console.log(scrollHistoryData);
+      if (history.page === page) {
+        local.set(odinBook.scrollHistory, {
+          ...history,
+          [page]: scrollY
+        });
+      }
 
-          localStorage.setItem(
-            "odin-book:scroll-history",
-            JSON.stringify(scrollHistoryData)
-          );
-        }
-
-        // console.log("scrollHistoryData", scrollHistoryData);
-
-        return scrollHistoryData;
-      });
+      setScrollHistory(scrollY);
     }
 
     window.addEventListener("scroll", handleScroll, {
@@ -131,41 +135,22 @@ export function useScrollHistory({ page }: { page: ScrollHistory }) {
     });
 
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [scrollHistory.windowScroll]);
+  }, [scrollHistory]);
 
   useEffect(() => {
-    const history = localStorage.getItem("odin-book:scroll-history");
+    const history = local.get(odinBook.scrollHistory);
 
     if (!history) {
-      localStorage.setItem(
-        "odin-book:scroll-history",
-        JSON.stringify(scrollHistory)
-      );
-
-      // console.log('what is it')
+      local.set(odinBook.scrollHistory, {
+        forYouPost: 0,
+        following: 0,
+        page
+      });
     } else {
-      setScrollHistory(JSON.parse(history));
-      // console.log("what is ah", JSON.parse(history));
+      history.page = page;
+      local.set(odinBook.scrollHistory, history);
+      window.scrollTo({ top: history[page], behavior: "instant" });
     }
-
-    window.scrollTo({ top: scrollHistory[page], behavior: "instant" });
-  }, []);
-
-  useEffect(() => {
-    const history = localStorage.getItem("odin-book:scroll-history");
-
-    const currentHistoryData = JSON.parse(history);
-
-    currentHistoryData.page = page;
-
-    // console.log(currentHistoryData);
-    localStorage.setItem(
-      "odin-book:scroll-history",
-      JSON.stringify(currentHistoryData)
-    );
-    setScrollHistory(currentHistoryData);
-
-    window.scrollTo({ top: currentHistoryData[page], behavior: "instant" });
   }, [page]);
 
   return { scrollHistory };

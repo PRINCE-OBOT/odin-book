@@ -22,9 +22,7 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
   const { emblaRef, activeTab } = homeEmblaContext;
 
   const page = (["forYouPost", "following"] as ScrollHistory[])[activeTab];
-  const { scrollHistory } = useScrollHistory({ page });
-
-
+  useScrollHistory({ page });
 
   return (
     <div className="flex flex-col h-dvh bg-background pt-30">
