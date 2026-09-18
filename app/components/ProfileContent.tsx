@@ -14,6 +14,7 @@ import {
   Search
 } from "lucide-react";
 import Link from "next/link";
+import { useEmblaApi } from "../hooks";
 
 const buttonCarouselData = [
   {
@@ -50,21 +51,7 @@ function Follow({ count, text }: FollowProps) {
 
 export function ProfileContent() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
-  const [activeTab, setActiveTab] = useState(0);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-
-    const onSelect = () => {
-      setActiveTab(emblaApi.selectedScrollSnap());
-    };
-
-    emblaApi.on("select", onSelect);
-
-    return () => {
-      emblaApi.off("select", onSelect);
-    };
-  }, [emblaApi]);
+  const { activeTab } = useEmblaApi(emblaApi);
 
   return (
     <div className="flex flex-col gap-y-3">

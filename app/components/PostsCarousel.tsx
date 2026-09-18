@@ -4,6 +4,7 @@ import { Period, PostActionButton, ProfileImg } from "./Ui";
 import type { PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import Link from "next/link";
+import { useEffect } from "react";
 
 const postActionButtonSize = 14;
 
@@ -99,7 +100,11 @@ function PostList({ posts }: PostListProps) {
   );
 }
 
-export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
+export function PostsCarousel({
+  postCategory,
+  emblaRef,
+}: PostsCarouselProps) {
+
   return (
     <div className="flex-1">
       <div className="py-2">

@@ -36,6 +36,7 @@ export function useEmbla() {
 
   useEffect(() => {
     if (!emblaApi) return;
+    emblaApi?.scrollTo(activeTab, true);
 
     const onSelect = () => {
       setActiveTab(emblaApi.selectedScrollSnap());
@@ -81,4 +82,24 @@ export function useFollowingPosts() {
       return response;
     }
   });
+}
+
+export function useEmblaApi(emblaApi: EmblaCarouselType[1]) {
+  const [activeTab, setActiveTab] = useState(0);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    const onSelect = () => {
+      setActiveTab(emblaApi.selectedScrollSnap());
+    };
+
+    emblaApi.on("select", onSelect);
+
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi]);
+
+  return { activeTab };
 }

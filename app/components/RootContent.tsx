@@ -9,7 +9,7 @@ import { createContext, Suspense, useEffect } from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
 import QueryProvider from "./QueryProvider";
 
 const queryClient = new QueryClient();
@@ -29,20 +29,19 @@ interface RootContentProps {
   children: React.ReactNode;
 }
 
-type EmblaContextType = {
+type HomeEmblaContextType = {
   activeTab: number;
   emblaRef: UseEmblaCarouselType[0];
   emblaApi: UseEmblaCarouselType[1];
 };
 
-export const EmblaContext = createContext<EmblaContextType | null>(null);
 
 const pathnames = ["/notifications", "/chat", "/search", "/"];
 
 function HeaderContent({
   emblaApi,
   activeTab
-}: Omit<EmblaContextType, "emblaRef">) {
+}: Omit<HomeEmblaContextType, "emblaRef">) {
   const pathname = usePathname();
   const show = pathnames.includes(pathname);
 
@@ -131,6 +130,36 @@ function FooterContent() {
   );
 }
 
+function ComposePostButton() {
+  const pathname = usePathname();
+  const show = pathnames.includes(pathname);
+
+  return (
+    <>
+      {show && (
+        <motion.button
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0 }}
+          className="origin-bottom-right rounded-full bg-pri fixed left-[calc(50dvw+calc(var(--mobile)/2))] translate-x-[calc(-100%-20px)] bottom-20 w-[70px] h-[70px]"
+        >
+          <Link
+            href="compose/post"
+            className="absolute inset-0 flex justify-center items-center text-5xl rounded-full"
+          >
+            +
+          </Link>
+        </motion.button>
+      )}
+    </>
+  );
+}
+
+
+export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
+  null
+);
+
 export function RootContent({ children }: RootContentProps) {
   const { show } = useScroll();
   const { activeTab, emblaApi, emblaRef } = useEmbla();
@@ -140,7 +169,7 @@ export function RootContent({ children }: RootContentProps) {
   }, [queryClient]);
 
   return (
-    <EmblaContext value={{ activeTab, emblaApi, emblaRef }}>
+    <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef }}>
       <QueryProvider>
         <AnimatePresence>
           {show && (
@@ -155,11 +184,19 @@ export function RootContent({ children }: RootContentProps) {
         <AnimatePresence>
           {show && (
             <Suspense>
+              <ComposePostButton />
+            </Suspense>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {show && (
+            <Suspense>
               <FooterContent />
             </Suspense>
           )}
         </AnimatePresence>
       </QueryProvider>
-    </EmblaContext>
+    </HomeEmblaContext>
   );
 }
