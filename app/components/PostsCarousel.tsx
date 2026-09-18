@@ -4,7 +4,7 @@ import { Period, PostActionButton, ProfileImg } from "./Ui";
 import type { PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const postActionButtonSize = 14;
 
@@ -100,11 +100,7 @@ function PostList({ posts }: PostListProps) {
   );
 }
 
-export function PostsCarousel({
-  postCategory,
-  emblaRef,
-}: PostsCarouselProps) {
-
+export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
   return (
     <div className="flex-1">
       <div className="py-2">
@@ -121,12 +117,3 @@ export function PostsCarousel({
     </div>
   );
 }
-
-/* 
-1. how the page should be render normally
-2. in the same route add the modal (interceptor)
-
-<posts/ id/ page @modal
-posts/ 
-@post
-*/

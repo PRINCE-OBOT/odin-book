@@ -4,7 +4,7 @@ import { postKeys } from "@/app/utils/helper";
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState } from "react";
 import { getFollowingPosts, getPosts } from "./lib/actions/post";
-import { getFollowings } from "./lib/actions/follow";
+import { ScrollHistory } from "./utils/type";
 
 export function useScroll() {
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -30,13 +30,15 @@ export function useScroll() {
   return { show };
 }
 
-export function useEmbla() {
+export function useEmbla(pathname?: string) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
   const [activeTab, setActiveTab] = useState(0);
 
   useEffect(() => {
     if (!emblaApi) return;
-    emblaApi?.scrollTo(activeTab, true);
+
+    // Remember recent active tab in only home page
+    if (pathname === "/") emblaApi?.scrollTo(activeTab, true);
 
     const onSelect = () => {
       setActiveTab(emblaApi.selectedScrollSnap());
@@ -83,23 +85,88 @@ export function useFollowingPosts() {
     }
   });
 }
+/* 
+get scroll from storate
+send it to the current page
+set the value to local storage  and update the scroll history
+when i scroll, save it back to storage */
 
-export function useEmblaApi(emblaApi: EmblaCarouselType[1]) {
-  const [activeTab, setActiveTab] = useState(0);
+export function useScrollHistory({ page }: { page: ScrollHistory }) {
+  const [scrollHistory, setScrollHistory] = useState({
+    forYouPost: 0,
+    following: 0,
+    windowScroll: 0,
+    page
+  });
 
   useEffect(() => {
-    if (!emblaApi) return;
+    function handleScroll() {
+      setScrollHistory(() => {
+        const history = localStorage.getItem("odin-book:scroll-history");
 
-    const onSelect = () => {
-      setActiveTab(emblaApi.selectedScrollSnap());
-    };
+        const scrollHistoryData = {
+          ...JSON.parse(history),
+          [page]: window.scrollY,
+          windowScroll: window.scrollY
+        };
 
-    emblaApi.on("select", onSelect);
+        // console.log(page, page);
+        if (JSON.parse(history)?.page === page) {
+          console.log(scrollHistoryData);
 
-    return () => {
-      emblaApi.off("select", onSelect);
-    };
-  }, [emblaApi]);
+          localStorage.setItem(
+            "odin-book:scroll-history",
+            JSON.stringify(scrollHistoryData)
+          );
+        }
 
-  return { activeTab };
+        // console.log("scrollHistoryData", scrollHistoryData);
+
+        return scrollHistoryData;
+      });
+    }
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true
+    });
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [scrollHistory.windowScroll]);
+
+  useEffect(() => {
+    const history = localStorage.getItem("odin-book:scroll-history");
+
+    if (!history) {
+      localStorage.setItem(
+        "odin-book:scroll-history",
+        JSON.stringify(scrollHistory)
+      );
+
+      // console.log('what is it')
+    } else {
+      setScrollHistory(JSON.parse(history));
+      // console.log("what is ah", JSON.parse(history));
+    }
+
+    window.scrollTo({ top: scrollHistory[page], behavior: "instant" });
+  }, []);
+
+  useEffect(() => {
+    const history = localStorage.getItem("odin-book:scroll-history");
+
+    const currentHistoryData = JSON.parse(history);
+
+    currentHistoryData.page = page;
+
+    // console.log(currentHistoryData);
+    localStorage.setItem(
+      "odin-book:scroll-history",
+      JSON.stringify(currentHistoryData)
+    );
+    setScrollHistory(currentHistoryData);
+
+    window.scrollTo({ top: currentHistoryData[page], behavior: "instant" });
+  }, [page]);
+
+  return { scrollHistory };
 }

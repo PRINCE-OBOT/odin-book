@@ -162,7 +162,7 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
 
 export function RootContent({ children }: RootContentProps) {
   const { show } = useScroll();
-  const { activeTab, emblaApi, emblaRef } = useEmbla();
+  const { activeTab, emblaApi, emblaRef } = useEmbla('/');
 
   useEffect(() => {
     window.__TANSTACK_QUERY_CLIENT__ = queryClient;

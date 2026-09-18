@@ -62,6 +62,8 @@ export interface NotificationProps {
   commentId?: string;
 }
 
+export type ScrollHistory = "forYouPost" | "following";
+
 // Frontend
 
 export interface SvgIconProps {
