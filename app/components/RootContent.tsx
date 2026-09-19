@@ -4,13 +4,14 @@ import { motion, AnimatePresence } from "motion/react";
 import { Bell, Home, MessageCircle, Search } from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
-import { useEmbla, useScroll } from "../hooks";
+import { useEmbla, useScroll, useScrollHistory } from "../hooks";
 import { createContext, Suspense, useEffect } from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { QueryClient } from "@tanstack/react-query";
 import QueryProvider from "./QueryProvider";
+import { ScrollHistory } from "../utils/type";
 
 const queryClient = new QueryClient();
 
@@ -34,7 +35,6 @@ type HomeEmblaContextType = {
   emblaRef: UseEmblaCarouselType[0];
   emblaApi: UseEmblaCarouselType[1];
 };
-
 
 const pathnames = ["/notifications", "/chat", "/search", "/"];
 
@@ -155,15 +155,20 @@ function ComposePostButton() {
   );
 }
 
-
 export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
   null
 );
 
 export function RootContent({ children }: RootContentProps) {
-  const { show } = useScroll();
-  const { activeTab, emblaApi, emblaRef } = useEmbla('/');
+  const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
+  const homePage = (["forYouPost", "following"] as ScrollHistory[])[activeTab];
+  useScrollHistory({ homePage });
+  const { show } = useScroll({ homePage });
+  /*
+  managing when the page should listen to scroll
+
+  pass page through activeTab to useScroll */
   useEffect(() => {
     window.__TANSTACK_QUERY_CLIENT__ = queryClient;
   }, [queryClient]);

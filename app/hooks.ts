@@ -1,20 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
-import { postKeys } from "@/app/utils/helper";
+import { getCurrentPage, local, odinBook, postKeys } from "@/app/utils/helper";
 
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState } from "react";
 import { getFollowingPosts, getPosts } from "./lib/actions/post";
 import { ScrollHistory } from "./utils/type";
 
-export function useScroll() {
+export function useScroll({ homePage }: { homePage: string }) {
   const [lastScrollY, setLastScrollY] = useState(0);
   const [show, setShow] = useState(true);
 
+  const currentPage = getCurrentPage({ homePage });
+
   useEffect(() => {
     const handleScroll = () => {
+      const history = local.get(odinBook.scrollHistory);
+
       const currentScrollY = window.scrollY;
 
-      if (currentScrollY > lastScrollY) {
+      //Preserve the Header and Footer component, when user just navigate to it for the recently
+
+      if (currentScrollY > lastScrollY && history.page === currentPage) {
         setShow(false);
       } else if (currentScrollY < lastScrollY) {
         setShow(true);
@@ -85,49 +91,27 @@ export function useFollowingPosts() {
     }
   });
 }
-/* 
-get scroll from storate
-send it to the current page
-set the value to local storage  and update the scroll history
-when i scroll, save it back to storage */
 
-const odinBook = {
-  scrollHistory: "odin-book:scroll-history"
-};
-
-class Local {
-  get(key: string) {
-    const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
-  }
-
-  set(key: string, value: unknown) {
-    localStorage.setItem(key, JSON.stringify(value));
-  }
-}
-
-const local = new Local();
-
-export function useScrollHistory({ page }: { page: ScrollHistory }) {
-  const [scrollHistory, setScrollHistory] = useState(0);
+export function useScrollHistory({ homePage }: { homePage: ScrollHistory }) {
+  const [windowScrollY, setWindowScrollY] = useState(0);
+  const currentPage: string = getCurrentPage({ homePage });
 
   useEffect(() => {
     function handleScroll() {
       const history = local.get(odinBook.scrollHistory);
       const scrollY = window.scrollY;
-
       // Only set the current history to localStorage when the page is the same with the page in localStorage
-      // to avoid the previous register page (e.g forYouPost) to get the scroll of the current Window.scrollY
+      // to avoid the previous registered page (e.g forYouPost) to get the scroll of the current Window.scrollY
       // due to the fact that the handleScroll function still hold reference to the previous page variable
 
-      if (history.page === page) {
+      if (history.page === currentPage) {
         local.set(odinBook.scrollHistory, {
           ...history,
-          [page]: scrollY
+          [currentPage]: scrollY
         });
       }
 
-      setScrollHistory(scrollY);
+      setWindowScrollY(scrollY);
     }
 
     window.addEventListener("scroll", handleScroll, {
@@ -135,7 +119,7 @@ export function useScrollHistory({ page }: { page: ScrollHistory }) {
     });
 
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [scrollHistory]);
+  }, [windowScrollY]);
 
   useEffect(() => {
     const history = local.get(odinBook.scrollHistory);
@@ -144,14 +128,14 @@ export function useScrollHistory({ page }: { page: ScrollHistory }) {
       local.set(odinBook.scrollHistory, {
         forYouPost: 0,
         following: 0,
-        page
+        page: currentPage
       });
     } else {
-      history.page = page;
-      local.set(odinBook.scrollHistory, history);
-      window.scrollTo({ top: history[page], behavior: "instant" });
-    }
-  }, [page]);
+      history.page = currentPage;
+      console.log(currentPage);
 
-  return { scrollHistory };
+      local.set(odinBook.scrollHistory, history);
+      window.scrollTo({ top: history[currentPage], behavior: "instant" });
+    }
+  }, [currentPage]);
 }

@@ -21,9 +21,6 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
   if (!homeEmblaContext) return;
   const { emblaRef, activeTab } = homeEmblaContext;
 
-  const page = (["forYouPost", "following"] as ScrollHistory[])[activeTab];
-  useScrollHistory({ page });
-
   return (
     <div className="flex flex-col h-dvh bg-background pt-30">
       <PostsCarousel

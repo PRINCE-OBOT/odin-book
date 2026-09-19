@@ -69,6 +69,28 @@ const notifications: props[] = [
   {
     from_id: "user-1d",
     to_id: "user-id-two",
+    type: "POST_LIKE",
+    createdAt: "15h",
+    post: {
+      mediaUrl: "/hero_page_image.jpg",
+      caption:
+        "The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data. Cloud storage offers companies numerous benefits, including scalability, cost efficiency, and flexibility, making it an attractive alternative to traditional on-premises systems."
+    }
+  },
+  {
+    from_id: "user-1d",
+    to_id: "user-id-two",
+    type: "POST_LIKE",
+    createdAt: "15h",
+    post: {
+      mediaUrl: "/hero_page_image.jpg",
+      caption:
+        "The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data. Cloud storage offers companies numerous benefits, including scalability, cost efficiency, and flexibility, making it an attractive alternative to traditional on-premises systems."
+    }
+  },
+  {
+    from_id: "user-1d",
+    to_id: "user-id-two",
     type: "FOLLOW",
     createdAt: "15h"
   },
