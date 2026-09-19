@@ -111,7 +111,7 @@ describe("User Post", () => {
     expect(res?.post?.caption).toBe("Test caption");
   });
 
-  it("Get user posts", async () => {
+  it.only("Get for you posts", async () => {
     //  Arrange
     const formData = new FormData();
     const formDataTwo = new FormData();

@@ -13,7 +13,7 @@ interface Data {
 }
 
 export async function createFollow(
-  _prevState: null,
+  _prevState: null | FollowState,
   { followingId }: Data
 ): Promise<FollowState> {
   const session = await auth();
@@ -39,7 +39,7 @@ export async function createFollow(
       const notification = await createNotification({
         type: "FOLLOW",
         from_id: userId,
-        to_id: followingId,
+        to_id: followingId
       });
 
       res.notification = notification;
@@ -114,7 +114,7 @@ export async function getFollowings(_prevState: null) {
   }
 }
 
-export async function undoFollow(_prevState: null, followId: string) {
+export async function undoFollow(_prevState: null | FollowState, followId: string) {
   const session = await auth();
   if (!session?.user) {
     return {

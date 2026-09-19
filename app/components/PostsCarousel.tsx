@@ -45,7 +45,7 @@ function PostCard({ post }: PostCardProps) {
               {post.author.name}
             </div>
             <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
-              @{post.author.username}
+              {post.author.username}
             </div>
             <Period />
             <div className="text-nowrap">{post.createdAt.getMonth()} Aug</div>

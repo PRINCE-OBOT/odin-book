@@ -99,7 +99,8 @@ export async function getPost(_prevState: null, postId: string) {
         bookmarks: {
           where: { authorId },
           select: { id: true }
-        }
+        },
+        author: true
       }
     });
 
@@ -161,7 +162,8 @@ export async function getPosts(_prevState: null) {
         bookmarks: {
           where: { authorId },
           select: { id: true }
-        }
+        },
+        author: true
       }
     });
 
@@ -227,7 +229,11 @@ export async function getForYouPosts(_prevState: null) {
             followers: {
               where: { followingId: authorId },
               select: { id: true }
-            }
+            },
+            profileImgUrl: true,
+            name: true,
+            email: true,
+            username: true
           }
         }
       }
@@ -294,6 +300,14 @@ export async function getFollowingPosts(_prevState: null) {
         bookmarks: {
           where: { authorId },
           select: { id: true }
+        },
+        author: {
+          select: {
+            followers: {
+              where: { followingId: authorId },
+              select: { id: true }
+            }
+          }
         }
       }
     });
