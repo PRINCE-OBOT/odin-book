@@ -1,6 +1,7 @@
 import {
   createPost,
   deletePost,
+  getForYouPosts,
   getPost,
   getPosts,
   updatePost

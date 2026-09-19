@@ -55,9 +55,9 @@ export function ProfileContent() {
   return (
     <div className="flex flex-col gap-y-3">
       <div className="pt-2 grid grid-cols-[max-content_1fr_max-content] items-center flex-1">
-        <div className="pl-4 pr-8">
+        <button className="pl-4 pr-8">
           <ArrowLeft />
-        </div>
+        </button>
         <div>
           <div>John Bull</div>
           <div className="text-faint">20 posts</div>

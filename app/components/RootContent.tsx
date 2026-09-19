@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Bell, Home, MessageCircle, Search } from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
-import { useEmbla, useScroll, useScrollHistory } from "../hooks";
+import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
 import { createContext, Suspense, useEffect } from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
@@ -164,11 +164,8 @@ export function RootContent({ children }: RootContentProps) {
 
   const homePage = (["forYouPost", "following"] as ScrollHistory[])[activeTab];
   useScrollHistory({ homePage });
-  const { show } = useScroll({ homePage });
-  /*
-  managing when the page should listen to scroll
+  const { show } = useScrollDisplay({ homePage });
 
-  pass page through activeTab to useScroll */
   useEffect(() => {
     window.__TANSTACK_QUERY_CLIENT__ = queryClient;
   }, [queryClient]);

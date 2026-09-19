@@ -145,20 +145,4 @@ export async function undoFollow(_prevState: null, followId: string) {
   }
 }
 
-// user-a login in
-// click on follow on user-b
-// user-a becomes the follower
-// appears as following for user-b
 
-// later to load user-a following
-// where id is your id, find followerId that is yours
-
-// following - user-a follow user-b
-// user-b should appear as following
-
-// where followerId is me
-// give me all the followingId
-
-// user-a follow user-b
-// then click the follow button again
-// look for where user-a is the follower-id and delete

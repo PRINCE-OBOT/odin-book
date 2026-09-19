@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { getFollowingPosts, getPosts } from "./lib/actions/post";
 import { ScrollHistory } from "./utils/type";
 
-export function useScroll({ homePage }: { homePage: string }) {
+export function useScrollDisplay({ homePage }: { homePage: string }) {
   const [lastScrollY, setLastScrollY] = useState(0);
   const [show, setShow] = useState(true);
 
@@ -19,7 +19,6 @@ export function useScroll({ homePage }: { homePage: string }) {
       const currentScrollY = window.scrollY;
 
       //Preserve the Header and Footer component, when user just navigate to it for the recently
-
       if (currentScrollY > lastScrollY && history.page === currentPage) {
         setShow(false);
       } else if (currentScrollY < lastScrollY) {
@@ -132,8 +131,6 @@ export function useScrollHistory({ homePage }: { homePage: ScrollHistory }) {
       });
     } else {
       history.page = currentPage;
-      console.log(currentPage);
-
       local.set(odinBook.scrollHistory, history);
       window.scrollTo({ top: history[currentPage], behavior: "instant" });
     }

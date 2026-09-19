@@ -175,6 +175,74 @@ export async function getPosts(_prevState: null) {
   }
 }
 
+export async function getForYouPosts(_prevState: null) {
+  "use cache";
+
+  const session = await auth();
+  if (!session?.user) {
+    return {
+      success: false,
+      error: "You must be logged in to get for you posts."
+    };
+  }
+
+  cacheTag(`posts-${session.user.id}`);
+
+  const authorId = session.user.id;
+
+  try {
+    const posts = await prisma.post.findMany({
+      orderBy: {
+        createdAt: "asc"
+      },
+
+      include: {
+        _count: {
+          select: {
+            comments: true,
+            likes: true,
+            reposts: true,
+            bookmarks: true
+          }
+        },
+        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+        comments: {
+          where: { authorId },
+          select: { id: true }
+        },
+        likes: {
+          where: { authorId },
+          select: { id: true }
+        },
+        reposts: {
+          where: { authorId },
+          select: { id: true }
+        },
+        bookmarks: {
+          where: { authorId },
+          select: { id: true }
+        },
+        author: {
+          select: {
+            followers: {
+              where: { followingId: authorId },
+              select: { id: true }
+            }
+          }
+        }
+      }
+    });
+
+    return { success: true, posts };
+  } catch (error) {
+    console.error("Failed getting posts", error);
+    return {
+      success: false,
+      error: "Failed to get posts."
+    };
+  }
+}
+
 export async function getFollowingPosts(_prevState: null) {
   "use cache";
 

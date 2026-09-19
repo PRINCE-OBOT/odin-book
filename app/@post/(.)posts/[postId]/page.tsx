@@ -2,8 +2,7 @@ import PostDetailPage from "../../../posts/[postId]/page";
 
 export default function PostDetailModal() {
   return (
-    <div className="bg-red-300">
-      So far
+    <div className="fixed inset-0 bg-black">
       <PostDetailPage />
     </div>
   );
