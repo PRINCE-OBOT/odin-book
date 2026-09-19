@@ -162,7 +162,7 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
 export function RootContent({ children }: RootContentProps) {
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
-  const homePage = (["forYouPost", "following"] as ScrollHistory[])[activeTab];
+  const homePage = (["forYou", "following"] as ScrollHistory[])[activeTab];
   useScrollHistory({ homePage });
   const { show } = useScrollDisplay({ homePage });
 

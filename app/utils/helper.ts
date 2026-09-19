@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import { usePathname } from "next/navigation";
 
@@ -7,9 +7,19 @@ export const LOGGED_IN_MSG = "You must be logged in";
 export const postKeys = {
   all: ["posts"] as const,
 
-  home: () => [...postKeys.all, "home"] as const,
+  forYou: () => [...postKeys.all, "forYou"] as const,
 
-  detail: (id: string) => [...postKeys.all, "detail", id] as const
+  following: () => [...postKeys.all, "following"] as const,
+
+  profile: (username: string) => [...postKeys.all, username] as const,
+
+  detail: ({
+    postId,
+    previousPage
+  }: {
+    postId: string;
+    previousPage: string;
+  }) => [...postKeys.all, previousPage, "detail", postId] as const
 };
 
 export const odinBook = {
@@ -29,13 +39,11 @@ class Local {
 
 export const local = new Local();
 
-export const getCurrentPage = ({ homePage }: { homePage: string }) => {
+export const getCurrentPage = ({ homePage }: { homePage?: string }) => {
   const pathname = usePathname();
 
-  return (
-    {
-      "/": homePage,
-      "/notifications": pathname.slice(1)
-    }[pathname] || ""
-  );
+  return {
+    "/": homePage,
+    "/notifications": pathname.slice(1)
+  }[pathname];
 };

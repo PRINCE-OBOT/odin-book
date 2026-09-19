@@ -10,7 +10,19 @@ declare global {
 export interface Post {
   id: string;
   authorId: string;
-  author: { name: string; username: string; profileImgUrl: string };
+  author: {
+    id: string;
+    createdAt: Date;
+    name: string;
+    username: string | null;
+    email: string;
+    bio: string | null;
+    coverImgUrl: string | null;
+    profileImgUrl: string | null;
+    passwordHash: string | null;
+    emailVerified: Date | null;
+    image: string | null;
+  };
   caption: string;
   mediaUrl: string | null;
   mediaType: string | null;
@@ -24,6 +36,7 @@ export interface Post {
     bookmarks: number;
   };
   createdAt: Date;
+  reposts: Repost[];
 }
 
 export interface Repost {
@@ -71,7 +84,7 @@ export interface SvgIconProps {
 }
 
 export interface PostsCarouselProps {
-  postCategory: PostProps[][];
+  postCategory: { page: string; data: PostProps[] }[];
   emblaRef: EmblaViewportRefType;
 }
 

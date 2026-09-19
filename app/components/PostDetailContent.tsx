@@ -5,7 +5,11 @@ import { PostActionButton, ProfileImg } from "@/app/components/Ui";
 import { obj } from "@/app/page";
 import { ArrowLeft } from "lucide-react";
 import { createFollow, undoFollow } from "../lib/actions/follow";
-import { useActionState, useState } from "react";
+import { useActionState, useContext, useState } from "react";
+import { HomeEmblaContext } from "./RootContent";
+import { getCurrentPage } from "../utils/helper";
+import { useSearchParams } from "next/navigation";
+import { usePost } from "../hooks";
 
 const postActionButtonSize = 20;
 
@@ -83,6 +87,10 @@ export function PostDetailContent({ user }) {
     null
   );
 
+  const previousPage = useSearchParams().get("previousPage");
+
+  usePost("", previousPage as "following" | "forYou");
+
   return (
     <div className="pt-4 max-w-mobile m-auto ">
       <Header />
@@ -106,7 +114,7 @@ export function PostDetailContent({ user }) {
           />
         </div>
 
-        <div className="whitespace-pre-wrap text-md ">{`This is the post content\nAnd also this one`}</div>
+        <div className="whitespace-pre-wrap text-md">{`This is the post content\nAnd also this one`}</div>
 
         <img
           className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"

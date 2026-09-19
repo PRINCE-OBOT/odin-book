@@ -19,12 +19,15 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
 
   const homeEmblaContext = useContext(HomeEmblaContext);
   if (!homeEmblaContext) return;
-  const { emblaRef, activeTab } = homeEmblaContext;
+  const { emblaRef } = homeEmblaContext;
 
   return (
     <div className="flex flex-col h-dvh bg-background pt-30">
       <PostsCarousel
-        postCategory={[forYouPosts, followingPosts]}
+        postCategory={[
+          { origin: "forYou", data: forYouPosts },
+          { origin: "following", data: followingPosts }
+        ]}
         emblaRef={emblaRef}
       />
     </div>

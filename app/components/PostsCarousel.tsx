@@ -4,7 +4,6 @@ import { Period, PostActionButton, ProfileImg } from "./Ui";
 import type { PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 
 const postActionButtonSize = 14;
 
@@ -27,9 +26,10 @@ export interface PostProps {
 
 interface PostCardProps {
   post: PostProps;
+  page: string;
 }
 
-function PostCard({ post }: PostCardProps) {
+function PostCard({ post, page }: PostCardProps) {
   return (
     <div className="flex flex-1 gap-x-2 p-2">
       <ProfileImg profileImgUrl={post.author.profileImgUrl} />
@@ -39,7 +39,7 @@ function PostCard({ post }: PostCardProps) {
       unlike self-start, that does not assure the container it can be shrink lower than it content size
       */}
       <div className="flex-1 flex flex-col gap-y-2">
-        <Link href={`/posts/a`}>
+        <Link href={`/posts/a?previousPage=${page}`}>
           <div className="flex gap-x-2 text-gray-400 max-w-fit ">
             <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
               {post.author.name}
@@ -87,14 +87,14 @@ function PostCard({ post }: PostCardProps) {
 }
 
 interface PostListProps {
-  posts: PostProps[];
+  posts: { page: string; data: PostProps[] };
 }
 
 function PostList({ posts }: PostListProps) {
   return (
     <div className="flex-1 flex flex-col gap-y-4">
-      {posts.map((post, index) => (
-        <PostCard key={index} post={post} />
+      {posts.data.map((post, index) => (
+        <PostCard key={index} post={post} page={posts.page} />
       ))}
     </div>
   );
@@ -108,7 +108,7 @@ export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
           <div className="embla__container">
             {postCategory.map((category, key) => (
               <div className="embla__slide" key={key}>
-                <PostList posts={category} />
+                <PostList posts={category}  />
               </div>
             ))}
           </div>

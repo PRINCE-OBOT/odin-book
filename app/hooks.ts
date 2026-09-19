@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCurrentPage, local, odinBook, postKeys } from "@/app/utils/helper";
 
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState } from "react";
-import { getFollowingPosts, getPosts } from "./lib/actions/post";
-import { ScrollHistory } from "./utils/type";
+import { getFollowingPosts, getPost, getPosts } from "./lib/actions/post";
+import { Post, ScrollHistory } from "./utils/type";
 
 export function useScrollDisplay({ homePage }: { homePage: string }) {
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -59,38 +59,6 @@ export function useEmbla(pathname?: string) {
   return { activeTab, emblaApi, emblaRef };
 }
 
-export function useForYouPosts() {
-  return useQuery({
-    queryKey: postKeys.home(),
-
-    queryFn: async () => {
-      const response = await getPosts(null);
-
-      if (!response.success) {
-        throw new Error(response.error);
-      }
-
-      return response.posts;
-    }
-  });
-}
-
-export function useFollowingPosts() {
-  return useQuery({
-    queryKey: postKeys.home(),
-
-    queryFn: async () => {
-      const response = await getFollowingPosts(null);
-
-      if (!response.success) {
-        throw new Error(response.error);
-      }
-
-      return response;
-    }
-  });
-}
-
 export function useScrollHistory({ homePage }: { homePage: ScrollHistory }) {
   const [windowScrollY, setWindowScrollY] = useState(0);
   const currentPage: string = getCurrentPage({ homePage });
@@ -125,7 +93,7 @@ export function useScrollHistory({ homePage }: { homePage: ScrollHistory }) {
 
     if (!history) {
       local.set(odinBook.scrollHistory, {
-        forYouPost: 0,
+        forYou: 0,
         following: 0,
         page: currentPage
       });
@@ -135,4 +103,78 @@ export function useScrollHistory({ homePage }: { homePage: ScrollHistory }) {
       window.scrollTo({ top: history[currentPage], behavior: "instant" });
     }
   }, [currentPage]);
+}
+
+export function useForYouPosts() {
+  return useQuery({
+    queryKey: postKeys.forYou(),
+
+    queryFn: async () => {
+      const response = await getPosts(null);
+
+      if (!response.success) {
+        throw new Error(response.error);
+      }
+
+      return response.posts;
+    }
+  });
+}
+
+export function useFollowingPosts() {
+  return useQuery({
+    queryKey: postKeys.following(),
+
+    queryFn: async () => {
+      const response = await getFollowingPosts(null);
+
+      if (!response.success) {
+        throw new Error(response.error);
+      }
+
+      return response.posts;
+    }
+  });
+}
+
+export function usePosts(username: string) {
+  return useQuery({
+    queryKey: postKeys.profile(username),
+
+    queryFn: async () => {
+      const response = await getPosts(null);
+
+      if (!response.success) {
+        throw new Error(response.error);
+      }
+
+      return response.posts;
+    }
+  });
+}
+
+export function usePost(postId: string, previousPage: "forYou" | "following") {
+  const queryClient = useQueryClient();
+
+  return useQuery({
+    queryKey: postKeys.detail({ postId, previousPage }),
+
+    queryFn: async () => {
+      const response = await getPost(null, postId);
+
+      if (!response.success) {
+        throw new Error(response.error);
+      }
+
+      return response.post;
+    },
+
+    placeholderData: () => {
+      const page = postKeys[previousPage]();
+
+      const posts = queryClient.getQueryData<Post[]>(page);
+
+      return posts?.find((post) => post.id === postId);
+    }
+  });
 }

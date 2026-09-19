@@ -14,7 +14,7 @@ import {
   Search
 } from "lucide-react";
 import Link from "next/link";
-import { useEmbla } from "../hooks";
+import { useEmbla, usePosts } from "../hooks";
 
 const buttonCarouselData = [
   {
@@ -51,6 +51,9 @@ function Follow({ count, text }: FollowProps) {
 
 export function ProfileContent() {
   const { emblaRef, emblaApi, activeTab } = useEmbla();
+  
+  const page = obj.author.username;
+  usePosts(page)
 
   return (
     <div className="flex flex-col gap-y-3">
@@ -121,10 +124,10 @@ export function ProfileContent() {
 
       <PostsCarousel
         postCategory={[
-          [obj, obj2],
-          [obj, obj2],
-          [obj, obj2],
-          [obj, obj2]
+          { page, data: [obj, obj2] },
+          { page, data: [obj, obj2] },
+          { page, data: [obj, obj2] },
+          { page, data: [obj, obj2] }
         ]}
         emblaRef={emblaRef}
       />
