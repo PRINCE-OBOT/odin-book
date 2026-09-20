@@ -79,7 +79,7 @@ function FollowButton({
   );
 }
 
-export function PostDetailContent({ user }) {
+export function PostDetailContent({ postId }: { postId: string }) {
   const [createFollowState, createFollowAction, createFollowPending] =
     useActionState(createFollow, null);
   const [undoFollowState, undoFollowAction, undoFollowPending] = useActionState(
@@ -88,8 +88,7 @@ export function PostDetailContent({ user }) {
   );
 
   const previousPage = useSearchParams().get("previousPage");
-
-  usePost("", previousPage as "following" | "forYou");
+  usePost(postId, previousPage as "following" | "forYou");
 
   return (
     <div className="pt-4 max-w-mobile m-auto ">

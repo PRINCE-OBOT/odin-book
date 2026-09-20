@@ -137,9 +137,9 @@ export function useFollowingPosts() {
   });
 }
 
-export function usePosts(username: string) {
+export function usePosts() {
   return useQuery({
-    queryKey: postKeys.profile(username),
+    queryKey: postKeys.myPosts(),
 
     queryFn: async () => {
       const response = await getPosts(null);

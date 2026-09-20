@@ -1,8 +1,12 @@
 import { PostDetailContent } from "@/app/components/PostDetailContent";
 import { auth } from "@/auth";
 
-export default async function PostDetailPage() {
-  const session = await auth()
+export default async function PostDetailPage({
+  params
+}: {
+  params: { postId: string };
+}) {
+  const { postId } = params;
 
-  return <PostDetailContent user={session?.user} />;
+  return <PostDetailContent postId={postId} />;
 }

@@ -11,7 +11,7 @@ export const postKeys = {
 
   following: () => [...postKeys.all, "following"] as const,
 
-  profile: (username: string) => [...postKeys.all, username] as const,
+  myPosts: () => [...postKeys.all, "my-posts"] as const,
 
   detail: ({
     postId,
@@ -34,6 +34,10 @@ class Local {
 
   set(key: string, value: unknown) {
     localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  remove(key: string) {
+    localStorage.removeItem(key);
   }
 }
 

@@ -1,12 +1,11 @@
 "use client";
 
-import { useScrollHistory } from "../hooks";
-import { ScrollHistory } from "../utils/type";
+import { useFollowingPosts, useForYouPosts } from "../hooks";
 import type { PostProps } from "./PostsCarousel";
 
 import { PostsCarousel } from "./PostsCarousel";
 import { HomeEmblaContext } from "./RootContent";
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 
 interface HomeContentProps {
   forYouPosts: PostProps[];
@@ -14,9 +13,6 @@ interface HomeContentProps {
 }
 
 export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
-  // const forYouPost = useForYouPosts()
-  // const followingPosts = useFollowingPosts()
-
   const homeEmblaContext = useContext(HomeEmblaContext);
   if (!homeEmblaContext) return;
   const { emblaRef } = homeEmblaContext;
@@ -25,8 +21,8 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
     <div className="flex flex-col h-dvh bg-background pt-30">
       <PostsCarousel
         postCategory={[
-          { origin: "forYou", data: forYouPosts },
-          { origin: "following", data: followingPosts }
+          { fn: useForYouPosts, page: "forYou", data: forYouPosts },
+          { fn: useFollowingPosts, page: "following", data: followingPosts }
         ]}
         emblaRef={emblaRef}
       />

@@ -51,9 +51,6 @@ function Follow({ count, text }: FollowProps) {
 
 export function ProfileContent() {
   const { emblaRef, emblaApi, activeTab } = useEmbla();
-  
-  const page = obj.author.username;
-  usePosts(page)
 
   return (
     <div className="flex flex-col gap-y-3">
@@ -124,10 +121,11 @@ export function ProfileContent() {
 
       <PostsCarousel
         postCategory={[
-          { page, data: [obj, obj2] },
-          { page, data: [obj, obj2] },
-          { page, data: [obj, obj2] },
-          { page, data: [obj, obj2] }
+          { fn: usePosts, page: "my-posts", data: [obj, obj2] },
+          // the below page: value will be update their own page, like replies, reposts, likes
+          { fn: usePosts, page: "my-posts", data: [obj, obj2] },
+          { fn: usePosts, page: "my-posts", data: [obj, obj2] },
+          { fn: usePosts, page: "my-posts", data: [obj, obj2] }
         ]}
         emblaRef={emblaRef}
       />

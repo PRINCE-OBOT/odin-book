@@ -91,6 +91,9 @@ interface PostListProps {
 }
 
 function PostList({ posts }: PostListProps) {
+  // uncomment the below function to allow them make query to get their respective posts data
+  // posts.fn()
+
   return (
     <div className="flex-1 flex flex-col gap-y-4">
       {posts.data.map((post, index) => (

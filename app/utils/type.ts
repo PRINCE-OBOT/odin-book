@@ -84,7 +84,7 @@ export interface SvgIconProps {
 }
 
 export interface PostsCarouselProps {
-  postCategory: { page: string; data: PostProps[] }[];
+  postCategory: { fn: ()=> {}; page: string; data: PostProps[] }[];
   emblaRef: EmblaViewportRefType;
 }
 

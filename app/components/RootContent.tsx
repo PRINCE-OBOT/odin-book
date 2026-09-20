@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import { QueryClient } from "@tanstack/react-query";
 import QueryProvider from "./QueryProvider";
 import { ScrollHistory } from "../utils/type";
+import { local, odinBook } from "../utils/helper";
 
 const queryClient = new QueryClient();
 
@@ -169,6 +170,15 @@ export function RootContent({ children }: RootContentProps) {
   useEffect(() => {
     window.__TANSTACK_QUERY_CLIENT__ = queryClient;
   }, [queryClient]);
+
+  useEffect(() => {
+    const handleUnload = () => {
+      local.remove(odinBook.scrollHistory);
+    };
+
+    window.addEventListener("unload", handleUnload);
+    return () => window.removeEventListener("unload", handleUnload);
+  }, []);
 
   return (
     <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef }}>
