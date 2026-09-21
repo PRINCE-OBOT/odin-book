@@ -8,6 +8,7 @@ import Link from "next/link";
 const postActionButtonSize = 14;
 
 export interface PostProps {
+  id: string;
   author: {
     profileImgUrl: string;
     username: string;
@@ -39,7 +40,7 @@ function PostCard({ post, page }: PostCardProps) {
       unlike self-start, that does not assure the container it can be shrink lower than it content size
       */}
       <div className="flex-1 flex flex-col gap-y-2">
-        <Link href={`/posts/a?previousPage=${page}`}>
+        <Link href={`/posts/${post.id}?previousPage=${page}`}>
           <div className="flex gap-x-2 text-gray-400 max-w-fit ">
             <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
               {post.author.name}
@@ -87,17 +88,17 @@ function PostCard({ post, page }: PostCardProps) {
 }
 
 interface PostListProps {
-  posts: { page: string; data: PostProps[] };
+  category: { page: string; fn: () => { data: {} } };
 }
 
-function PostList({ posts }: PostListProps) {
+function PostList({ category }: PostListProps) {
   // uncomment the below function to allow them make query to get their respective posts data
-  // posts.fn()
+  const { data } = category.fn();
 
   return (
     <div className="flex-1 flex flex-col gap-y-4">
-      {posts.data.map((post, index) => (
-        <PostCard key={index} post={post} page={posts.page} />
+      {data?.map((post, index) => (
+        <PostCard key={index} post={post} page={category.page} />
       ))}
     </div>
   );
@@ -111,7 +112,7 @@ export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
           <div className="embla__container">
             {postCategory.map((category, key) => (
               <div className="embla__slide" key={key}>
-                <PostList posts={category}  />
+                <PostList category={category} />
               </div>
             ))}
           </div>

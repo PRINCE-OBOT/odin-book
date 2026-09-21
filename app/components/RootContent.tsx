@@ -50,7 +50,6 @@ function HeaderContent({
     <>
       {show && (
         <motion.header
-          initial={{ y: "-100%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "-100%", opacity: 0 }}
           transition={{
@@ -105,7 +104,6 @@ function FooterContent() {
     <>
       {show && (
         <motion.footer
-          initial={{ y: "100%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "100%", opacity: 0 }}
           className="fixed bottom-0 left-0 right-0 max-w-mobile mx-auto border-gray-200 px-4 py-3 flex justify-between text-white bg-black-trans backdrop-blur-3xl"
@@ -139,7 +137,6 @@ function ComposePostButton() {
     <>
       {show && (
         <motion.button
-          initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           exit={{ scale: 0 }}
           className="origin-bottom-right rounded-full bg-pri fixed left-[calc(50dvw+calc(var(--mobile)/2))] translate-x-[calc(-100%-20px)] bottom-20 w-[70px] h-[70px]"

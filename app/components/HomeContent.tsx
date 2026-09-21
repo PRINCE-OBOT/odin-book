@@ -1,6 +1,6 @@
 "use client";
 
-import { useFollowingPosts, useForYouPosts } from "../hooks";
+import { useFollowingPosts, useForYouPosts } from "../hooks-server";
 import type { PostProps } from "./PostsCarousel";
 
 import { PostsCarousel } from "./PostsCarousel";
@@ -21,8 +21,8 @@ export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
     <div className="flex flex-col h-dvh bg-background pt-30">
       <PostsCarousel
         postCategory={[
-          { fn: useForYouPosts, page: "forYou", data: forYouPosts },
-          { fn: useFollowingPosts, page: "following", data: followingPosts }
+          { fn: useForYouPosts, page: "forYou" },
+          { fn: useFollowingPosts, page: "following" }
         ]}
         emblaRef={emblaRef}
       />

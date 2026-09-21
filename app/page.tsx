@@ -1,7 +1,7 @@
 import { HomeContent } from "./components/HomeContent";
 
 export const obj = {
-  id: "",
+  id: "0",
   caption: `This is the day i will say to you, move on bro
   \nAnd I mean it`,
   author: {
@@ -13,7 +13,36 @@ export const obj = {
   authorId: "",
   mediaUrl: "/shoe_belt_trouser.jpg",
   mediaType: "",
-  comments: [],
+  comments: [
+    {
+      id: "cmuba8lgg0001xbvn4hug19v3",
+      content: "Test comment",
+      authorId: "user-id",
+      postId: "cmuba8lg70000xbvnsew0266l",
+      createdAt: "2026-09-21T13:30:05.344Z"
+    },
+    {
+      id: "cmuba8lgg0001xbvn4hug19v",
+      content: "Test comment",
+      authorId: "user-id",
+      postId: "cmuba8lg70000xbvnsew0266l",
+      createdAt: "2026-09-21T13:30:05.344Z"
+    },
+    {
+      id: "cmuba8lgg0001xbvn4hug19",
+      content: "Test comment",
+      authorId: "user-id",
+      postId: "cmuba8lg70000xbvnsew0266l",
+      createdAt: "2026-09-21T13:30:05.344Z"
+    },
+    {
+      id: "cmuba8lgg0001xbvn4hug1",
+      content: "Test comment",
+      authorId: "user-id",
+      postId: "cmuba8lg70000xbvnsew0266l",
+      createdAt: "2026-09-21T13:30:05.344Z"
+    }
+  ],
   bookmarks: [],
   likes: [],
   _count: {
@@ -25,7 +54,7 @@ export const obj = {
 };
 
 export const obj2 = {
-  id: "",
+  id: "1",
   caption: `This is the day i will say to you, move on bro
 And I mean it`,
   author: {
@@ -49,10 +78,5 @@ And I mean it`,
 };
 
 export default async function Home() {
-  const forYouPosts = [obj, obj2, obj2, obj2];
-  const followingPosts = [obj, obj];
-
-  return (
-    <HomeContent forYouPosts={forYouPosts} followingPosts={followingPosts} />
-  );
+  return <HomeContent />;
 }

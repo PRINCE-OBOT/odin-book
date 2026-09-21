@@ -84,22 +84,10 @@ export async function getPost(_prevState: null, postId: string) {
           }
         },
         // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-        comments: {
-          where: { authorId },
-          select: { id: true }
-        },
-        likes: {
-          where: { authorId },
-          select: { id: true }
-        },
-        reposts: {
-          where: { authorId },
-          select: { id: true }
-        },
-        bookmarks: {
-          where: { authorId },
-          select: { id: true }
-        },
+        comments: true,
+        likes: true,
+        reposts: true,
+        bookmarks: true,
         author: true
       }
     });

@@ -1,10 +1,9 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getCurrentPage, local, odinBook, postKeys } from "@/app/utils/helper";
+"use client";
 
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState } from "react";
-import { getFollowingPosts, getPost, getPosts } from "./lib/actions/post";
-import { Post, ScrollHistory } from "./utils/type";
+import { getCurrentPage, local, odinBook } from "@/app/utils/helper";
+import { ScrollHistory } from "./utils/type";
 
 export function useScrollDisplay({ homePage }: { homePage: string }) {
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -105,76 +104,12 @@ export function useScrollHistory({ homePage }: { homePage: ScrollHistory }) {
   }, [currentPage]);
 }
 
-export function useForYouPosts() {
-  return useQuery({
-    queryKey: postKeys.forYou(),
+export function useLockScroll() {
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
 
-    queryFn: async () => {
-      const response = await getPosts(null);
-
-      if (!response.success) {
-        throw new Error(response.error);
-      }
-
-      return response.posts;
-    }
-  });
-}
-
-export function useFollowingPosts() {
-  return useQuery({
-    queryKey: postKeys.following(),
-
-    queryFn: async () => {
-      const response = await getFollowingPosts(null);
-
-      if (!response.success) {
-        throw new Error(response.error);
-      }
-
-      return response.posts;
-    }
-  });
-}
-
-export function usePosts() {
-  return useQuery({
-    queryKey: postKeys.myPosts(),
-
-    queryFn: async () => {
-      const response = await getPosts(null);
-
-      if (!response.success) {
-        throw new Error(response.error);
-      }
-
-      return response.posts;
-    }
-  });
-}
-
-export function usePost(postId: string, previousPage: "forYou" | "following") {
-  const queryClient = useQueryClient();
-
-  return useQuery({
-    queryKey: postKeys.detail({ postId, previousPage }),
-
-    queryFn: async () => {
-      const response = await getPost(null, postId);
-
-      if (!response.success) {
-        throw new Error(response.error);
-      }
-
-      return response.post;
-    },
-
-    placeholderData: () => {
-      const page = postKeys[previousPage]();
-
-      const posts = queryClient.getQueryData<Post[]>(page);
-
-      return posts?.find((post) => post.id === postId);
-    }
-  });
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, []);
 }

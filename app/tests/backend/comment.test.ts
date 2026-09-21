@@ -53,6 +53,7 @@ describe("Comment", () => {
     const res = await getPost(null, postId);
 
     // Assert
+    console.log(res.post)
     expect(res?.success).toBeTruthy();
     expect(res?.post?._count?.comments).toBe(1);
     expect(res?.post?.comments)?.toHaveLength(1);

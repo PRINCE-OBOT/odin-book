@@ -2,6 +2,7 @@
 
 :root {
   --faint: lab(47.61% 0.03 -1.25);
+  --faint-lg: lab(47.61% 0.03 -1.25 / 0.353);
   --white-trans: rgb(255, 255, 255, 0.1);
   --black-trans: rgba(7, 1, 1, 0.6);
   --background: #ffffff;
@@ -21,6 +22,7 @@
 
 @theme inline {
   --color-pri: var(--pri);
+  --color-faint-lg: var(--faint-lg);
   --color-faint: var(--faint);
   --color-white-trans: var(--white-trans);
   --color-black-trans: var(--black-trans);

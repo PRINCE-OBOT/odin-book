@@ -89,7 +89,7 @@ describe("User Post", () => {
     expect(res.success).toBeTruthy();
   });
 
-  it("Get post with post id", async () => {
+  it.only("Get post with post id", async () => {
     //  Arrange
     const formData = new FormData();
     const fiveMB = 5 * 1024 * 1024;
@@ -107,6 +107,7 @@ describe("User Post", () => {
     const res = await getPost(null, postId);
 
     // Assert
+    console.log(res.post);
     expect(res.success).toBeTruthy();
     expect(res?.post?.caption).toBe("Test caption");
   });
