@@ -193,12 +193,10 @@ export function ProfileImg({ profileImgUrl }: ProfileImgProps) {
 
 interface PostActionButtonProps {
   children: React.ReactNode;
+  onClick: () => void;
 }
 
-export function PostActionButton({
-  children,
-  onClick
-}: PostActionButtonProps) {
+export function PostActionButton({ children, onClick }: PostActionButtonProps) {
   return (
     <button
       onClick={() => onClick()}

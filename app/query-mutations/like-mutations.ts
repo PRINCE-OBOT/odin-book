@@ -11,9 +11,11 @@ export function usePostLikeMutation(
   const queryClient = useQueryClient();
 
   return useMutation({
-    // mutationFn: () => likePost(postId),
     mutationFn: async () => {
-      const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
+      return new Promise((res, rej) => {
+        res("");
+      });
+      // const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
 
       /* 
       Whether a post is like from the post detail or in the post list card
@@ -25,32 +27,32 @@ export function usePostLikeMutation(
       but the post list is always available, so it handles it
       */
 
-      if (!posts) return;
+      // if (!posts) return;
 
-      const post = posts.find((post) => post.id === postId);
+      // const post = posts.find((post) => post.id === postId);
 
-      if (!post) return;
+      // if (!post) return;
 
-      if (post.likes.length > 0) {
-        const response = await undoPostLike(null, postId);
+      // if (post.likes.length > 0) {
+      //   const response = await undoPostLike(null, postId);
 
-        if (!response.success) {
-          throw new Error(response.error);
-        }
+      //   if (!response.success) {
+      //     throw new Error(response.error);
+      //   }
 
-        return response;
-      } else {
-        const response = await createPostLike(null, {
-          postId,
-          to_id: post.authorId
-        });
+      //   return response;
+      // } else {
+      //   const response = await createPostLike(null, {
+      //     postId,
+      //     to_id: post.authorId
+      //   });
 
-        if (!response.success) {
-          throw new Error(response?.error);
-        }
+      //   if (!response.success) {
+      //     throw new Error(response?.error);
+      //   }
 
-        return response;
-      }
+      //   return response;
+      // }
     },
 
     onMutate: async () => {

@@ -5,6 +5,7 @@ import type { Post, PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import Link from "next/link";
 import { usePostLikeMutation } from "../query-mutations/like-mutations";
+import { AnimatePresence, motion } from "motion/react";
 
 const postActionButtonSize = 14;
 
@@ -28,17 +29,22 @@ export interface PostProps {
 
 interface PostCardProps {
   post: Post;
-  page: string;
+  page: "forYou" | "following";
 }
 
 function PostCard({ post, page }: PostCardProps) {
   if (!post) return;
-  
+
   const postLikeMutation = usePostLikeMutation(post?.id, page);
 
+  const liked = post.likes.length > 0;
   return (
     <div className="flex flex-1 gap-x-2 p-2">
-      <ProfileImg profileImgUrl={post?.author?.profileImgUrl} />
+      {post.author?.profileImgUrl ? (
+        <ProfileImg profileImgUrl={post.author.profileImgUrl} />
+      ) : (
+        ""
+      )}
 
       {/* 
       `max-w-fit` allow the container to shrink extremely, thus enabling it content to have the ellipsis, 
@@ -78,11 +84,37 @@ function PostCard({ post, page }: PostCardProps) {
           </PostActionButton>
 
           <PostActionButton onClick={() => postLikeMutation.mutate()}>
-            <Heart
-              size={postActionButtonSize}
-              className={`${post.likes.length > 0 ? "fill-red-500" : "fill-black"}`}
-            />
-            <div>{post._count.likes}</div>
+            <motion.div
+              key={liked ? "liked" : "unliked"} // key is important to retrigger
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1.1 }}
+              whileTap={{ scale: 0.8 }}
+              transition={{
+                type: "spring",
+                stiffness: 500,
+                damping: 15,
+                duration: 0.01
+              }}
+            >
+              <Heart
+                size={postActionButtonSize}
+                className={`${liked ? "fill-like stroke-like" : "fill-transparent"}`}
+              />
+            </motion.div>
+            <div className="relative h-5 w-8 overflow-hidden">
+              <AnimatePresence mode="popLayout">
+                <motion.span
+                  key={post._count.likes}
+                  initial={{ y: liked ? 10 : -10, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: liked ? -10 : 10, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className={`absolute left-0 ${liked && "text-like"}`}
+                >
+                  {post._count.likes}
+                </motion.span>
+              </AnimatePresence>
+            </div>
           </PostActionButton>
 
           <PostActionButton>

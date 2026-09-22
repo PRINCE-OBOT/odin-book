@@ -14,6 +14,7 @@
   --warning: yellow;
   --success-bg: #94cd93;
   --success-fg: #0d5d01;
+  --like: #ff3401;
 
   --sz-sm: 40px;
 
@@ -24,6 +25,7 @@
   --color-pri: var(--pri);
   --color-faint-lg: var(--faint-lg);
   --color-faint: var(--faint);
+  --color-like: var(--like);
   --color-white-trans: var(--white-trans);
   --color-black-trans: var(--black-trans);
   --color-success-bg: var(--pri);

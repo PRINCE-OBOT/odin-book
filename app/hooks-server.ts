@@ -17,13 +17,11 @@ export function useForYouPosts() {
       // }
 
       // return response.posts;
-      console.log("postKeys.forYou", postKeys.forYou());
-      return [obj, obj2];
-      // return new Promise((res, rej) => {
-      //   setTimeout(() => {
-      //     res([obj, obj2]);
-      //   }, 1000);
-      // });
+      return new Promise((res, rej) => {
+        setTimeout(() => {
+          res([obj, obj2]);
+        }, 1000);
+      });
     }
   });
 }
