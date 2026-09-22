@@ -1,9 +1,10 @@
 "use client";
 
 import { Period, PostActionButton, ProfileImg } from "./Ui";
-import type { PostsCarouselProps } from "../utils/type";
+import type { Post, PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import Link from "next/link";
+import { usePostLikeMutation } from "../query-mutations/like-mutations";
 
 const postActionButtonSize = 14;
 
@@ -26,14 +27,18 @@ export interface PostProps {
 }
 
 interface PostCardProps {
-  post: PostProps;
+  post: Post;
   page: string;
 }
 
 function PostCard({ post, page }: PostCardProps) {
+  if (!post) return;
+  
+  const postLikeMutation = usePostLikeMutation(post?.id, page);
+
   return (
     <div className="flex flex-1 gap-x-2 p-2">
-      <ProfileImg profileImgUrl={post.author.profileImgUrl} />
+      <ProfileImg profileImgUrl={post?.author?.profileImgUrl} />
 
       {/* 
       `max-w-fit` allow the container to shrink extremely, thus enabling it content to have the ellipsis, 
@@ -43,10 +48,10 @@ function PostCard({ post, page }: PostCardProps) {
         <Link href={`/posts/${post.id}?previousPage=${page}`}>
           <div className="flex gap-x-2 text-gray-400 max-w-fit ">
             <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
-              {post.author.name}
+              {post?.author?.name}
             </div>
             <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
-              {post.author.username}
+              {post?.author?.username}
             </div>
             <Period />
             <div className="text-nowrap">{post.createdAt.getMonth()} Aug</div>
@@ -72,8 +77,11 @@ function PostCard({ post, page }: PostCardProps) {
             <div>{post._count.reposts}</div>
           </PostActionButton>
 
-          <PostActionButton>
-            <Heart size={postActionButtonSize} />
+          <PostActionButton onClick={() => postLikeMutation.mutate()}>
+            <Heart
+              size={postActionButtonSize}
+              className={`${post.likes.length > 0 ? "fill-red-500" : "fill-black"}`}
+            />
             <div>{post._count.likes}</div>
           </PostActionButton>
 

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { postKeys } from "@/app/utils/helper";
+import { getCurrentPage, postKeys } from "@/app/utils/helper";
 
 import { getFollowingPosts, getPost, getPosts } from "./lib/actions/post";
 import { obj, obj2 } from "./page";
@@ -17,11 +17,13 @@ export function useForYouPosts() {
       // }
 
       // return response.posts;
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          res([obj, obj2]);
-        }, 1000);
-      });
+      console.log("postKeys.forYou", postKeys.forYou());
+      return [obj, obj2];
+      // return new Promise((res, rej) => {
+      //   setTimeout(() => {
+      //     res([obj, obj2]);
+      //   }, 1000);
+      // });
     }
   });
 }
@@ -85,12 +87,13 @@ export function usePost(postId: string, previousPage: "forYou" | "following") {
     },
 
     placeholderData: () => {
-      const page = postKeys[previousPage]();
+      const page = postKeys[previousPage || getCurrentPage()]();
 
       const posts = queryClient.getQueryData<Post[]>(page);
     //   console.log(page);
-    //   console.log(posts);
+      console.log(posts, postId);
       return posts?.find((post) => post.id === postId);
     }
   });
 }
+

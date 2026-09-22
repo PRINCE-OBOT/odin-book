@@ -122,7 +122,7 @@ function CommentCard({ data }) {
 
 function CommentList({ data }) {
   return (
-    <div className=" border-y-[0.1px] border-y-faint-lg">
+    <div className=" border-y-[0.1px] border-y-faint-lg pt-1">
       {data.comments.map((comment) => (
         <CommentCard data={data} key={comment.id} />
       ))}
@@ -175,7 +175,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
           alt=""
         />
 
-        <div className="flex justify-between lg:max-w-[500px]">
+        <div className="flex justify-between lg:max-w-[500px] pb-1">
           <PostActionButton>
             <MessageCircle size={postActionButtonSize} />
             <div>{data?._count?.comments}</div>

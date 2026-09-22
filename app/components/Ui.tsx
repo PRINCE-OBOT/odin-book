@@ -195,9 +195,15 @@ interface PostActionButtonProps {
   children: React.ReactNode;
 }
 
-export function PostActionButton({ children }: PostActionButtonProps) {
+export function PostActionButton({
+  children,
+  onClick
+}: PostActionButtonProps) {
   return (
-    <button className="flex flex-1 items-center gap-x-1 text-post-action">
+    <button
+      onClick={() => onClick()}
+      className="flex flex-1 items-center gap-x-1 text-post-action"
+    >
       {children}
     </button>
   );

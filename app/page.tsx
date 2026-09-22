@@ -44,7 +44,7 @@ export const obj = {
     }
   ],
   bookmarks: [],
-  likes: [],
+  likes: [{ id: crypto.randomUUID() }],
   _count: {
     comments: 1,
     likes: 1,

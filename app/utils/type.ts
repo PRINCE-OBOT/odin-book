@@ -49,10 +49,9 @@ export interface Bookmark {
 
 export interface PostLike {
   id: string;
-  authorId: string;
-  postId: string;
-  likeCount: number;
-  createdAt: Date;
+  authorId?: string;
+  postId?: string;
+  createdAt?: Date;
 }
 
 export interface Comment {
