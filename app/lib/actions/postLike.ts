@@ -6,7 +6,7 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 
-export type PostLikeState = {};
+export type PostLikeState = { success: boolean; error?: string };
 
 interface Data {
   postId: string;
@@ -25,12 +25,21 @@ export async function createPostLike(
   const userId = session.user.id as string;
 
   try {
-    const postLike = await prisma.postLike.create({
-      data: {
-        authorId: userId,
-        postId
+    const isPostLike = await prisma.postLike.findMany({
+      where: {
+        authorId: userId
       }
     });
+
+    let postLike;
+    if (isPostLike.length < 1) {
+      postLike = await prisma.postLike.create({
+        data: {
+          authorId: userId,
+          postId
+        }
+      });
+    }
 
     updateTag(`postLike-${userId}`);
 
@@ -97,11 +106,19 @@ export async function undoPostLike(_prevState: null, postLikeId: string) {
   }
 
   try {
-    await prisma.postLike.delete({
+    const isPostLike = await prisma.postLike.findMany({
       where: {
         id: postLikeId
       }
     });
+
+    if (isPostLike) {
+      await prisma.postLike.delete({
+        where: {
+          id: postLikeId
+        }
+      });
+    }
 
     updateTag(`postLike-${session.user.id}`);
 
@@ -113,7 +130,4 @@ export async function undoPostLike(_prevState: null, postLikeId: string) {
       error: "Failed to undo postLike."
     };
   }
-}
-export function createFollow(arg0: null, arg1: { followingId: string }) {
-  throw new Error("Function not implemented.");
 }
