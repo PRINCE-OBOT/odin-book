@@ -5,7 +5,7 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 
-export type RepostState = {};
+export type RepostState = { success: boolean; error?: string };
 
 export async function createRepost(
   _prevState: null,
@@ -16,17 +16,31 @@ export async function createRepost(
     return { success: false, error: `${LOGGED_IN_MSG} to create a repost.` };
   }
 
-  const authorId = session.user.id as string;
+  const userId = session.user.id as string;
 
   try {
-    const repost = await prisma.repost.create({
-      data: {
-        authorId,
-        postId
-      }
-    });
+    const where = {
+      AND: [
+        {
+          postId,
+          authorId: userId
+        }
+      ]
+    };
 
-    updateTag(`repost-${authorId}`);
+    const isRepost = await prisma.repost.findMany({ where });
+
+    let repost;
+    if (isRepost.length === 0) {
+      repost = await prisma.repost.create({
+        data: {
+          authorId: userId,
+          postId
+        }
+      });
+    }
+
+    updateTag(`repost-${userId}`);
 
     return { success: true, repost };
   } catch (error) {
@@ -103,11 +117,7 @@ export async function getReposts(_prevState: null) {
   }
 }
 
-export async function undoRepost(
-  _prevState: null,
-  repostId: string,
-  postId: string
-) {
+export async function undoRepost(_prevState: null, postId: string) {
   const session = await auth();
   if (!session?.user) {
     return {
@@ -116,12 +126,23 @@ export async function undoRepost(
     };
   }
 
+  const userId = session.user.id;
+
   try {
-    await prisma.repost.delete({
-      where: {
-        id: repostId
-      }
-    });
+    const where = {
+      AND: [
+        {
+          postId,
+          authorId: userId
+        }
+      ]
+    };
+
+    const isRepost = await prisma.repost.findMany({ where });
+
+    if (isRepost.length > 0) {
+      await prisma.repost.deleteMany({ where });
+    }
 
     updateTag(`reposts-${session.user.id}`);
 

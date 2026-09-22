@@ -4,8 +4,9 @@ import { Period, PostActionButton, ProfileImg } from "./Ui";
 import type { Post, PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import Link from "next/link";
-import { usePostLikeMutation } from "../query-mutations/like-mutations";
+import { usePostLikeMutation } from "../query-mutations/like-mutation";
 import { AnimatePresence, motion } from "motion/react";
+import { useRepostMutation } from "../query-mutations/repost-mutation";
 
 const postActionButtonSize = 14;
 
@@ -32,12 +33,51 @@ interface PostCardProps {
   page: "forYou" | "following";
 }
 
+function AnimateCount({ count, boolean }: { count: number; boolean: boolean }) {
+  return (
+    <AnimatePresence mode="popLayout">
+      <motion.span
+        key={count}
+        initial={{ y: boolean ? 10 : -10, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: boolean ? -10 : 10, opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        className={`absolute left-0`}
+      >
+        {count}
+      </motion.span>
+    </AnimatePresence>
+  );
+}
+
+function AnimateHeartSpring({ boolean, children }) {
+  return (
+    <motion.div
+      key={boolean ? "liked" : "unliked"}
+      initial={{ scale: 0.8 }}
+      animate={{ scale: 1.1 }}
+      whileTap={{ scale: 0.8 }}
+      transition={{
+        type: "spring",
+        stiffness: 400,
+        damping: 15,
+        duration: 0.01
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 function PostCard({ post, page }: PostCardProps) {
   if (!post) return;
 
   const postLikeMutation = usePostLikeMutation(post?.id, page);
+  const repostMutation = useRepostMutation(post?.id, page);
 
   const liked = post.likes.length > 0;
+  const reposted = post.reposts.length > 0;
+
   return (
     <div className="flex flex-1 gap-x-2 p-2">
       {post.author?.profileImgUrl ? (
@@ -73,51 +113,39 @@ function PostCard({ post, page }: PostCardProps) {
         </Link>
 
         <div className="flex justify-between lg:max-w-[500px]">
-          <PostActionButton>
+          <PostActionButton onClick={() => postLikeMutation.mutate()}>
             <MessageCircle size={postActionButtonSize} />
             <div>{post._count.comments}</div>
           </PostActionButton>
 
-          <PostActionButton>
-            <Repeat2 size={postActionButtonSize} />
-            <div>{post._count.reposts}</div>
+          <PostActionButton onClick={() => repostMutation.mutate()}>
+            <Repeat2
+              size={postActionButtonSize}
+              className={`${reposted ? "stroke-repost" : "fill-transparent"}`}
+            />
+            <div
+              className={`relative h-5 w-8 overflow-hidden ${reposted && "text-repost"}`}
+            >
+              <AnimateCount count={post._count.reposts} boolean={reposted} />
+            </div>
           </PostActionButton>
 
           <PostActionButton onClick={() => postLikeMutation.mutate()}>
-            <motion.div
-              key={liked ? "liked" : "unliked"} // key is important to retrigger
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1.1 }}
-              whileTap={{ scale: 0.8 }}
-              transition={{
-                type: "spring",
-                stiffness: 500,
-                damping: 15,
-                duration: 0.01
-              }}
-            >
+            <AnimateHeartSpring boolean={liked}>
               <Heart
                 size={postActionButtonSize}
                 className={`${liked ? "fill-like stroke-like" : "fill-transparent"}`}
               />
-            </motion.div>
-            <div className="relative h-5 w-8 overflow-hidden">
-              <AnimatePresence mode="popLayout">
-                <motion.span
-                  key={post._count.likes}
-                  initial={{ y: liked ? 10 : -10, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: liked ? -10 : 10, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className={`absolute left-0 ${liked && "text-like"}`}
-                >
-                  {post._count.likes}
-                </motion.span>
-              </AnimatePresence>
+            </AnimateHeartSpring>
+
+            <div
+              className={`relative h-5 w-8 overflow-hidden ${liked && "text-like"}`}
+            >
+              <AnimateCount count={post._count.likes} boolean={liked} />
             </div>
           </PostActionButton>
 
-          <PostActionButton>
+          <PostActionButton onClick={() => postLikeMutation.mutate()}>
             <Bookmark size={postActionButtonSize} />
             <div>{post._count.bookmarks}</div>
           </PostActionButton>

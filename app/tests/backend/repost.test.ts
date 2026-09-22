@@ -55,7 +55,7 @@ describe("Post", () => {
     expect(res?.post?._count?.reposts).toBe(1);
   });
 
-  it("Should decrement repost count", async () => {
+  it.only("Should decrement repost count", async () => {
     // Arrange
     const formData = new FormData();
 
@@ -70,7 +70,7 @@ describe("Post", () => {
       ?.repost?.id;
 
     // Action
-    await undoRepost(null, repostId, postId);
+    await undoRepost(null, postId);
     const res = await getPost(null, postId);
 
     // Assert

@@ -2,8 +2,7 @@ import { HomeContent } from "./components/HomeContent";
 
 export const obj = {
   id: "0",
-  caption: `This is the day i will say to you, move on bro
-  \nAnd I mean it`,
+  caption: `The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data\A company must carefully evaluate potential risks such as data breaches,`,
   author: {
     name: "Hon. Grokenolienu Bull",
     username: "hon._grokenolienu_bull",
@@ -45,6 +44,7 @@ export const obj = {
   ],
   bookmarks: [],
   likes: [{ id: crypto.randomUUID() }],
+  reposts: [{ id: crypto.randomUUID() }],
   _count: {
     comments: 1,
     likes: 1,
@@ -55,8 +55,7 @@ export const obj = {
 
 export const obj2 = {
   id: "1",
-  caption: `This is the day i will say to you, move on bro
-And I mean it`,
+  caption: `As a network administrator tasked with this evaluation`,
   author: {
     name: "Hon. Grokenolienu Bull",
     username: "hon._grokenolienu_bull",
@@ -68,7 +67,8 @@ And I mean it`,
   mediaType: "",
   comments: [],
   bookmarks: [],
-  likes: [],
+  likes: [{ id: crypto.randomUUID() }],
+  reposts: [{ id: crypto.randomUUID() }],
   _count: {
     comments: 1,
     likes: 1,
@@ -78,5 +78,5 @@ And I mean it`,
 };
 
 export default async function Home() {
-  return <HomeContent />;
+  return <HomeContent  />;
 }
