@@ -1,12 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { postKeys } from "@/app/utils/helper";
 import { Post } from "../utils/type";
-import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { createRepost, undoRepost } from "../lib/actions/repost";
 import { undoBookmark } from "../lib/actions/bookmark";
 
 // use this part to control the like and unlike of post
-export function useRepostMutation(
+export function useBookmarkMutation(
   postId: string,
   previousPage: "forYou" | "following"
 ) {
@@ -17,41 +16,31 @@ export function useRepostMutation(
       //   return new Promise((res, rej) => {
       //     res("");
       //   });
-      const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
+      // const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
 
-      /* 
-      Whether a post is like from the post detail or in the post list card
-      this post list manages how it is been updated in the db
+      // if (!posts) return;
 
-      not including post detail, because in some case 
-      the post may not be open thus the query key will not be provided to use to check the condition of the post whether to like or unlike
+      // const post = posts.find((post) => post.id === postId);
 
-      but the post list is always available, so it handles it
-      */
+      // if (!post) return;
 
-        if (!posts) return;
+      // if (post.bookmarks.length > 0) {
+      //   const response = await undoBookmark(null, postId);
 
-        const post = posts.find((post) => post.id === postId);
+      //   if (!response.success) {
+      //     throw new Error(response.error);
+      //   }
 
-        if (!post) return;
+      //   return response;
+      // } else {
+      //   const response = await createRepost(null, postId);
 
-        if (post.bookmarks.length > 0) {
-          const response = await undoBookmark(null, postId);
+      //   if (!response.success) {
+      //     throw new Error(response?.error);
+      //   }
 
-          if (!response.success) {
-            throw new Error(response.error);
-          }
-
-          return response;
-        } else {
-          const response = await createRepost(null, postId);
-
-          if (!response.success) {
-            throw new Error(response?.error);
-          }
-
-          return response;
-        }
+      //   return response;
+      // }
     },
 
     onMutate: async () => {
@@ -83,7 +72,7 @@ export function useRepostMutation(
             ...old,
             _count: {
               ...old._count,
-              reposts: old._count.reposts + 1
+              bookmarks: old._count.bookmarks + 1
             }
           };
         }
@@ -155,4 +144,3 @@ export function useRepostMutation(
     }
   });
 }
-

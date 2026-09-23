@@ -8,30 +8,23 @@ import { usePostLikeMutation } from "../query-mutations/like-mutation";
 import { AnimatePresence, motion } from "motion/react";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useEffect, useState } from "react";
+import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 
 const postActionButtonSize = 14;
-
-export interface PostProps {
-  id: string;
-  author: {
-    profileImgUrl: string;
-    username: string;
-    name: string;
-  };
-  createdAt: Date;
-  caption: string;
-  mediaUrl: string | null;
-  _count: {
-    comments: number;
-    reposts: number;
-    likes: number;
-    bookmarks: number;
-  };
-}
 
 interface PostCardProps {
   post: Post;
   page: "forYou" | "following";
+}
+
+function AnimateCountWrap({ boolean, style, children }) {
+  return (
+    <div
+      className={`relative flex items-center h-5 w-8 overflow-hidden ${boolean && style}`}
+    >
+      {children}
+    </div>
+  );
 }
 
 function AnimateCount({ count, boolean }: { count: number; boolean: boolean }) {
@@ -70,87 +63,128 @@ function AnimateHeartSpring({ boolean, children }) {
   );
 }
 
-function PostCard({ post, page }: PostCardProps) {
-  if (!post) return;
-
-  const postLikeMutation = usePostLikeMutation(post?.id, page);
-  const repostMutation = useRepostMutation(post?.id, page);
-
+function PostCardFooter({
+  post,
+  postLikeMutation,
+  repostMutation,
+  bookmarkMutation
+}) {
   const liked = post.likes.length > 0;
   const reposted = post.reposts.length > 0;
+  const bookmarked = post.bookmarks.length > 0;
 
   return (
-    <div className="flex flex-1 gap-x-2 p-2">
+    <div className="flex justify-between lg:max-w-125">
+      <PostActionButton onClick={() => postLikeMutation.mutate()}>
+        <MessageCircle size={postActionButtonSize} />
+        <div>{post._count.comments}</div>
+      </PostActionButton>
+
+      <PostActionButton onClick={() => repostMutation.mutate()}>
+        <Repeat2
+          size={postActionButtonSize}
+          className={`${reposted ? "stroke-repost" : "fill-transparent"}`}
+        />
+        <AnimateCountWrap boolean={reposted} style="text-repost">
+          <AnimateCount count={post._count.reposts} boolean={reposted} />
+        </AnimateCountWrap>
+      </PostActionButton>
+
+      <PostActionButton onClick={() => postLikeMutation.mutate()}>
+        <AnimateHeartSpring boolean={liked}>
+          <Heart
+            size={postActionButtonSize}
+            className={`${liked ? "fill-like stroke-like" : "fill-transparent"}`}
+          />
+        </AnimateHeartSpring>
+
+        <AnimateCountWrap boolean={liked} style="text-like">
+          <AnimateCount count={post._count.likes} boolean={liked} />
+        </AnimateCountWrap>
+      </PostActionButton>
+
+      <PostActionButton onClick={() => bookmarkMutation.mutate()}>
+        <Bookmark
+          size={postActionButtonSize}
+          className={`${bookmarked ? "stroke-pri fill-pri" : "fill-none"}`}
+        />
+        <AnimateCountWrap boolean={bookmarked} style="text-pri">
+          <AnimateCount count={post._count.bookmarks} boolean={bookmarked} />
+        </AnimateCountWrap>
+      </PostActionButton>
+    </div>
+  );
+}
+
+function PostCardHeader({ post }) {
+  {
+    /* 
+      `max-w-fit` allow the container to shrink extremely, thus enabling it content to have the ellipsis, 
+      unlike self-start, that does not assure the container it can be shrink lower than it content size
+      */
+  }
+  return (
+    <div className="flex gap-x-2 text-gray-400 max-w-fit ">
+      <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
+        {post?.author?.name}
+      </div>
+      <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
+        {post?.author?.username}
+      </div>
+      <Period />
+      <div className="text-nowrap">{post.createdAt.getMonth()} Aug</div>
+    </div>
+  );
+}
+
+function PostCardMain({ post, page }) {
+  return (
+    <Link href={`/posts/${post.id}?previousPage=${page}`}>
+      <PostCardHeader post={post} page={page} />
+
+      <div className="whitespace-pre-wrap text-sm">{post.caption}</div>
+
+      <img
+        className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
+        src={`${post.mediaUrl}`}
+        alt=""
+      />
+    </Link>
+  );
+}
+
+function PostCardProfile({ post }) {
+  return (
+    <>
       {post.author?.profileImgUrl ? (
         <ProfileImg profileImgUrl={post.author.profileImgUrl} />
       ) : (
         ""
       )}
+    </>
+  );
+}
 
-      {/* 
-      `max-w-fit` allow the container to shrink extremely, thus enabling it content to have the ellipsis, 
-      unlike self-start, that does not assure the container it can be shrink lower than it content size
-      */}
+function PostCard({ post, page }: PostCardProps) {
+  if (!post) return;
+
+  const postLikeMutation = usePostLikeMutation(post?.id, page);
+  const repostMutation = useRepostMutation(post?.id, page);
+  const bookmarkMutation = useBookmarkMutation(post?.id, page);
+
+  return (
+    <div className="flex flex-1 gap-x-2 p-2">
+      <PostCardProfile post={post} />
+
       <div className="flex-1 flex flex-col gap-y-2">
-        <Link href={`/posts/${post.id}?previousPage=${page}`}>
-          <div className="flex gap-x-2 text-gray-400 max-w-fit ">
-            <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
-              {post?.author?.name}
-            </div>
-            <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
-              {post?.author?.username}
-            </div>
-            <Period />
-            <div className="text-nowrap">{post.createdAt.getMonth()} Aug</div>
-          </div>
+        <PostCardMain post={post} page={page} />
 
-          <div className="whitespace-pre-wrap text-sm">{post.caption}</div>
-
-          <img
-            className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
-            src={`${post.mediaUrl}`}
-            alt=""
-          />
-        </Link>
-
-        <div className="flex justify-between lg:max-w-[500px]">
-          <PostActionButton onClick={() => postLikeMutation.mutate()}>
-            <MessageCircle size={postActionButtonSize} />
-            <div>{post._count.comments}</div>
-          </PostActionButton>
-
-          <PostActionButton onClick={() => repostMutation.mutate()}>
-            <Repeat2
-              size={postActionButtonSize}
-              className={`${reposted ? "stroke-repost" : "fill-transparent"}`}
-            />
-            <div
-              className={`relative h-5 w-8 overflow-hidden ${reposted && "text-repost"}`}
-            >
-              <AnimateCount count={post._count.reposts} boolean={reposted} />
-            </div>
-          </PostActionButton>
-
-          <PostActionButton onClick={() => postLikeMutation.mutate()}>
-            <AnimateHeartSpring boolean={liked}>
-              <Heart
-                size={postActionButtonSize}
-                className={`${liked ? "fill-like stroke-like" : "fill-transparent"}`}
-              />
-            </AnimateHeartSpring>
-
-            <div
-              className={`relative h-5 w-8 overflow-hidden ${liked && "text-like"}`}
-            >
-              <AnimateCount count={post._count.likes} boolean={liked} />
-            </div>
-          </PostActionButton>
-
-          <PostActionButton onClick={() => postLikeMutation.mutate()}>
-            <Bookmark size={postActionButtonSize} />
-            <div>{post._count.bookmarks}</div>
-          </PostActionButton>
-        </div>
+        <PostCardFooter
+          post={post}
+          postLikeMutation={postLikeMutation}
+          repostMutation={repostMutation}
+          bookmarkMutation={bookmarkMutation}
+        />
       </div>
     </div>
   );
@@ -179,7 +213,7 @@ function PostList({ category, setIsPending }: PostListProps) {
 
 function PostListManager({ category, index, activeTab }) {
   const [isPending, setIsPending] = useState(true);
-  
+
   return (
     <>
       {activeTab === index ? (
