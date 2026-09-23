@@ -105,11 +105,7 @@ export async function getBookmarks(_prevState: null) {
   }
 }
 
-export async function undoBookmark(
-  _prevState: null,
-  bookmarkId: string,
-  postId: string
-) {
+export async function undoBookmark(_prevState: null, postId: string) {
   const session = await auth();
   if (!session?.user) {
     return {
@@ -118,12 +114,23 @@ export async function undoBookmark(
     };
   }
 
+  const userId = session.user.id;
+
   try {
-    await prisma.bookmark.delete({
-      where: {
-        id: bookmarkId
-      }
-    });
+    const where = {
+      AND: [
+        {
+          postId,
+          authorId: userId
+        }
+      ]
+    };
+
+    const isRepost = await prisma.bookmark.findMany({ where });
+
+    if (isRepost.length > 0) {
+      await prisma.bookmark.deleteMany({ where });
+    }
 
     updateTag(`bookmarks-${session.user.id}`);
 

@@ -4,8 +4,13 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { Repost } from "@/app/utils/type";
 
-export type RepostState = { success: boolean; error?: string };
+export type RepostState = {
+  success: boolean;
+  error?: string;
+  repost?: Repost | undefined;
+};
 
 export async function createRepost(
   _prevState: null,

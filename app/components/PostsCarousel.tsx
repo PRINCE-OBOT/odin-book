@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePostLikeMutation } from "../query-mutations/like-mutation";
 import { AnimatePresence, motion } from "motion/react";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
+import { useEffect, useState } from "react";
 
 const postActionButtonSize = 14;
 
@@ -159,9 +160,13 @@ interface PostListProps {
   category: { page: string; fn: () => { data: {} } };
 }
 
-function PostList({ category }: PostListProps) {
+function PostList({ category, setIsPending }: PostListProps) {
   // uncomment the below function to allow them make query to get their respective posts data
-  const { data } = category.fn();
+  const { isPending, data } = category.fn();
+
+  useEffect(() => {
+    setIsPending(isPending);
+  }, [isPending]);
 
   return (
     <div className="flex-1 flex flex-col gap-y-4">
@@ -172,15 +177,42 @@ function PostList({ category }: PostListProps) {
   );
 }
 
-export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
+function PostListManager({ category, index, activeTab }) {
+  const [isPending, setIsPending] = useState(true);
+
+  return (
+    <>
+      {activeTab === index ? (
+        <>
+          {isPending && <div>Skeleton</div>}
+          <PostList category={category} setIsPending={setIsPending} />
+        </>
+      ) : !isPending ? (
+        <PostList category={category} setIsPending={setIsPending} />
+      ) : (
+        <div>Skeleton</div>
+      )}
+    </>
+  );
+}
+
+export function PostsCarousel({
+  postCategory,
+  activeTab,
+  emblaRef
+}: PostsCarouselProps) {
   return (
     <div className="flex-1">
       <div className="py-2">
         <div className="embla__viewport" ref={emblaRef}>
           <div className="embla__container">
-            {postCategory.map((category, key) => (
-              <div className="embla__slide" key={key}>
-                <PostList category={category} />
+            {postCategory.map((category, index) => (
+              <div className="embla__slide" key={index}>
+                <PostListManager
+                  category={category}
+                  activeTab={activeTab}
+                  index={index}
+                />
               </div>
             ))}
           </div>
@@ -189,3 +221,13 @@ export function PostsCarousel({ postCategory, emblaRef }: PostsCarouselProps) {
     </div>
   );
 }
+
+/* 
+page render
+activeTab is 0
+during iteration check if activeTab is the index render the component 
+so for you content get render
+
+and for following the following skeleton get rendered
+
+*/

@@ -13,20 +13,7 @@ export function useRepostMutation(
 
   return useMutation({
     mutationFn: async () => {
-      //   return new Promise((res, rej) => {
-      //     res("");
-      //   });
       const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
-
-      /* 
-      Whether a post is like from the post detail or in the post list card
-      this post list manages how it is been updated in the db
-
-      not including post detail, because in some case 
-      the post may not be open thus the query key will not be provided to use to check the condition of the post whether to like or unlike
-
-      but the post list is always available, so it handles it
-      */
 
       //   if (!posts) return;
 
@@ -154,25 +141,3 @@ export function useRepostMutation(
     }
   });
 }
-/* 
-Handling quick 3 clicks by user Flow 
-
->> Current condition of post: Post has not been liked by you
-
-You click like
-mutateFn runs and get the post, sees [you have not like it] so it create a like
-set query runs adds a like
-
-mutateFn runs and get the post, sees [you have like it] so it undo the like
-set query runs unlike a like
-
-mutateFn runs and get the post, sees [you have not like it] so it create a like
-set query runs adds a like
-
->> Possible conflict, 
- if all "create a like" arrives before the second "undo the like"
- that means the last action to create a like was not consistent
-
- but that is not the problem, as long as the ui update immediately and the db, does not end up allow a user to create 2 likes, then 
- later updating the Ui with an undo like even though it was supposed to be liked, not a problem - and this may happen in rare cases
-*/

@@ -15,11 +15,12 @@ interface HomeContentProps {
 export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
   const homeEmblaContext = useContext(HomeEmblaContext);
   if (!homeEmblaContext) return;
-  const { emblaRef } = homeEmblaContext;
+  const { emblaRef, activeTab } = homeEmblaContext;
 
   return (
     <div className="flex flex-col h-dvh bg-background pt-30">
       <PostsCarousel
+        activeTab={activeTab}
         postCategory={[
           { fn: useForYouPosts, page: "forYou" },
           { fn: useFollowingPosts, page: "following" }

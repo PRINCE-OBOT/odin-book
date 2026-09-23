@@ -42,7 +42,7 @@ export const obj = {
       createdAt: "2026-09-21T13:30:05.344Z"
     }
   ],
-  bookmarks: [],
+  bookmarks: [{ id: crypto.randomUUID() }],
   likes: [{ id: crypto.randomUUID() }],
   reposts: [{ id: crypto.randomUUID() }],
   _count: {
