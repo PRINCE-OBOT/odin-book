@@ -5,6 +5,7 @@ import { prisma } from "../prisma";
 import { uploadToCloudinary } from "../cloudinary";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { AppError } from "../error";
 
 export type PostState = {};
 
@@ -14,44 +15,46 @@ export async function createPost(
 ): Promise<PostState> {
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: "You must be logged in to create a post." };
+    throw new AppError(`${LOGGED_IN_MSG} to create a post.`);
   }
 
   const caption = formData.get("caption");
   const media = formData.get("media");
 
-  if (caption || media) {
-    try {
-      const mediaUrl =
-        media instanceof File && media.size > 0
-          ? ((await uploadToCloudinary(media)) as { secure_url: string })
-              .secure_url
-          : null;
+  if (!caption || !media) {
+    throw new AppError("Caption or Media is required");
+  }
 
-      try {
-        const post = await prisma.post.create({
-          data: {
-            authorId: session.user.id as string,
-            caption: caption as string,
-            mediaUrl,
-            mediaType: (media as { type: string }).type
-          }
-        });
+  try {
+    const mediaUrl =
+      media instanceof File && media.size > 0
+        ? ((await uploadToCloudinary(media)) as { secure_url: string })
+            .secure_url
+        : null;
 
-        updateTag(`posts-${session.user.id}`);
-        updateTag("for-you-post");
-
-        return { success: true, post };
-      } catch (error) {
-        console.error("Error creating post:", error);
-        return { success: false, error: "Failed to create post." };
+    const post = await prisma.post.create({
+      data: {
+        authorId: session.user.id as string,
+        caption: caption as string,
+        mediaUrl,
+        mediaType: (media as { type: string }).type
       }
-    } catch (error) {
-      console.error("Error loading media:", error);
-      return { success: false, error: "Failed to load media to cloudinary." };
+    });
+
+    if (!post) {
+      throw new AppError("Failed to create post");
     }
-  } else {
-    return { success: false, error: "Caption or media is required." };
+
+    updateTag(`posts-${session.user.id}`);
+    updateTag("for-you-post");
+
+    return { success: true, post };
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -61,13 +64,8 @@ export async function getPost(_prevState: null, postId: string) {
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: "You must be logged in to get a post."
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get a post.`);
   }
-
-  const authorId = session.user.id as string;
 
   try {
     const post = await prisma.post.findUnique({
@@ -92,13 +90,17 @@ export async function getPost(_prevState: null, postId: string) {
       }
     });
 
+    if (!post) {
+      throw new AppError("Failed to get post");
+    }
+
     return { success: true, post };
   } catch (error) {
-    console.error("Failed getting post", error);
-    return {
-      success: false,
-      error: "Failed to get post."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -107,10 +109,7 @@ export async function getPosts(_prevState: null) {
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: "You must be logged in to get a posts."
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get posts.`);
   }
 
   cacheTag(`posts-${session.user.id}`);
@@ -157,11 +156,11 @@ export async function getPosts(_prevState: null) {
 
     return { success: true, posts };
   } catch (error) {
-    console.error("Failed getting posts", error);
-    return {
-      success: false,
-      error: "Failed to get posts."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting posts");
   }
 }
 
@@ -170,10 +169,7 @@ export async function getForYouPosts(_prevState: null) {
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: "You must be logged in to get for you posts."
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get for you posts.`);
   }
 
   cacheTag(`posts-${session.user.id}`);
@@ -229,11 +225,11 @@ export async function getForYouPosts(_prevState: null) {
 
     return { success: true, posts };
   } catch (error) {
-    console.error("Failed getting posts", error);
-    return {
-      success: false,
-      error: "Failed to get posts."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting for you posts");
   }
 }
 
@@ -242,9 +238,10 @@ export async function getFollowingPosts(_prevState: null) {
 
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to get following post.` };
+    throw new AppError(`${LOGGED_IN_MSG} to get following post.`);
   }
 
+  // todo- invalidate the below tag when a post action is performed
   cacheTag("following-post");
 
   const authorId = session.user.id;
@@ -302,11 +299,11 @@ export async function getFollowingPosts(_prevState: null) {
 
     return { success: true, posts };
   } catch (error) {
-    console.error("Failed getting following posts", error);
-    return {
-      success: false,
-      error: "Failed to get following posts."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting following posts");
   }
 }
 
@@ -317,77 +314,78 @@ export async function updatePost(
 ): Promise<PostState> {
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: "You must be logged in to update a post." };
+    throw new AppError("You must be logged in to update a post.");
   }
 
   const caption = formData.get("caption");
   const media = formData.get("media");
 
-  if (caption || media) {
-    try {
-      const mediaUrl =
-        media instanceof File && media.size > 0
-          ? ((await uploadToCloudinary(media)) as { secure_url: string })
-              .secure_url
-          : null;
+  if (!caption || !media) throw new AppError("Failed to delete bookmark");
 
-      try {
-        const post = await prisma.post.update({
-          where: { id: postId },
-          data: {
-            authorId: session.user.id as string,
-            caption: caption as string,
-            mediaUrl,
-            mediaType: (media as { type: string }).type
-          }
-        });
+  try {
+    const mediaUrl =
+      media instanceof File && media.size > 0
+        ? ((await uploadToCloudinary(media)) as { secure_url: string })
+            .secure_url
+        : null;
 
-        // render fresh posts from `getPosts`
-        updateTag(`posts-${session.user.id}`);
-
-        // render fresh post from `getPost`
-        updateTag(`post-${postId}`);
-        updateTag("for-you-post");
-
-        return { success: true, post };
-      } catch (error) {
-        console.error("Error updating post:", error);
-        return { success: false, error: "Failed to update post." };
+    const post = await prisma.post.update({
+      where: { id: postId },
+      data: {
+        authorId: session.user.id as string,
+        caption: caption as string,
+        mediaUrl,
+        mediaType: (media as { type: string }).type
       }
-    } catch (error) {
-      console.error("Error loading media:", error);
-      return { success: false, error: "Failed to load media to cloudinary." };
+    });
+
+    if (!post) {
+      throw new AppError("Failed to update the post");
     }
-  } else {
-    return { success: false, error: "Caption or media is required." };
+
+    // render fresh posts from `getPosts`
+    updateTag(`posts-${session.user.id}`);
+
+    // render fresh post from `getPost`
+    updateTag(`post-${postId}`);
+    updateTag("for-you-post");
+
+    return { success: true, post };
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while updating post");
   }
 }
 
 export async function deletePost(_prevState: null, postId: string) {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: "You must be logged in to delete a post."
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get a delete a post.`);
   }
 
   try {
-    await prisma.post.delete({
+    const post = await prisma.post.delete({
       where: {
         id: postId
       }
     });
+
+    if (!post) {
+      throw new AppError("Failed to delete post");
+    }
 
     updateTag(`posts-${session.user.id}`);
     updateTag("for-you-post");
 
     return { success: true };
   } catch (error) {
-    console.error("Failed deleting post", error);
-    return {
-      success: false,
-      error: "Failed to deleting post."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while deleting post");
   }
 }

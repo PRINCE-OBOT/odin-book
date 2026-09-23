@@ -49,7 +49,7 @@ export async function createRepost(
 
     return { success: true, repost };
   } catch (error) {
-    console.error("Error creating repost:", error);
+    throw new Error("Error creating repost:", error);
     return { success: false, error: "Failed to create repost." };
   }
 }
@@ -78,7 +78,7 @@ export async function getRepost(_prevState: null, repostId: string) {
 
     return { success: true, repost };
   } catch (error) {
-    console.error("Failed getting repost", error);
+    throw new Error("Failed getting repost", error);
     return {
       success: false,
       error: "Failed to get repost."
@@ -114,7 +114,7 @@ export async function getReposts(_prevState: null) {
 
     return { success: true, reposts };
   } catch (error) {
-    console.error("Failed getting reposts", error);
+    throw new Error("Failed getting reposts", error);
     return {
       success: false,
       error: "Failed to get reposts."
@@ -153,7 +153,7 @@ export async function undoRepost(_prevState: null, postId: string) {
 
     return { success: true };
   } catch (error) {
-    console.error("Failed deleting repost", error);
+    throw new Error("Failed deleting repost", error);
     return {
       success: false,
       error: "Failed to deleting repost."

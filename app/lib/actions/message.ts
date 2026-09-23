@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { AppError } from "../error";
 
 export type FollowState = {};
 
@@ -14,7 +15,7 @@ export async function createMessage(
 ): Promise<FollowState> {
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to create message.` };
+    throw new AppError(`${LOGGED_IN_MSG} to create message.`);
   }
 
   const senderId = session.user.id as string;
@@ -28,12 +29,19 @@ export async function createMessage(
       }
     });
 
+    if (!message) {
+      throw new AppError("Failed to create message");
+    }
+
     updateTag(`messages-${conversationId}`);
 
     return { success: true, message };
   } catch (error) {
-    console.error("Error creating message:", error);
-    return { success: false, error: "Failed to create message." };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -43,7 +51,7 @@ export async function getMessages(_prevState: null, conversationId: string) {
 
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to get messages.` };
+    throw new AppError(`${LOGGED_IN_MSG} to get messages.`);
   }
 
   try {
@@ -58,11 +66,11 @@ export async function getMessages(_prevState: null, conversationId: string) {
 
     return { success: true, messages };
   } catch (error) {
-    console.error("Failed getting messages", error);
-    return {
-      success: false,
-      error: "Failed to get messages."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -73,24 +81,28 @@ export async function deleteMessage(
 ) {
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to delete message.` };
+    throw new AppError(`${LOGGED_IN_MSG} to delete message.`);
   }
 
   try {
-    await prisma.message.delete({
+    const message = await prisma.message.delete({
       where: {
         id: messageId
       }
     });
 
+    if (!message) {
+      throw new AppError("Failed to delete bookmark");
+    }
+
     updateTag(`messages-${conversationId}`);
 
     return { success: true };
   } catch (error) {
-    console.error("Failed message comment", error);
-    return {
-      success: false,
-      error: "Failed to message comment."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }

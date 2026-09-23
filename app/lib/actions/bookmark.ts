@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { AppError } from "../error";
 
 export type RepostState = {};
 
@@ -13,7 +14,7 @@ export async function createBookmark(
 ): Promise<RepostState> {
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to create a bookmark.` };
+    throw new AppError(`${LOGGED_IN_MSG} to create a bookmark.`);
   }
 
   const authorId = session.user.id as string;
@@ -28,10 +29,17 @@ export async function createBookmark(
 
     updateTag(`bookmarks-${authorId}`);
 
+    if (!bookmark) {
+      throw new AppError(`Failed to create bookmark.`);
+    }
+
     return { success: true, bookmark };
   } catch (error) {
-    console.error("Error creating bookmark:", error);
-    return { success: false, error: "Failed to create bookmark." };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -41,10 +49,7 @@ export async function getBookmark(_prevState: null, bookmarkId: string) {
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to get a bookmark.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get a bookmark.`);
   }
 
   try {
@@ -57,13 +62,17 @@ export async function getBookmark(_prevState: null, bookmarkId: string) {
       }
     });
 
+    if (!bookmark) {
+      throw new AppError("Failed to get bookmark");
+    }
+
     return { success: true, bookmark };
   } catch (error) {
-    console.error("Failed getting bookmark", error);
-    return {
-      success: false,
-      error: "Failed to get bookmark."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting bookmark");
   }
 }
 
@@ -72,10 +81,7 @@ export async function getBookmarks(_prevState: null) {
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to get bookmarks.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get a bookmarks.`);
   }
 
   const authorId = session.user.id;
@@ -97,21 +103,18 @@ export async function getBookmarks(_prevState: null) {
 
     return { success: true, bookmarks };
   } catch (error) {
-    console.error("Failed getting bookmarks", error);
-    return {
-      success: false,
-      error: "Failed to get bookmarks."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
 export async function undoBookmark(_prevState: null, postId: string) {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to delete a bookmark.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to undo bookmark.`);
   }
 
   const userId = session.user.id;
@@ -128,18 +131,20 @@ export async function undoBookmark(_prevState: null, postId: string) {
 
     const isRepost = await prisma.bookmark.findMany({ where });
 
-    if (isRepost.length > 0) {
-      await prisma.bookmark.deleteMany({ where });
+    if (isRepost.length === 0) {
+      throw new AppError(`Could not find bookmark to undo.`);
     }
+
+    await prisma.bookmark.deleteMany({ where });
 
     updateTag(`bookmarks-${session.user.id}`);
 
     return { success: true };
   } catch (error) {
-    console.error("Failed deleting bookmark", error);
-    return {
-      success: false,
-      error: "Failed to deleting bookmark."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }

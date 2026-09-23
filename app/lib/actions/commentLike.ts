@@ -5,6 +5,7 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
+import { AppError } from "../error";
 
 export type CommentLikeState = {};
 
@@ -20,7 +21,7 @@ export async function createCommentLike(
 ): Promise<CommentLikeState> {
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to like a comment.` };
+    throw new AppError(`${LOGGED_IN_MSG} to like a comment.`);
   }
 
   const userId = session.user.id as string;
@@ -33,6 +34,10 @@ export async function createCommentLike(
       }
     });
 
+    if (!commentLike) {
+      throw new AppError(`Failed to create comment like.`);
+    }
+
     const res = { success: true, commentLike, notification: {} };
 
     if (commentLike && to_id !== userId) {
@@ -43,6 +48,10 @@ export async function createCommentLike(
         commentId: commentId
       });
 
+      if (!notification) {
+        throw new AppError(`Failed to create notification.`);
+      }
+
       res.notification = notification;
     }
 
@@ -51,8 +60,11 @@ export async function createCommentLike(
 
     return res;
   } catch (error) {
-    console.error("Error creating commentLike:", error);
-    return { success: false, error: "Failed to create commentLike." };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -61,10 +73,7 @@ export async function getCommentLikes(_prevState: null, postId: string) {
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to get post likes.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get comment likes.`);
   }
 
   cacheTag(`commentLike-${postId}`);
@@ -81,11 +90,11 @@ export async function getCommentLikes(_prevState: null, postId: string) {
 
     return { success: true, commentLikes };
   } catch (error) {
-    console.error("Failed getting commentLikes", error);
-    return {
-      success: false,
-      error: "Failed to get commentLikes."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -96,28 +105,29 @@ export async function undoCommentLike(
 ) {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to undo a commentLike.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to undo a commentLike.`);
   }
 
   try {
-    await prisma.commentLike.delete({
+    const commentLike = await prisma.commentLike.delete({
       where: {
         id: commentLikeId
       }
     });
+
+    if (!commentLike) {
+      throw new AppError("Failed deleting comment like");
+    }
 
     updateTag(`comment-${tag.commentId}`);
     updateTag(`commentLike-${tag.postId}`);
 
     return { success: true };
   } catch (error) {
-    console.error("Failed to undo commentLike", error);
-    return {
-      success: false,
-      error: "Failed to undo commentLike."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }

@@ -5,6 +5,7 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
+import { AppError } from "../error";
 
 export type CommentState = {};
 
@@ -20,46 +21,55 @@ export async function createComment(
 ): Promise<CommentState> {
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to comment on post.` };
+    throw new AppError(`${LOGGED_IN_MSG} to comment on post.`);
   }
 
   const content = formData.get("content");
   const userId = session.user.id as string;
 
-  if (content) {
-    try {
-      const comment = await prisma.comment.create({
-        data: {
-          authorId: userId,
-          postId,
-          content: content as string
-        }
+  try {
+    if (!content) throw new AppError(`Comment content is required`);
+
+    const comment = await prisma.comment.create({
+      data: {
+        authorId: userId,
+        postId,
+        content: content as string
+      }
+    });
+
+    if (!comment) {
+      throw new AppError(`Could not create comment`);
+    }
+
+    const res = { success: true, comment, notification: {} };
+
+    if (comment && to_id !== userId) {
+      const notification = await createNotification({
+        type: "COMMENT",
+        from_id: userId,
+        to_id,
+        commentId: comment.id
       });
 
-      const res = { success: true, comment, notification: {} };
-
-      if (comment && to_id !== userId) {
-        const notification = await createNotification({
-          type: "COMMENT",
-          from_id: userId,
-          to_id,
-          commentId: comment.id
-        });
-
-        res.notification = notification;
+      if (!notification) {
+        throw new AppError(`Could not create notification`);
       }
 
-      // Update tag so on page reload the post get fresh comments from `getComments`
-      updateTag(`comments-${postId}`);
-      updateTag("for-you-post");
-
-      return res;
-    } catch (error) {
-      console.error("Error creating comment:", error);
-      return { success: false, error: "Failed to create comment." };
+      res.notification = notification;
     }
-  } else {
-    return { success: false, error: "Content is required." };
+
+    // Update tag so on page reload the post get fresh comments from `getComments`
+    updateTag(`comments-${postId}`);
+    updateTag("for-you-post");
+
+    return res;
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -69,10 +79,7 @@ export async function getComment(_prevState: null, commentId: string) {
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: "You must be logged in to get a post."
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get a comment.`);
   }
 
   const authorId = session.user.id as string;
@@ -96,13 +103,17 @@ export async function getComment(_prevState: null, commentId: string) {
       }
     });
 
+    if (!comment) {
+      throw new AppError(`Failed to get comment.`);
+    }
+
     return { success: true, comment };
   } catch (error) {
-    console.error("Failed getting comment", error);
-    return {
-      success: false,
-      error: "Failed to get comment."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -112,7 +123,7 @@ export async function getComments(_prevState: null, postId: string) {
 
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to get comments.` };
+    throw new AppError(`${LOGGED_IN_MSG} to get comments.`);
   }
 
   try {
@@ -142,11 +153,11 @@ export async function getComments(_prevState: null, postId: string) {
 
     return { success: true, comments };
   } catch (error) {
-    console.error("Failed getting comments", error);
-    return {
-      success: false,
-      error: "Failed to get comments."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -157,18 +168,19 @@ export async function deleteComment(
 ) {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: "You must be logged in to delete a comment."
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to delete comment.`);
   }
 
   try {
-    await prisma.comment.delete({
+    const comment = await prisma.comment.delete({
       where: {
         id: commentId
       }
     });
+
+    if (!comment) {
+      throw new AppError(`Failed to deleting comment.`);
+    }
 
     // Why comments-`postId` as tag
     // Because, user click on post to get comments
@@ -181,10 +193,10 @@ export async function deleteComment(
 
     return { success: true };
   } catch (error) {
-    console.error("Failed deleting comment", error);
-    return {
-      success: false,
-      error: "Failed to deleting comment."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }

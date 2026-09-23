@@ -52,7 +52,7 @@ export async function incrementUnseenNotificationCount({
     updateTag(`UnseenNotification-${userId}`);
     return { success: true, unseenNotificationCount };
   } catch (error) {
-    console.error("Error incrementing unseen notification:", error);
+    throw new Error("Error incrementing unseen notification:", error);
     return {
       success: false,
       error: "Failed to increment unseen notification."
@@ -85,7 +85,7 @@ export async function getUnseenNotificationCount(): Promise<UnseenNotificationSt
 
     return { success: true, unseenNotificationCount };
   } catch (error) {
-    console.error("Error getting unseen notification:", error);
+    throw new Error("Error getting unseen notification:", error);
     return {
       success: false,
       error: "Failed to get unseen notification."
@@ -123,7 +123,7 @@ export async function resetUnseenNotificationCount(): Promise<UnseenNotification
     updateTag(`UnseenNotification-${userId}`);
     return { success: true, unseenNotificationCount };
   } catch (error) {
-    console.error("Error resetting unseen notification:", error);
+    throw new Error("Error resetting unseen notification:", error);
     return {
       success: false,
       error: "Failed to reset unseen notification."

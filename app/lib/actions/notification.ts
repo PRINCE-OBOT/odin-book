@@ -6,6 +6,7 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { incrementUnseenNotificationCount } from "./unseenNotificationCount";
 import { NotificationProps } from "@/app/utils/type";
+import { AppError } from "../error";
 
 export type NotificationState = {};
 
@@ -25,10 +26,7 @@ export async function createNotification(
 ): Promise<NotificationState> {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to create notification.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to create notification.`);
   }
 
   try {
@@ -44,14 +42,19 @@ export async function createNotification(
         success: boolean;
       }
     ).success;
-    if (incrementSucceed) {
-      // implement web socket updating of the UI here
+
+    if (!incrementSucceed) {
+      throw new AppError("Failed to increment unseen notification count");
     }
+    // implement web socket updating of the UI of notification count after successful creating of notification count here
 
     return notification;
   } catch (error) {
-    console.error("Error creating notification:", error);
-    return { success: false, error: "Failed to create notification." };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -60,7 +63,7 @@ export async function getNotifications(_prevState: null) {
 
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to get notifications.` };
+    throw new AppError(`${LOGGED_IN_MSG} to get notifications.`);
   }
 
   const to_id = session.user.id;
@@ -85,10 +88,10 @@ export async function getNotifications(_prevState: null) {
 
     return { success: true, notifications };
   } catch (error) {
-    console.error("Failed getting notifications", error);
-    return {
-      success: false,
-      error: "Failed to get notifications."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }

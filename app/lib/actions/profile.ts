@@ -5,17 +5,16 @@ import { auth } from "@/auth";
 import { cacheTag, updateTag } from "next/cache";
 import { uploadToCloudinary } from "../cloudinary";
 import { prisma } from "../prisma";
+import { AppError } from "../error";
 
 export type EditProfileState = {} | null;
 
 export async function getProfile(_prevState: null) {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to get profile`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get profile data.`);
   }
+
   const userId = session.user.id as string;
 
   cacheTag(`profile-${userId}`);
@@ -27,13 +26,17 @@ export async function getProfile(_prevState: null) {
       }
     });
 
+    if (!user) {
+      throw new AppError("Failed to get profile data");
+    }
+
     return { success: true, user };
   } catch (error) {
-    console.error("Failed getting user", error);
-    return {
-      success: false,
-      error: "Failed to get user."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting user profile");
   }
 }
 
@@ -66,26 +69,28 @@ export async function editProfile(
             .secure_url
         : null;
 
-    try {
-      const user = await prisma.user.update({
-        where: { id: userId },
-        data: {
-          name,
-          bio,
-          ...(coverImgUrl && { coverImgUrl }),
-          ...(profileImgUrl && { profileImgUrl })
-        }
-      });
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        name,
+        bio,
+        ...(coverImgUrl && { coverImgUrl }),
+        ...(profileImgUrl && { profileImgUrl })
+      }
+    });
 
-      updateTag(`profile-${userId}`);
-
-      return { success: true, user };
-    } catch (error) {
-      console.error("Error editing profile", error);
-      return { success: false, error: "Failed to edit profile." };
+    if (!user) {
+      throw new AppError("Failed to update user profile");
     }
+
+    updateTag(`profile-${userId}`);
+
+    return { success: true, user };
   } catch (error) {
-    console.error("Error loading profile img or cover img", error);
-    return { success: false, error: "Failed to create post." };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while updating user profile");
   }
 }

@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { AppError } from "../error";
 
 export type ConversationState = {};
 
@@ -17,10 +18,7 @@ export async function createConversation(
 ): Promise<ConversationState> {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to create a conversation.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to create a conversation.`);
   }
 
   const userId = session.user.id as string;
@@ -34,12 +32,19 @@ export async function createConversation(
       }
     });
 
+    if (!conversation) {
+      throw new AppError("Failed to create conversation");
+    }
+
     updateTag(`conversations-${userId}`);
 
     return { success: true, conversation };
   } catch (error) {
-    console.error("Error creating conversation:", error);
-    return { success: false, error: "Failed to create conversation." };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -48,7 +53,7 @@ export async function getConversations(_prevState: null) {
 
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to get conversations.` };
+    throw new AppError(`${LOGGED_IN_MSG} to get conversations.`);
   }
 
   const userId = session.user.id as string;
@@ -81,11 +86,11 @@ export async function getConversations(_prevState: null) {
 
     return { success: true, conversations };
   } catch (error) {
-    console.error("Failed getting conversations", error);
-    return {
-      success: false,
-      error: "Failed to get conversations."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
@@ -95,16 +100,13 @@ export async function deleteConversation(
 ) {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to create a conversation.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to delete a conversation.`);
   }
 
   const userId = session.user.id as string;
 
   try {
-    await prisma.conversation.delete({
+    const conversation = await prisma.conversation.delete({
       where: {
         id: conversationId
       }
@@ -112,12 +114,16 @@ export async function deleteConversation(
 
     updateTag(`conversations-${userId}`);
 
+    if (!conversation) {
+      throw new AppError("Failed to delete a conversation");
+    }
+
     return { success: true };
   } catch (error) {
-    console.error("Failed deleting conversation", error);
-    return {
-      success: false,
-      error: "Failed to deleting conversation."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
