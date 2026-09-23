@@ -12,10 +12,10 @@ export function usePostLikeMutation(
 
   return useMutation({
     mutationFn: async () => {
-      return new Promise((res, rej) => {
-        res("");
-      });
-      // const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
+      // return new Promise((res, rej) => {
+      //   res("");
+      // });
+      const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
 
       /* 
       Whether a post is like from the post detail or in the post list card
@@ -37,7 +37,7 @@ export function usePostLikeMutation(
       //   const response = await undoPostLike(null, postId);
 
       //   if (!response.success) {
-      //     throw new Error(response.error);
+      //     throw new Error(response?.error?.message, response.error);
       //   }
 
       //   return response;
@@ -48,7 +48,7 @@ export function usePostLikeMutation(
       //   });
 
       //   if (!response.success) {
-      //     throw new Error(response?.error);
+      //     throw new Error(response?.error?.message, response.error);
       //   }
 
       //   return response;

@@ -13,8 +13,9 @@ import Link from "next/link";
 import { useLockScroll } from "../hooks";
 
 const postActionButtonSize = 20;
+const postActionButtonSizeSm = 13;
 
-function Header() {
+function PostDetailsHeader() {
   const router = useRouter();
 
   return (
@@ -111,8 +112,8 @@ function CommentCard({ data }) {
 
         <div className="flex justify-between lg:max-w-[500px]">
           <PostActionButton>
-            <Heart size={postActionButtonSize} />
-            <div>{"3"}</div>
+            <Heart size={postActionButtonSizeSm} />
+            <div className="text-sm">{"3"}</div>
           </PostActionButton>
         </div>
       </div>
@@ -130,6 +131,76 @@ function CommentList({ data }) {
   );
 }
 
+function PostDetailUserData({
+  data,
+  undoFollowAction,
+  undoFollowState,
+  undoFollowPending,
+  createFollowState,
+  createFollowAction,
+  createFollowPending
+}) {
+  return (
+    <div className="flex gap-x-2 items-center">
+      <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
+
+      <div className="flex-1">
+        <div>{obj.author.name}</div>
+        <div className="text-faint">{data?.author?.username}</div>
+      </div>
+
+      <FollowButton
+        obj={true}
+        createFollowState={createFollowState}
+        createFollowAction={createFollowAction}
+        createFollowPending={createFollowPending}
+        undoFollowState={undoFollowState}
+        undoFollowAction={undoFollowAction}
+        undoFollowPending={undoFollowPending}
+      />
+    </div>
+  );
+}
+
+function PostDetailFooter({ data }) {
+  return (
+    <div className="flex justify-between lg:max-w-[500px] pb-1">
+      <PostActionButton>
+        <MessageCircle size={postActionButtonSize} />
+        <div>{data?._count?.comments}</div>
+      </PostActionButton>
+
+      <PostActionButton>
+        <Repeat2 size={postActionButtonSize} />
+        <div>{data?._count?.reposts}</div>
+      </PostActionButton>
+
+      <PostActionButton>
+        <Heart size={postActionButtonSize} />
+        <div>{data?._count?.likes}</div>
+      </PostActionButton>
+
+      <PostActionButton>
+        <Bookmark size={postActionButtonSize} />
+        <div>{data?._count?.bookmarks}</div>
+      </PostActionButton>
+    </div>
+  );
+}
+
+function PostDetailMain({ data }) {
+  return (
+    <>
+      <div className="whitespace-pre-wrap text-md">{data?.caption}</div>
+
+      <img
+        className="flex-1 max-w-[480px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
+        src={data?.mediaUrl}
+        alt=""
+      />
+    </>
+  );
+}
 
 export function PostDetailContent({ postId }: { postId: string }) {
   const [createFollowState, createFollowAction, createFollowPending] =
@@ -138,7 +209,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
     undoFollow,
     null
   );
-  
+
   useLockScroll();
 
   const previousPage = useSearchParams().get("previousPage");
@@ -146,59 +217,28 @@ export function PostDetailContent({ postId }: { postId: string }) {
 
   return (
     <div className="pt-4 max-w-mobile m-auto">
-      <Header />
+      <PostDetailsHeader />
       <div className="flex flex-col gap-y-2 pt-8">
-        <div className="flex gap-x-2 items-center">
-          <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
-
-          <div className="flex-1">
-            <div>{obj.author.name}</div>
-            <div className="text-faint">{data?.author?.username}</div>
-          </div>
-
-          <FollowButton
-            obj={true}
-            createFollowState={createFollowState}
-            createFollowAction={createFollowAction}
-            createFollowPending={createFollowPending}
-            undoFollowState={undoFollowState}
-            undoFollowAction={undoFollowAction}
-            undoFollowPending={undoFollowPending}
-          />
-        </div>
-
-        <div className="whitespace-pre-wrap text-md">{data?.caption}</div>
-
-        <img
-          className="flex-1 max-w-[480px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
-          src={data?.mediaUrl}
-          alt=""
+        <PostDetailUserData
+          data={data}
+          createFollowState={createFollowState}
+          createFollowAction={createFollowAction}
+          createFollowPending={createFollowPending}
+          undoFollowState={undoFollowState}
+          undoFollowAction={undoFollowAction}
+          undoFollowPending={undoFollowPending}
         />
+        <PostDetailMain data={data} />
 
-        <div className="flex justify-between lg:max-w-[500px] pb-1">
-          <PostActionButton>
-            <MessageCircle size={postActionButtonSize} />
-            <div>{data?._count?.comments}</div>
-          </PostActionButton>
-
-          <PostActionButton>
-            <Repeat2 size={postActionButtonSize} />
-            <div>{data?._count?.reposts}</div>
-          </PostActionButton>
-
-          <PostActionButton>
-            <Heart size={postActionButtonSize} />
-            <div>{data?._count?.likes}</div>
-          </PostActionButton>
-
-          <PostActionButton>
-            <Bookmark size={postActionButtonSize} />
-            <div>{data?._count?.bookmarks}</div>
-          </PostActionButton>
-        </div>
+        <PostDetailFooter data={data} />
 
         {data?.comments?.length > 0 ? <CommentList data={data} /> : ""}
       </div>
     </div>
   );
 }
+
+/* 
+
+refresh it page cannot scroll
+refresh it and placeholder data does not show*/

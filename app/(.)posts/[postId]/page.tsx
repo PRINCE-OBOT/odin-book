@@ -7,7 +7,7 @@ export default function PostDetailIntercept({
 }) {
 
   return (
-    <div className="fixed inset-0 bg-black overflow-y-auto">
+    <div data-modal="post-detail" className="fixed inset-0 bg-black overflow-y-auto">
       <PostDetailPage params={params}/>
     </div>
   );

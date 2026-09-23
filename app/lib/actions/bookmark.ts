@@ -39,7 +39,7 @@ export async function createBookmark(
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong");
+    throw new Error("Something went wrong when creating a bookmark");
   }
 }
 

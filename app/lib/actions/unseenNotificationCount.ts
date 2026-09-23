@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { AppError } from "../error";
 
 export type UnseenNotificationState = {};
 
@@ -25,10 +26,7 @@ export async function incrementUnseenNotificationCount({
 }): Promise<UnseenNotificationState> {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to increment unseen notification.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to increment unseen notification.`);
   }
 
   try {
@@ -49,14 +47,20 @@ export async function incrementUnseenNotificationCount({
       }
     );
 
+    if (!unseenNotificationCount) {
+      throw new AppError(`Failed to increment unseen notification count.`);
+    }
+
     updateTag(`UnseenNotification-${userId}`);
     return { success: true, unseenNotificationCount };
   } catch (error) {
-    throw new Error("Error incrementing unseen notification:", error);
-    return {
-      success: false,
-      error: "Failed to increment unseen notification."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error(
+      "Something went wrong while incrementing unseen notification count"
+    );
   }
 }
 
@@ -65,14 +69,11 @@ export async function getUnseenNotificationCount(): Promise<UnseenNotificationSt
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to get unseen notification.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get unseen notification.`);
   }
 
   const userId = session.user.id as string;
-  0.0;
+
   cacheTag(`UnseenNotification-${userId}`);
 
   try {
@@ -85,21 +86,18 @@ export async function getUnseenNotificationCount(): Promise<UnseenNotificationSt
 
     return { success: true, unseenNotificationCount };
   } catch (error) {
-    throw new Error("Error getting unseen notification:", error);
-    return {
-      success: false,
-      error: "Failed to get unseen notification."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
   }
 }
 
 export async function resetUnseenNotificationCount(): Promise<UnseenNotificationState> {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to reset unseen notification.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to reset unseen notification.`);
   }
 
   const userId = session.user?.id as string;
@@ -123,10 +121,10 @@ export async function resetUnseenNotificationCount(): Promise<UnseenNotification
     updateTag(`UnseenNotification-${userId}`);
     return { success: true, unseenNotificationCount };
   } catch (error) {
-    throw new Error("Error resetting unseen notification:", error);
-    return {
-      success: false,
-      error: "Failed to reset unseen notification."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong when resetting unseen notification");
   }
 }

@@ -5,10 +5,11 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { Repost } from "@/app/utils/type";
+import { AppError } from "../error";
 
 export type RepostState = {
   success: boolean;
-  error?: string;
+  error?: AppError;
   repost?: Repost | undefined;
 };
 
@@ -18,7 +19,7 @@ export async function createRepost(
 ): Promise<RepostState> {
   const session = await auth();
   if (!session?.user) {
-    return { success: false, error: `${LOGGED_IN_MSG} to create a repost.` };
+    throw new AppError(`${LOGGED_IN_MSG} to create a repost.`);
   }
 
   const userId = session.user.id as string;
@@ -35,22 +36,30 @@ export async function createRepost(
 
     const isRepost = await prisma.repost.findMany({ where });
 
-    let repost;
-    if (isRepost.length === 0) {
-      repost = await prisma.repost.create({
-        data: {
-          authorId: userId,
-          postId
-        }
-      });
+    if (isRepost.length !== 0) {
+      throw new AppError("Failed: post has already been reposted");
+    }
+
+    const repost = await prisma.repost.create({
+      data: {
+        authorId: userId,
+        postId
+      }
+    });
+
+    if (!repost) {
+      throw new AppError("Failed to create a repost");
     }
 
     updateTag(`repost-${userId}`);
 
     return { success: true, repost };
   } catch (error) {
-    throw new Error("Error creating repost:", error);
-    return { success: false, error: "Failed to create repost." };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while creating a repost");
   }
 }
 
@@ -60,10 +69,7 @@ export async function getRepost(_prevState: null, repostId: string) {
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to get a repost.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get a repost.`);
   }
 
   try {
@@ -78,11 +84,11 @@ export async function getRepost(_prevState: null, repostId: string) {
 
     return { success: true, repost };
   } catch (error) {
-    throw new Error("Failed getting repost", error);
-    return {
-      success: false,
-      error: "Failed to get repost."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting a repost");
   }
 }
 
@@ -91,10 +97,7 @@ export async function getReposts(_prevState: null) {
 
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to get reposts.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to get reposts.`);
   }
 
   cacheTag(`repost-${session.user.id}`);
@@ -114,21 +117,18 @@ export async function getReposts(_prevState: null) {
 
     return { success: true, reposts };
   } catch (error) {
-    throw new Error("Failed getting reposts", error);
-    return {
-      success: false,
-      error: "Failed to get reposts."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting reposts");
   }
 }
 
 export async function undoRepost(_prevState: null, postId: string) {
   const session = await auth();
   if (!session?.user) {
-    return {
-      success: false,
-      error: `${LOGGED_IN_MSG} to delete a repost.`
-    };
+    throw new AppError(`${LOGGED_IN_MSG} to undo the repost.`);
   }
 
   const userId = session.user.id;
@@ -145,18 +145,24 @@ export async function undoRepost(_prevState: null, postId: string) {
 
     const isRepost = await prisma.repost.findMany({ where });
 
-    if (isRepost.length > 0) {
-      await prisma.repost.deleteMany({ where });
+    if (isRepost.length === 0) {
+      throw new AppError("Failed: post to repost does not exist");
+    }
+
+    const repost = await prisma.repost.deleteMany({ where });
+
+    if (!repost) {
+      throw new AppError("Failed to delete repost");
     }
 
     updateTag(`reposts-${session.user.id}`);
 
     return { success: true };
   } catch (error) {
-    throw new Error("Failed deleting repost", error);
-    return {
-      success: false,
-      error: "Failed to deleting repost."
-    };
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while deleting the repost");
   }
 }

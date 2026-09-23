@@ -15,29 +15,29 @@ export function useRepostMutation(
     mutationFn: async () => {
       const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
 
-      //   if (!posts) return;
+      // if (!posts) return;
 
-      //   const post = posts.find((post) => post.id === postId);
+      // const post = posts.find((post) => post.id === postId);
 
-      //   if (!post) return;
+      // if (!post) return;
 
-      //   if (post.reposts.length > 0) {
-      //     const response = await undoRepost(null, postId);
+      // if (post.reposts.length > 0) {
+      //   const response = await undoRepost(null, postId);
 
-      //     if (!response.success) {
-      //       throw new Error(response.error);
-      //     }
-
-      //     return response;
-      //   } else {
-      //     const response = await createRepost(null, postId);
-
-      //     if (!response.success) {
-      //       throw new Error(response?.error);
-      //     }
-
-      //     return response;
+      //   if (!response.success) {
+      //     throw new Error(response?.error?.message, response.error);
       //   }
+
+      //   return response;
+      // } else {
+      //   const response = await createRepost(null, postId);
+
+      //   if (!response.success) {
+      //     throw new Error(response?.error?.message, response.error);
+      //   }
+
+      //   return response;
+      // }
     },
 
     onMutate: async () => {

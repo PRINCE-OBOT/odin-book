@@ -13,9 +13,6 @@ export function useBookmarkMutation(
 
   return useMutation({
     mutationFn: async () => {
-      //   return new Promise((res, rej) => {
-      //     res("");
-      //   });
       // const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
 
       // if (!posts) return;
@@ -28,7 +25,7 @@ export function useBookmarkMutation(
       //   const response = await undoBookmark(null, postId);
 
       //   if (!response.success) {
-      //     throw new Error(response.error);
+      //     throw new Error(response.error?.message, response.error);
       //   }
 
       //   return response;
@@ -36,7 +33,7 @@ export function useBookmarkMutation(
       //   const response = await createRepost(null, postId);
 
       //   if (!response.success) {
-      //     throw new Error(response?.error);
+      //     throw new Error(response?.error?.message, response.error);
       //   }
 
       //   return response;
