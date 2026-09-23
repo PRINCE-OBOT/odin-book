@@ -179,7 +179,7 @@ function PostList({ category, setIsPending }: PostListProps) {
 
 function PostListManager({ category, index, activeTab }) {
   const [isPending, setIsPending] = useState(true);
-
+  
   return (
     <>
       {activeTab === index ? (
@@ -221,13 +221,3 @@ export function PostsCarousel({
     </div>
   );
 }
-
-/* 
-page render
-activeTab is 0
-during iteration check if activeTab is the index render the component 
-so for you content get render
-
-and for following the following skeleton get rendered
-
-*/

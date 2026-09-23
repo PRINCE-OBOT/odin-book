@@ -4,7 +4,6 @@ import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useState } from "react";
 import { ButtonCarousel } from "../components/Ui";
 import { PostsCarousel } from "../components/PostsCarousel";
-import { obj, obj2 } from "../page";
 import {
   ArrowLeft,
   Heart,
@@ -14,6 +13,7 @@ import {
   Search
 } from "lucide-react";
 import Link from "next/link";
+import { useForYouPosts, usePosts } from "../hooks-server";
 
 const buttonCarouselData = [
   {
@@ -134,11 +134,13 @@ export default function Profile() {
       </div>
 
       <PostsCarousel
+        activeTab={activeTab}
         postCategory={[
-          [obj, obj2],
-          [obj, obj2],
-          [obj, obj2],
-          [obj, obj2]
+          { fn: useForYouPosts, page: "my-posts" },
+          // the below page: value will be update their own page, like replies, reposts, likes
+          { fn: useForYouPosts, page: "my-posts" },
+          { fn: useForYouPosts, page: "my-posts" },
+          { fn: useForYouPosts, page: "my-posts" }
         ]}
         emblaRef={emblaRef}
       />
