@@ -66,17 +66,19 @@ export function usePostLikeMutation(
       const previousPost = queryClient.getQueryData<Post>(
         postKeys.detail({ postId, previousPage })
       );
-
+      
       const previousPosts = queryClient.getQueryData<Post[]>(
         postKeys[previousPage]()
       );
-
+      
       // Optimistically update the post detail
       queryClient.setQueryData<Post>(
         postKeys.detail({ postId, previousPage }),
         (old) => {
+          
           if (!old) return old;
-
+          
+          
           if (old.likes.length > 0) {
             return {
               ...old,
@@ -165,3 +167,10 @@ export function usePostLikeMutation(
     }
   });
 }
+
+
+// page render with a place holder data
+// how query key has not previous page postid
+// so what does it update to now like, 
+// that it make it okay to update the like
+// or is the obj gotten already

@@ -6,7 +6,6 @@ import {
   AnimateHeartSpring,
   Period,
   PostActionButton,
-  PostCardFooter,
   ProfileImg
 } from "./Ui";
 import type { Post, PostsCarouselProps } from "../utils/type";
@@ -17,6 +16,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useEffect, useState } from "react";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
+import { PostCardFooter } from "./PostUi";
 
 interface PostCardProps {
   post: Post;

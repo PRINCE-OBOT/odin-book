@@ -63,7 +63,6 @@ export function useRepostMutation(
       queryClient.setQueryData<Post>(
         postKeys.detail({ postId, previousPage }),
         (old) => {
-          console.log(old)
           if (!old) return old;
 
           if (old.reposts.length > 0) {

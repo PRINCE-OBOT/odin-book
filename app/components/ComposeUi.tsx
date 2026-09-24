@@ -1,0 +1,97 @@
+import { Image } from "lucide-react";
+import { InputUploader, ProfileImg } from "./Ui";
+
+export function ComposeHeader({ isDisabledBtn, router }) {
+  return (
+    <div className="flex justify-between p-2">
+      <button
+        type="button"
+        className="text-3xl"
+        onClick={() => {
+          router.back();
+        }}
+      >
+        x
+      </button>
+      <button
+        disabled={isDisabledBtn}
+        className="px-5 py-2 bg-pri rounded-3xl disabled:bg-pri/50"
+      >
+        Post
+      </button>
+    </div>
+  );
+}
+
+export function ComposeMain({ handleInputChange, content, contentRef }) {
+  return (
+    <div className="flex flex-1">
+      <ProfileImg profileImgUrl="/hero_page_image.jpg" />
+      <textarea
+        name="content"
+        id="content"
+        placeholder="What's happening?"
+        className="p-2 flex-1 focus:outline-none resize-none scrollbar-hide"
+        value={content}
+        ref={contentRef}
+        wrap="hard"
+        onChange={handleInputChange}
+      ></textarea>
+    </div>
+  );
+}
+
+export function ComposeMediaPreview({ mediaPreview, handleRemoveMedia }) {
+  return (
+    <>
+      {mediaPreview && (
+        <div className="relative max-w-fit">
+          <img
+            src={mediaPreview}
+            className="max-h-[150px] object-contain"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = "none";
+            }}
+          />
+          <button
+            onClick={handleRemoveMedia}
+            className="absolute top-1 right-1 text-error bg-black-trans p-2 rounded-full h-7 w-7 flex justify-center items-center"
+          >
+            x
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function ComposeMediaFooter({
+  mediaRef,
+  handleFileChange,
+  textLengthRef,
+  textLengthError
+}) {
+  return (
+    <div className="flex justify-between items-center text-pri sticky bottom-0 ">
+      <div>
+        <div className="relative max-w-[20px] overflow-x-hidden">
+          <InputUploader
+            ref={mediaRef}
+            name="media"
+            onChange={handleFileChange}
+          />
+          <Image size={20} />
+        </div>
+      </div>
+      <div>
+        <div
+          data-testid="text-length-indicator"
+          ref={textLengthRef}
+          className="flex justify-center items-center w-[32px] h-[32px] rounded-full bg-transparent border-4 border-transparent text-error text-sm"
+        >
+          {textLengthError ? textLengthError : ""}
+        </div>
+      </div>
+    </div>
+  );
+}

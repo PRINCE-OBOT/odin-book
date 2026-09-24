@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import PostDetailPage from "../../posts/[postId]/page";
+import { Interceptor } from "@/app/components/Interceptor";
 
 export default function PostDetailIntercept({
   params
@@ -7,11 +8,8 @@ export default function PostDetailIntercept({
   params: { postId: string };
 }) {
   return (
-    <div
-      data-modal="post-detail"
-      className="fixed inset-0 bg-black overflow-y-auto"
-    >
+    <Interceptor interceptorValue="post-details">
       <PostDetailPage params={params} />
-    </div>
+    </Interceptor>
   );
 }

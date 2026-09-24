@@ -106,9 +106,7 @@ export function useScrollHistory({ homePage }: { homePage: ScrollHistory }) {
 
 export function useLockScroll() {
   useEffect(() => {
-    const postDetailModal = document.querySelector(
-      '[data-modal="post-detail"]'
-    );
+    const postDetailModal = document.querySelector("[data-interceptor]");
 
     if (postDetailModal) document.body.style.overflow = "hidden";
 

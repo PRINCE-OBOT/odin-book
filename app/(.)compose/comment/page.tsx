@@ -1,0 +1,14 @@
+import { Interceptor } from "@/app/components/Interceptor";
+import ComposeCommentPage from "@/app/compose/comment/page";
+
+export default function ComposeCommentIntercept({
+  params
+}: {
+  params: { postId: string };
+}) {
+  return (
+    <Interceptor interceptorValue="compose-comment">
+      <ComposeCommentPage />
+    </Interceptor>
+  );
+}

@@ -101,7 +101,6 @@ export function useFollowMutation(
 
       // Optimistically update the home feed - if updated useQuery runs and update the post data in components
       queryClient.setQueryData<Post[]>(postKeys[previousPage](), (posts) => {
-        console.log("hey posts", posts);
         if (!posts) return posts;
 
         return posts.map((post) => {

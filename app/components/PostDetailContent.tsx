@@ -7,7 +7,6 @@ import {
   AnimateHeartSpring,
   Period,
   PostActionButton,
-  PostCardFooter,
   ProfileImg
 } from "@/app/components/Ui";
 import { obj } from "@/app/page";
@@ -23,6 +22,7 @@ import { useFollowMutation } from "../query-mutations/follow-mutation";
 import { usePostLikeMutation } from "../query-mutations/like-mutation";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
+import { PostCardFooter } from "./PostUi";
 
 const postActionButtonSizeSm = 13;
 
@@ -39,7 +39,7 @@ function PostDetailsHeader() {
   );
 }
 
-function FollowButton({ isUserMe, data, previousPage, handleMutation }) {
+function FollowButton({ isUserMe, data, handleMutation }) {
   const followed = data.author.followers.length > 0;
 
   return (
@@ -151,6 +151,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
   const bookmarkMutation = useBookmarkMutation(postId, previousPage);
   const followMutation = useFollowMutation(postId, previousPage);
 
+  if (!previousPage) return;
   const { data } = usePost(postId, previousPage as "following" | "forYou");
 
   if (!data) return <div>Skeleton: useful on page refresh</div>;
