@@ -1,7 +1,7 @@
 import { Image } from "lucide-react";
 import { InputUploader, ProfileImg } from "./Ui";
 
-export function ComposeHeader({ isDisabledBtn, router }) {
+export function ComposeHeader({ isDisabledBtn, actionText, router }) {
   return (
     <div className="flex justify-between p-2">
       <button
@@ -15,22 +15,22 @@ export function ComposeHeader({ isDisabledBtn, router }) {
       </button>
       <button
         disabled={isDisabledBtn}
-        className="px-5 py-2 bg-pri rounded-3xl disabled:bg-pri/50"
+        className="px-5 py-1 bg-pri rounded-3xl disabled:bg-pri/50"
       >
-        Post
+        {actionText}
       </button>
     </div>
   );
 }
 
-export function ComposeMain({ handleInputChange, content, contentRef }) {
+export function ComposeMain({ handleInputChange, content, contentRef, placeholder }) {
   return (
     <div className="flex flex-1">
       <ProfileImg profileImgUrl="/hero_page_image.jpg" />
       <textarea
         name="content"
         id="content"
-        placeholder="What's happening?"
+        placeholder={placeholder}
         className="p-2 flex-1 focus:outline-none resize-none scrollbar-hide"
         value={content}
         ref={contentRef}

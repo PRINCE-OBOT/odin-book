@@ -1,13 +1,11 @@
-import { AnimatePresence, motion } from "motion/react";
-
+import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import {
-  Bookmark,
-  Heart,
-  MessageCircle,
-  Repeat2,
-  X,
-  type LucideIcon
-} from "lucide-react";
+  AnimateCount,
+  AnimateCountWrap,
+  AnimateHeartSpring,
+  PostActionButton
+} from "./Ui";
+import Link from "next/link";
 
 export function PostCardFooter({
   post,
@@ -22,10 +20,12 @@ export function PostCardFooter({
 
   return (
     <div className="flex justify-between lg:max-w-125">
-      <PostActionButton onClick={() => postLikeMutation.mutate()}>
-        <MessageCircle size={iconSize} />
-        <div>{post._count.comments}</div>
-      </PostActionButton>
+      <Link href="/compose/comment" className="flex-1 items-center">
+        <PostActionButton>
+          <MessageCircle size={iconSize} />
+          <div>{post._count.comments}</div>
+        </PostActionButton>
+      </Link>
 
       <PostActionButton onClick={() => repostMutation.mutate()}>
         <Repeat2

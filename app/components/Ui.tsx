@@ -193,13 +193,13 @@ export function ProfileImg({ profileImgUrl }: ProfileImgProps) {
 
 interface PostActionButtonProps {
   children: React.ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 export function PostActionButton({ children, onClick }: PostActionButtonProps) {
   return (
     <button
-      onClick={() => onClick()}
+      onClick={() => onClick && onClick()}
       className="flex flex-1 items-center gap-x-1 text-post-action"
     >
       {children}
