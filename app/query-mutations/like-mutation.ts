@@ -12,9 +12,6 @@ export function usePostLikeMutation(
 
   return useMutation({
     mutationFn: async () => {
-      // return new Promise((res, rej) => {
-      //   res("");
-      // });
       const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
 
       /* 
@@ -80,13 +77,25 @@ export function usePostLikeMutation(
         (old) => {
           if (!old) return old;
 
-          return {
-            ...old,
-            _count: {
-              ...old._count,
-              likes: old._count.likes + 1
-            }
-          };
+          if (old.likes.length > 0) {
+            return {
+              ...old,
+              _count: {
+                ...old._count,
+                likes: old._count.likes - 1
+              },
+              likes: []
+            };
+          } else {
+            return {
+              ...old,
+              _count: {
+                ...old._count,
+                likes: old._count.likes + 1
+              },
+              likes: [{ id: crypto.randomUUID() }]
+            };
+          }
         }
       );
 
@@ -156,25 +165,3 @@ export function usePostLikeMutation(
     }
   });
 }
-/* 
-Handling quick 3 clicks by user Flow 
-
->> Current condition of post: Post has not been liked by you
-
-You click like
-mutateFn runs and get the post, sees [you have not like it] so it create a like
-set query runs adds a like
-
-mutateFn runs and get the post, sees [you have like it] so it undo the like
-set query runs unlike a like
-
-mutateFn runs and get the post, sees [you have not like it] so it create a like
-set query runs adds a like
-
->> Possible conflict, 
- if all "create a like" arrives before the second "undo the like"
- that means the last action to create a like was not consistent
-
- but that is not the problem, as long as the ui update immediately and the db, does not end up allow a user to create 2 likes, then 
- later updating the Ui with an undo like even though it was supposed to be liked, not a problem - and this may happen in rare cases
-*/

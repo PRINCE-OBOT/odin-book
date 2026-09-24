@@ -7,12 +7,7 @@ import { PostsCarousel } from "./PostsCarousel";
 import { HomeEmblaContext } from "./RootContent";
 import { useContext } from "react";
 
-interface HomeContentProps {
-  forYouPosts: PostProps[];
-  followingPosts: PostProps[];
-}
-
-export function HomeContent({ forYouPosts, followingPosts }: HomeContentProps) {
+export function HomeContent() {
   const homeEmblaContext = useContext(HomeEmblaContext);
   if (!homeEmblaContext) return;
   const { emblaRef, activeTab } = homeEmblaContext;

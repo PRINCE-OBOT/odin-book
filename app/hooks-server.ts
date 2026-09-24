@@ -78,7 +78,7 @@ export function usePost(postId: string, previousPage: "forYou" | "following") {
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(obj);
-        }, 5000);
+        }, 3000);
       });
     },
 
@@ -87,6 +87,7 @@ export function usePost(postId: string, previousPage: "forYou" | "following") {
 
       const posts = queryClient.getQueryData<Post[]>(page);
 
+      console.log(posts, page);
       return posts?.find((post) => post.id === postId);
     }
   });

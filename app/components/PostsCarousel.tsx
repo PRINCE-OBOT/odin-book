@@ -1,6 +1,14 @@
 "use client";
 
-import { Period, PostActionButton, ProfileImg } from "./Ui";
+import {
+  AnimateCount,
+  AnimateCountWrap,
+  AnimateHeartSpring,
+  Period,
+  PostActionButton,
+  PostCardFooter,
+  ProfileImg
+} from "./Ui";
 import type { Post, PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import Link from "next/link";
@@ -10,110 +18,9 @@ import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useEffect, useState } from "react";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 
-const postActionButtonSize = 14;
-
 interface PostCardProps {
   post: Post;
   page: "forYou" | "following";
-}
-
-function AnimateCountWrap({ boolean, style, children }) {
-  return (
-    <div
-      className={`relative flex items-center h-5 w-8 overflow-hidden ${boolean && style}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-function AnimateCount({ count, boolean }: { count: number; boolean: boolean }) {
-  return (
-    <AnimatePresence mode="popLayout">
-      <motion.span
-        key={count}
-        initial={{ y: boolean ? 10 : -10, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: boolean ? -10 : 10, opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className={`absolute left-0`}
-      >
-        {count}
-      </motion.span>
-    </AnimatePresence>
-  );
-}
-
-function AnimateHeartSpring({ boolean, children }) {
-  return (
-    <motion.div
-      key={boolean ? "liked" : "unliked"}
-      initial={{ scale: 0.8 }}
-      animate={{ scale: 1.1 }}
-      whileTap={{ scale: 0.8 }}
-      transition={{
-        type: "spring",
-        stiffness: 400,
-        damping: 15,
-        duration: 0.01
-      }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function PostCardFooter({
-  post,
-  postLikeMutation,
-  repostMutation,
-  bookmarkMutation
-}) {
-  const liked = post.likes.length > 0;
-  const reposted = post.reposts.length > 0;
-  const bookmarked = post.bookmarks.length > 0;
-
-  return (
-    <div className="flex justify-between lg:max-w-125">
-      <PostActionButton onClick={() => postLikeMutation.mutate()}>
-        <MessageCircle size={postActionButtonSize} />
-        <div>{post._count.comments}</div>
-      </PostActionButton>
-
-      <PostActionButton onClick={() => repostMutation.mutate()}>
-        <Repeat2
-          size={postActionButtonSize}
-          className={`${reposted ? "stroke-repost" : "fill-transparent"}`}
-        />
-        <AnimateCountWrap boolean={reposted} style="text-repost">
-          <AnimateCount count={post._count.reposts} boolean={reposted} />
-        </AnimateCountWrap>
-      </PostActionButton>
-
-      <PostActionButton onClick={() => postLikeMutation.mutate()}>
-        <AnimateHeartSpring boolean={liked}>
-          <Heart
-            size={postActionButtonSize}
-            className={`${liked ? "fill-like stroke-like" : "fill-transparent"}`}
-          />
-        </AnimateHeartSpring>
-
-        <AnimateCountWrap boolean={liked} style="text-like">
-          <AnimateCount count={post._count.likes} boolean={liked} />
-        </AnimateCountWrap>
-      </PostActionButton>
-
-      <PostActionButton onClick={() => bookmarkMutation.mutate()}>
-        <Bookmark
-          size={postActionButtonSize}
-          className={`${bookmarked ? "stroke-pri fill-pri" : "fill-none"}`}
-        />
-        <AnimateCountWrap boolean={bookmarked} style="text-pri">
-          <AnimateCount count={post._count.bookmarks} boolean={bookmarked} />
-        </AnimateCountWrap>
-      </PostActionButton>
-    </div>
-  );
 }
 
 function PostCardHeader({ post }) {
@@ -184,6 +91,7 @@ function PostCard({ post, page }: PostCardProps) {
           postLikeMutation={postLikeMutation}
           repostMutation={repostMutation}
           bookmarkMutation={bookmarkMutation}
+          iconSize={14}
         />
       </div>
     </div>

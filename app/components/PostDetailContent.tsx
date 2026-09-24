@@ -1,7 +1,15 @@
 "use client";
 
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
-import { Period, PostActionButton, ProfileImg } from "@/app/components/Ui";
+import {
+  AnimateCount,
+  AnimateCountWrap,
+  AnimateHeartSpring,
+  Period,
+  PostActionButton,
+  PostCardFooter,
+  ProfileImg
+} from "@/app/components/Ui";
 import { obj } from "@/app/page";
 import { ArrowLeft } from "lucide-react";
 import { createFollow, undoFollow } from "../lib/actions/follow";
@@ -11,8 +19,11 @@ import { usePost } from "../hooks-server";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLockScroll } from "../hooks";
+import { useFollowMutation } from "../query-mutations/follow-mutation";
+import { usePostLikeMutation } from "../query-mutations/like-mutation";
+import { useRepostMutation } from "../query-mutations/repost-mutation";
+import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 
-const postActionButtonSize = 20;
 const postActionButtonSizeSm = 13;
 
 function PostDetailsHeader() {
@@ -28,56 +39,18 @@ function PostDetailsHeader() {
   );
 }
 
-function Button({ text, handleFollow }: { text: "following" | "follow" }) {
-  const styles = {
-    following: "bg-black text-white",
-    follow: "bg-white text-black"
-  };
-
-  return (
-    <button
-      onClick={handleFollow}
-      className={`${styles[text.toLowerCase()]} px-4 py-1 font-bold rounded-3xl border-1 border-white`}
-    >
-      {text}
-    </button>
-  );
-}
-
-function FollowButton({
-  obj,
-  user,
-  undoFollowAction,
-  undoFollowState,
-  undoFollowPending,
-  createFollowState,
-  createFollowAction,
-  createFollowPending
-}) {
-  const [isFollow, setIsFollow] = useState(true);
+function FollowButton({ isUserMe, data, previousPage, handleMutation }) {
+  const followed = data.author.followers.length > 0;
 
   return (
     <>
-      {obj && isFollow ? (
-        <Button
-          text="Following"
-          handleFollow={() => {
-            undoFollowAction(`${obj.author.id}`);
-
-            if (undoFollowState?.success) setIsFollow(false);
-          }}
-        />
-      ) : (
-        <Button
-          text="Follow"
-          handleFollow={() => {
-            createFollowAction({ followingId: `${obj.author.id}` });
-
-            if ((createFollowState as { success: boolean })?.success)
-              setIsFollow(true);
-          }}
-          user={user}
-        />
+      {!isUserMe && (
+        <button
+          onClick={() => handleMutation.mutate()}
+          className={`${followed ? "bg-black text-white" : "bg-white text-black"} px-4 py-1 font-bold rounded-3xl border-1 border-white`}
+        >
+          {followed ? "Following" : "Follow"}
+        </button>
       )}
     </>
   );
@@ -131,15 +104,7 @@ function CommentList({ data }) {
   );
 }
 
-function PostDetailUserData({
-  data,
-  undoFollowAction,
-  undoFollowState,
-  undoFollowPending,
-  createFollowState,
-  createFollowAction,
-  createFollowPending
-}) {
+function PostDetailUserData({ data, previousPage, handleMutation }) {
   return (
     <div className="flex gap-x-2 items-center">
       <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
@@ -150,40 +115,13 @@ function PostDetailUserData({
       </div>
 
       <FollowButton
-        obj={true}
-        createFollowState={createFollowState}
-        createFollowAction={createFollowAction}
-        createFollowPending={createFollowPending}
-        undoFollowState={undoFollowState}
-        undoFollowAction={undoFollowAction}
-        undoFollowPending={undoFollowPending}
+        // Add condition to check if user is me before showing the follow button
+        // check if the postId is equal to the user id
+        isUserMe={false}
+        data={data}
+        previousPage={previousPage}
+        handleMutation={handleMutation}
       />
-    </div>
-  );
-}
-
-function PostDetailFooter({ data }) {
-  return (
-    <div className="flex justify-between lg:max-w-[500px] pb-1">
-      <PostActionButton>
-        <MessageCircle size={postActionButtonSize} />
-        <div>{data?._count?.comments}</div>
-      </PostActionButton>
-
-      <PostActionButton>
-        <Repeat2 size={postActionButtonSize} />
-        <div>{data?._count?.reposts}</div>
-      </PostActionButton>
-
-      <PostActionButton>
-        <Heart size={postActionButtonSize} />
-        <div>{data?._count?.likes}</div>
-      </PostActionButton>
-
-      <PostActionButton>
-        <Bookmark size={postActionButtonSize} />
-        <div>{data?._count?.bookmarks}</div>
-      </PostActionButton>
     </div>
   );
 }
@@ -203,42 +141,43 @@ function PostDetailMain({ data }) {
 }
 
 export function PostDetailContent({ postId }: { postId: string }) {
-  const [createFollowState, createFollowAction, createFollowPending] =
-    useActionState(createFollow, null);
-  const [undoFollowState, undoFollowAction, undoFollowPending] = useActionState(
-    undoFollow,
-    null
-  );
-
   useLockScroll();
 
-  const previousPage = useSearchParams().get("previousPage");
+  const previousPage = useSearchParams().get("previousPage") as
+    "forYou" | "following";
+
+  const postLikeMutation = usePostLikeMutation(postId, previousPage);
+  const repostMutation = useRepostMutation(postId, previousPage);
+  const bookmarkMutation = useBookmarkMutation(postId, previousPage);
+  const followMutation = useFollowMutation(postId, previousPage);
+
   const { data } = usePost(postId, previousPage as "following" | "forYou");
+
+  if (!data) return <div>Skeleton: useful on page refresh</div>;
 
   return (
     <div className="pt-4 max-w-mobile m-auto">
       <PostDetailsHeader />
+
       <div className="flex flex-col gap-y-2 pt-8">
         <PostDetailUserData
           data={data}
-          createFollowState={createFollowState}
-          createFollowAction={createFollowAction}
-          createFollowPending={createFollowPending}
-          undoFollowState={undoFollowState}
-          undoFollowAction={undoFollowAction}
-          undoFollowPending={undoFollowPending}
+          previousPage={previousPage}
+          handleMutation={followMutation}
         />
+
         <PostDetailMain data={data} />
 
-        <PostDetailFooter data={data} />
+        <PostCardFooter
+          post={data}
+          postLikeMutation={postLikeMutation}
+          repostMutation={repostMutation}
+          bookmarkMutation={bookmarkMutation}
+          iconSize={20}
+        />
 
         {data?.comments?.length > 0 ? <CommentList data={data} /> : ""}
       </div>
     </div>
   );
 }
-
-/* 
-
-refresh it page cannot scroll
-refresh it and placeholder data does not show*/

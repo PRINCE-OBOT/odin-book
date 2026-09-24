@@ -6,7 +6,8 @@ export const obj = {
   author: {
     name: "Hon. Grokenolienu Bull",
     username: "hon._grokenolienu_bull",
-    profileImgUrl: "/shoe_belt_trouser.jpg"
+    profileImgUrl: "/shoe_belt_trouser.jpg",
+    followers: []
   },
   createdAt: new Date(),
   authorId: "",
@@ -59,7 +60,8 @@ export const obj2 = {
   author: {
     name: "Hon. Grokenolienu Bull",
     username: "hon._grokenolienu_bull",
-    profileImgUrl: "/hero_page_image.jpg"
+    profileImgUrl: "/hero_page_image.jpg",
+    followers: []
   },
   createdAt: new Date(),
   authorId: "",
@@ -78,5 +80,5 @@ export const obj2 = {
 };
 
 export default async function Home() {
-  return <HomeContent  />;
+  return <HomeContent />;
 }

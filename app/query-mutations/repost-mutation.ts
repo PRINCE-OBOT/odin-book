@@ -63,15 +63,28 @@ export function useRepostMutation(
       queryClient.setQueryData<Post>(
         postKeys.detail({ postId, previousPage }),
         (old) => {
+          console.log(old)
           if (!old) return old;
 
-          return {
-            ...old,
-            _count: {
-              ...old._count,
-              reposts: old._count.reposts + 1
-            }
-          };
+          if (old.reposts.length > 0) {
+            return {
+              ...old,
+              _count: {
+                ...old._count,
+                reposts: old._count.reposts - 1
+              },
+              reposts: []
+            };
+          } else {
+            return {
+              ...old,
+              _count: {
+                ...old._count,
+                reposts: old._count.reposts + 1
+              },
+              reposts: [{ id: crypto.randomUUID() }]
+            };
+          }
         }
       );
 

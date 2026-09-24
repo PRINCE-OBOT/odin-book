@@ -67,6 +67,8 @@ export async function getPost(_prevState: null, postId: string) {
     throw new AppError(`${LOGGED_IN_MSG} to get a post.`);
   }
 
+  const authorId = session?.user.id
+
   try {
     const post = await prisma.post.findUnique({
       where: {
@@ -86,7 +88,14 @@ export async function getPost(_prevState: null, postId: string) {
         likes: true,
         reposts: true,
         bookmarks: true,
-        author: true
+        author: {
+          select: {
+            followers: {
+              where: { followingId: authorId },
+              select: { id: true }
+            }
+          }
+        }
       }
     });
 
@@ -150,7 +159,14 @@ export async function getPosts(_prevState: null) {
           where: { authorId },
           select: { id: true }
         },
-        author: true
+        author: {
+          select: {
+            followers: {
+              where: { followingId: authorId },
+              select: { id: true }
+            }
+          }
+        }
       }
     });
 

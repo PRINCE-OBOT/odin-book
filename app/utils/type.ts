@@ -22,6 +22,7 @@ export interface Post {
     passwordHash: string | null;
     emailVerified: Date | null;
     image: string | null;
+    followers: { id: string }[];
   };
   caption: string;
   mediaUrl: string | null;
@@ -83,7 +84,7 @@ export interface SvgIconProps {
 }
 
 export interface PostsCarouselProps {
-  postCategory: { fn: ()=> {}; page: string; data: PostProps[] }[];
+  postCategory: { fn: () => {}; page: string; data: PostProps[] }[];
   emblaRef: EmblaViewportRefType;
 }
 

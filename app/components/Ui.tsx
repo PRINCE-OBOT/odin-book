@@ -1,11 +1,18 @@
 "use client";
 
 import React from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 
 import { SvgIconProps } from "../utils/type";
 
-import { X, type LucideIcon } from "lucide-react";
+import {
+  Bookmark,
+  Heart,
+  MessageCircle,
+  Repeat2,
+  X,
+  type LucideIcon
+} from "lucide-react";
 import type { ComponentType, RefObject } from "react";
 import type { EmblaCarouselType } from "embla-carousel";
 import { useRouter } from "next/navigation";
@@ -278,4 +285,114 @@ export function InputUploader({ ref, name, onChange }: InputUploader) {
 
 export function Pathname({ name }: { name: string }) {
   return <h1 className="font-bold text-lg">Notifications</h1>;
+}
+
+// Animation
+
+export function AnimateCountWrap({ boolean, style, children }) {
+  return (
+    <div
+      className={`relative flex items-center h-5 w-8 overflow-hidden ${boolean && style}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function AnimateCount({
+  count,
+  boolean
+}: {
+  count: number;
+  boolean: boolean;
+}) {
+  return (
+    <AnimatePresence mode="popLayout">
+      <motion.span
+        key={count}
+        initial={{ y: boolean ? 10 : -10, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: boolean ? -10 : 10, opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        className={`absolute left-0`}
+      >
+        {count}
+      </motion.span>
+    </AnimatePresence>
+  );
+}
+
+export function AnimateHeartSpring({ boolean, children }) {
+  return (
+    <motion.div
+      key={boolean ? "liked" : "unliked"}
+      initial={{ scale: 0.8 }}
+      animate={{ scale: 1.1 }}
+      whileTap={{ scale: 0.8 }}
+      transition={{
+        type: "spring",
+        stiffness: 400,
+        damping: 15,
+        duration: 0.01
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// Post Card
+
+export function PostCardFooter({
+  post,
+  postLikeMutation,
+  repostMutation,
+  bookmarkMutation,
+  iconSize
+}) {
+  const liked = post.likes.length > 0;
+  const reposted = post.reposts.length > 0;
+  const bookmarked = post.bookmarks.length > 0;
+
+  return (
+    <div className="flex justify-between lg:max-w-125">
+      <PostActionButton onClick={() => postLikeMutation.mutate()}>
+        <MessageCircle size={iconSize} />
+        <div>{post._count.comments}</div>
+      </PostActionButton>
+
+      <PostActionButton onClick={() => repostMutation.mutate()}>
+        <Repeat2
+          size={iconSize}
+          className={`${reposted ? "stroke-repost" : "fill-transparent"}`}
+        />
+        <AnimateCountWrap boolean={reposted} style="text-repost">
+          <AnimateCount count={post._count.reposts} boolean={reposted} />
+        </AnimateCountWrap>
+      </PostActionButton>
+
+      <PostActionButton onClick={() => postLikeMutation.mutate()}>
+        <AnimateHeartSpring boolean={liked}>
+          <Heart
+            size={iconSize}
+            className={`${liked ? "fill-like stroke-like" : "fill-transparent"}`}
+          />
+        </AnimateHeartSpring>
+
+        <AnimateCountWrap boolean={liked} style="text-like">
+          <AnimateCount count={post._count.likes} boolean={liked} />
+        </AnimateCountWrap>
+      </PostActionButton>
+
+      <PostActionButton onClick={() => bookmarkMutation.mutate()}>
+        <Bookmark
+          size={iconSize}
+          className={`${bookmarked ? "stroke-pri fill-pri" : "fill-none"}`}
+        />
+        <AnimateCountWrap boolean={bookmarked} style="text-pri">
+          <AnimateCount count={post._count.bookmarks} boolean={bookmarked} />
+        </AnimateCountWrap>
+      </PostActionButton>
+    </div>
+  );
 }

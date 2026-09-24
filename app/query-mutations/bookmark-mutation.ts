@@ -65,13 +65,25 @@ export function useBookmarkMutation(
         (old) => {
           if (!old) return old;
 
-          return {
-            ...old,
-            _count: {
-              ...old._count,
-              bookmarks: old._count.bookmarks + 1
-            }
-          };
+          if (old.bookmarks.length > 0) {
+            return {
+              ...old,
+              _count: {
+                ...old._count,
+                bookmarks: old._count.bookmarks - 1
+              },
+              bookmarks: []
+            };
+          } else {
+            return {
+              ...old,
+              _count: {
+                ...old._count,
+                bookmarks: old._count.bookmarks + 1
+              },
+              bookmarks: [{ id: crypto.randomUUID() }]
+            };
+          }
         }
       );
 
