@@ -1,6 +1,8 @@
 import { Interceptor } from "@/app/components/Interceptor";
 import ComposeCommentPage from "@/app/compose/comment/page";
 
+
+
 export default function ComposeCommentIntercept({
   params
 }: {
@@ -8,7 +10,7 @@ export default function ComposeCommentIntercept({
 }) {
   return (
     <Interceptor interceptorValue="compose-comment">
-      <ComposeCommentPage />
+      <ComposeCommentPage params={params} />
     </Interceptor>
   );
 }

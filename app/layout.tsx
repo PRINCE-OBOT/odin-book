@@ -26,7 +26,7 @@ export default function RootLayout({
 }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`antialiased`}>
-      <body className="min-h-full m-auto lg:max-w-[1200px] max-w-mobile relative">
+      <body className="min-h-full m-auto lg:max-w-[1200px] max-w-mobile relative px-2">
         <Suspense>
           <RootContent>
             {children}

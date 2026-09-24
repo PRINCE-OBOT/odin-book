@@ -10,7 +10,7 @@ export default function ComposePostIntercept({
   return (
     <div
       data-interceptor="compose-post"
-      className="fixed inset-0 bg-black max-w-mobile mx-auto"
+      className="fixed inset-0 bg-black max-w-mobile mx-auto px-2"
     >
       <ComposePostPage />
     </div>

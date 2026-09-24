@@ -12,7 +12,8 @@ export function PostCardFooter({
   postLikeMutation,
   repostMutation,
   bookmarkMutation,
-  iconSize
+  iconSize,
+  page
 }) {
   const liked = post.likes.length > 0;
   const reposted = post.reposts.length > 0;
@@ -20,7 +21,10 @@ export function PostCardFooter({
 
   return (
     <div className="flex justify-between lg:max-w-125">
-      <Link href="/compose/comment" className="flex-1 items-center">
+      <Link
+        href={`/compose/comment?postId=${post.id}&previousPage=${page}`}
+        className="flex-1 items-center"
+      >
         <PostActionButton>
           <MessageCircle size={iconSize} />
           <div>{post._count.comments}</div>

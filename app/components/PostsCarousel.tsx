@@ -92,6 +92,7 @@ function PostCard({ post, page }: PostCardProps) {
           repostMutation={repostMutation}
           bookmarkMutation={bookmarkMutation}
           iconSize={14}
+          page={page}
         />
       </div>
     </div>
