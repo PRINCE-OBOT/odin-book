@@ -11,7 +11,7 @@ import {
 import type { Post, PostsCarouselProps } from "../utils/type";
 import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import Link from "next/link";
-import { usePostLikeMutation } from "../query-mutations/like-mutation";
+import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
 import { AnimatePresence, motion } from "motion/react";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useEffect, useState } from "react";

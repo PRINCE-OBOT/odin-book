@@ -19,28 +19,45 @@ export const obj = {
       content: "Test comment",
       authorId: "user-id",
       postId: "cmuba8lg70000xbvnsew0266l",
-      createdAt: "2026-09-21T13:30:05.344Z"
+      createdAt: "2026-09-21T13:30:05.344Z",
+      likes: [{ id: crypto.randomUUID }],
+      _count:{
+        likes: 3
+      }
+      
     },
     {
       id: "cmuba8lgg0001xbvn4hug19v",
       content: "Test comment",
       authorId: "user-id",
       postId: "cmuba8lg70000xbvnsew0266l",
-      createdAt: "2026-09-21T13:30:05.344Z"
+      createdAt: "2026-09-21T13:30:05.344Z",
+      likes: [{ id: crypto.randomUUID }],
+      _count:{
+        likes: 3
+      }
     },
     {
       id: "cmuba8lgg0001xbvn4hug19",
       content: "Test comment",
       authorId: "user-id",
       postId: "cmuba8lg70000xbvnsew0266l",
-      createdAt: "2026-09-21T13:30:05.344Z"
+      createdAt: "2026-09-21T13:30:05.344Z",
+      likes: [{ id: crypto.randomUUID }],
+      _count:{
+        likes: 3
+      }
     },
     {
       id: "cmuba8lgg0001xbvn4hug1",
       content: "Test comment",
       authorId: "user-id",
       postId: "cmuba8lg70000xbvnsew0266l",
-      createdAt: "2026-09-21T13:30:05.344Z"
+      createdAt: "2026-09-21T13:30:05.344Z",
+      likes: [{ id: crypto.randomUUID }],
+      _count:{
+        likes: 3
+      }
     }
   ],
   bookmarks: [{ id: crypto.randomUUID() }],
@@ -58,8 +75,8 @@ export const obj2 = {
   id: "1",
   caption: `As a network administrator tasked with this evaluation`,
   author: {
-    name: "Hon. Grokenolienu Bull",
-    username: "hon._grokenolienu_bull",
+    name: "Samuel",
+    username: "@samok",
     profileImgUrl: "/hero_page_image.jpg",
     followers: []
   },
@@ -67,7 +84,19 @@ export const obj2 = {
   authorId: "",
   mediaUrl: "/hero_page_image.jpg",
   mediaType: "",
-  comments: [],
+  comments: [
+    {
+      id: "cmuba8lgg0001xbvn4hug1",
+      content: "Test comment",
+      authorId: "user-id",
+      postId: "cmuba8lg70000xbvnsew0266l",
+      createdAt: "2026-09-21T13:30:05.344Z",
+      likes: [{ id: crypto.randomUUID }],
+      _count:{
+        likes: 3
+      }
+    }
+  ],
   bookmarks: [],
   likes: [{ id: crypto.randomUUID() }],
   reposts: [{ id: crypto.randomUUID() }],

@@ -19,10 +19,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLockScroll } from "../hooks";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
-import { usePostLikeMutation } from "../query-mutations/like-mutation";
+import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
-import { PostCardFooter } from "./PostUi";
+import { LikeButton, PostCardFooter } from "./PostUi";
+import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 
 const postActionButtonSizeSm = 13;
 
@@ -56,7 +57,9 @@ function FollowButton({ isUserMe, data, handleMutation }) {
   );
 }
 
-function CommentCard({ data }) {
+function CommentCard({ data, commentLikeMutation }) {
+  const liked = data.likes.length > 0;
+
   return (
     <div className="flex flex-1 gap-x-2 py-2">
       <ProfileImg profileImgUrl={data?.mediaUrl} />
@@ -84,21 +87,27 @@ function CommentCard({ data }) {
         </Link>
 
         <div className="flex justify-between lg:max-w-[500px]">
-          <PostActionButton>
-            <Heart size={postActionButtonSizeSm} />
-            <div className="text-sm">{"3"}</div>
-          </PostActionButton>
+          <LikeButton
+            handleMutation={commentLikeMutation}
+            iconSize={14}
+            liked={liked}
+            data={data}
+          />
         </div>
       </div>
     </div>
   );
 }
 
-function CommentList({ data }) {
+function CommentList({ data, commentLikeMutation }) {
   return (
     <div className=" border-y-[0.1px] border-y-faint-lg pt-1">
       {data.comments.map((comment) => (
-        <CommentCard data={data} key={comment.id} />
+        <CommentCard
+          data={data}
+          key={comment.id}
+          commentLikeMutation={commentLikeMutation}
+        />
       ))}
     </div>
   );
@@ -150,6 +159,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
   const repostMutation = useRepostMutation(postId, previousPage);
   const bookmarkMutation = useBookmarkMutation(postId, previousPage);
   const followMutation = useFollowMutation(postId, previousPage);
+  const commentLikeMutation = useCommentLikeMutation(postId, previousPage);
 
   if (!previousPage) return;
   const { data } = usePost(postId, previousPage as "following" | "forYou");
@@ -175,9 +185,14 @@ export function PostDetailContent({ postId }: { postId: string }) {
           repostMutation={repostMutation}
           bookmarkMutation={bookmarkMutation}
           iconSize={20}
+          page={previousPage}
         />
 
-        {data?.comments?.length > 0 ? <CommentList data={data} /> : ""}
+        {data?.comments?.length > 0 ? (
+          <CommentList data={data} commentLikeMutation={commentLikeMutation} />
+        ) : (
+          ""
+        )}
       </div>
     </div>
   );

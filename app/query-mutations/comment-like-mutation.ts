@@ -4,15 +4,17 @@ import { Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 
 // use this part to control the like and unlike of post
-export function usePostLikeMutation(
+export function useCommentLikeMutation(
   postId: string,
   previousPage: "forYou" | "following"
 ) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
-      const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
+    mutationFn: async (commentId: string) => {
+      const posts = queryClient.getQueryData<Post[]>(
+        postKeys.detail({ postId, previousPage })
+      );
 
       /* 
       Whether a post is like from the post detail or in the post list card
@@ -52,48 +54,46 @@ export function usePostLikeMutation(
       // }
     },
 
-    onMutate: async () => {
+    onMutate: async (commentId: string) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
         queryKey: postKeys.detail({ postId, previousPage })
-      });
-
-      await queryClient.cancelQueries({
-        queryKey: postKeys[previousPage]()
       });
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
         postKeys.detail({ postId, previousPage })
       );
-      
-      const previousPosts = queryClient.getQueryData<Post[]>(
-        postKeys[previousPage]()
-      );
-      
+
       // Optimistically update the post detail
       queryClient.setQueryData<Post>(
         postKeys.detail({ postId, previousPage }),
         (old) => {
-          
           if (!old) return old;
-          
-          
-          if (old.likes.length > 0) {
+
+          const comment = old.comments.find(
+            (comment) => comment.id === commentId
+          );
+
+          console.log(comment);
+
+          if (!comment) return old;
+
+          if (comment.likes.length > 0) {
             return {
-              ...old,
+              ...comment,
               _count: {
-                ...old._count,
-                likes: old._count.likes - 1
+                ...comment._count,
+                likes: comment._count.likes - 1
               },
               likes: []
             };
           } else {
             return {
-              ...old,
+              ...comment,
               _count: {
-                ...old._count,
-                likes: old._count.likes + 1
+                ...comment._count,
+                likes: comment._count.likes + 1
               },
               likes: [{ id: crypto.randomUUID() }]
             };
@@ -101,40 +101,9 @@ export function usePostLikeMutation(
         }
       );
 
-      // Optimistically update the home feed - if updated useQuery runs and update the post data in components
-      queryClient.setQueryData<Post[]>(postKeys[previousPage](), (posts) => {
-        if (!posts) return posts;
-
-        return posts.map((post) => {
-          if (post.id === postId) {
-            if (post.likes.length > 0) {
-              return {
-                ...post,
-                _count: {
-                  ...post._count,
-                  likes: post._count.likes - 1
-                },
-                likes: []
-              };
-            } else {
-              return {
-                ...post,
-                _count: {
-                  ...post._count,
-                  likes: post._count.likes + 1
-                },
-                likes: [{ id: crypto.randomUUID() }]
-              };
-            }
-          }
-          return post;
-        });
-      });
-
       // This is passed to onError
       return {
-        previousPost,
-        previousPosts
+        previousPost
       };
     },
 
@@ -148,9 +117,6 @@ export function usePostLikeMutation(
 
         context.previousPost
       );
-
-      // Roll back home feed
-      queryClient.setQueryData(postKeys[previousPage](), context.previousPosts);
     },
 
     // Runs after success OR failure
@@ -159,18 +125,6 @@ export function usePostLikeMutation(
       queryClient.invalidateQueries({
         queryKey: postKeys.detail({ postId, previousPage })
       });
-
-      // Mark home feed as stale and refetch if active
-      queryClient.invalidateQueries({
-        queryKey: postKeys[previousPage]()
-      });
     }
   });
 }
-
-
-// page render with a place holder data
-// how query key has not previous page postid
-// so what does it update to now like, 
-// that it make it okay to update the like
-// or is the obj gotten already

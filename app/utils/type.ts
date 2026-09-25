@@ -60,6 +60,8 @@ export interface Comment {
   content: string;
   postId: string;
   likeCount: number;
+  likes: { id: string }[];
+  _count: { likes: number };
 }
 
 export interface Follow {

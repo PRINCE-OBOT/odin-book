@@ -17,11 +17,16 @@ import {
 } from "@/app/compose-hook";
 import { usePost } from "@/app/hooks-server";
 import { createComment } from "../lib/actions/comment";
+import Link from "next/link";
 
 function ReplyTo({ username }) {
   return (
     <div className="flex items-center gap-x-1">
-      <div className="text-faint">Replying to </div> <div> {username}</div>
+      <div className="text-faint">Replying to </div>{" "}
+      <Link href={`/${username}`} className="text-pri">
+        {" "}
+        {username}
+      </Link>
     </div>
   );
 }
@@ -38,11 +43,11 @@ export function ComposeCommentContent() {
     "forYou" | "following";
   const postId = useSearchParams().get("postId") as string;
 
-  console.log(previousPage, postId)
+  console.log(previousPage, postId);
   if (!previousPage) return;
   const { data } = usePost(postId, previousPage as "following" | "forYou");
 
-  const [postState, postAction, postPending] = useActionState(
+  const [commentState, commentAction, commentPending] = useActionState(
     createComment,
     null
   );
@@ -52,7 +57,7 @@ export function ComposeCommentContent() {
 
   return (
     <motion.form
-      action={postAction}
+      action={commentAction}
       initial={{ scale: 0.9 }}
       animate={{ scale: 1 }}
       className="h-dvh flex flex-col gap-y-3 py-2"
