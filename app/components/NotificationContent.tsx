@@ -60,11 +60,10 @@ function FollowedNotification() {
       </div>
 
       <NotificationCardDetails>
-        <div className="flex gap-x-1">
-          <div className="font-bold">John </div>
-          <div className="font-normal">Followed you</div>
-          <Period />
-          <div className="text-faint">13h</div>
+        <div className="">
+          <span className="font-bold">John </span>
+          <span className="font-normal">Followed you</span> <Period />{" "}
+          <span className="text-faint">13h</span>
         </div>
       </NotificationCardDetails>
     </NotificationCard>
@@ -81,11 +80,10 @@ function PostLikeNotification({ post }: PostLikeNotificationProps) {
       <NotificationCardDetails>
         <div className="flex justify-between">
           <div className="flex flex-col">
-            <div className="flex gap-x-1">
-              <div className="font-bold flex">Fred Hall</div>
-              <div className="font-normal"> liked your post</div>
-              <Period />
-              <div className="text-faint">13h</div>
+            <div className="">
+              <span className="font-bold">Fred Hall</span>
+              <span className="font-normal"> liked your post</span> <Period />
+              <span className="text-faint">13h</span>
             </div>
 
             <div className="text-faint">{trim(`${post.caption}`)}</div>
@@ -96,7 +94,7 @@ function PostLikeNotification({ post }: PostLikeNotificationProps) {
               <img
                 src={post.mediaUrl}
                 alt=""
-                className="w-[180px] h-[50px] rounded-2xl"
+                className="max-w-[100px] h-[50px] rounded-2xl"
               />
             )}
           </div>
@@ -115,11 +113,11 @@ function CommentLikeNotification({ comment }) {
 
       <NotificationCardDetails>
         <div>
-          <div className="flex gap-x-1">
-            <div className="font-bold">John</div>
-            <div className="font-normal"> liked your reply</div>
+          <div className="">
+            <span className="font-bold">John</span>
+            <span className="font-normal"> liked your reply</span>
             <Period />
-            <div className="text-faint">13h</div>
+            <span className="text-faint">13h</span>
           </div>
 
           <div className="text-faint">{trim(`${comment?.content}`)}</div>
@@ -138,6 +136,7 @@ export function CommentNotification({
   from,
   to
 }: CommentNotificationProps) {
+  console.log(comment);
   return (
     <NotificationCard href={`/posts/${comment.postId}/comments/${comment.id}`}>
       <div>
@@ -147,12 +146,13 @@ export function CommentNotification({
       <NotificationCardDetails>
         <div className="flex flex-col gap-y-2">
           <div>
-            <span className="font-bold flex gap-x-2">
-              {from?.name}{" "}
-              <span className="font-normal text-faint flex gap-x-2">
+            <div>
+              <span className="font-bold">{from?.name} </span>
+              <span className="font-normal text-faint">
                 @{from?.username} <Period /> 3d
               </span>
-            </span>
+            </div>
+
             <div className="text-faint">
               Replying to{" "}
               {to?.username && (

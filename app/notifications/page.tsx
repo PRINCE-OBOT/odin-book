@@ -1,19 +1,30 @@
 import { NotificationContent } from "../components/NotificationContent";
-import { NotificationProps } from "../utils/type";
+import { NotificationProps, Post } from "../utils/type";
 
 interface PostProps {
+  id: string;
   caption: string;
-  mediaUrl: string;
+  mediaUrl: string | null;
+  mediaType: string | null;
+  authorId: string;
+  createdAt: Date;
 }
 
 interface CommentProps {
+  id: string;
   content: string;
+  authorId: string;
+  postId: string;
+  createdAt: Date;
 }
 
 interface UserProps {
+  id: string;
+  email: string;
   name?: string;
   username?: string;
-  profileImgUrl?: string;
+  profileImgUrl?: string | null;
+  createdAt: Date;
 }
 
 type props = NotificationProps & {
@@ -26,96 +37,189 @@ type props = NotificationProps & {
 
 const notifications: props[] = [
   {
-    from_id: "user-1d",
-    to_id: "user-id-two",
-    type: "POST_LIKE",
-    createdAt: "15h",
+    id: "cmuh1cb9z00036fvng2zan36f",
+    createdAt: "2026-09-25T14:07:39.287Z",
+    from_id: "user-id-two",
+    to_id: "user-id",
+    postId: "cmuh1cb4a00016fvnj9iut9hv",
+    commentId: "cmuh1cb9c00026fvn0djitif6",
+    type: "COMMENT",
+    opened: false,
     post: {
+      id: "cmuh1cb4a00016fvnj9iut9hv",
+      caption: "Test caption",
+      mediaUrl: null,
+      mediaType: null,
+      authorId: "user-id",
+      createdAt: new Date("2026-09-25T14:07:39.082Z")
+    },
+    comment: {
+      id: "cmuh1cb9c00026fvn0djitif6",
+      content: "Test comment",
+      authorId: "user-id-two",
+      postId: "cmuh1cb4a00016fvnj9iut9hv",
+      createdAt: new Date("2026-09-25T14:07:39.265Z")
+    },
+    from: {
+      id: "user-id-two",
+      username: "grace123",
+      email: "grace@example.com",
+      name: "grace",
+      bio: null,
+      coverImgUrl: null,
+      profileImgUrl: null,
+      passwordHash:
+        "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
+      createdAt: new Date("2026-09-25T14:07:39.195Z"),
+      emailVerified: null,
+      image: null
+    },
+    to: {
+      id: "user-id",
+      username: "john123",
+      email: "john@example.com",
+      name: "John",
+      bio: null,
+      coverImgUrl: null,
+      profileImgUrl: null,
+      passwordHash:
+        "$2b$10$koqdkDgGAMlH.bq2DfTlcuB7NpILdHkTK5lsOdgjTZWAtOElBjbUS",
+      createdAt: new Date("2026-09-25T14:07:38.893Z"),
+      emailVerified: null,
+      image: null
+    }
+  },
+  {
+    id: "cmuh1cbb000066fvniherwx01",
+    createdAt: new Date("2026-09-25T14:07:39.324Z"),
+    from_id: "user-id-two",
+    to_id: "user-id",
+    postId: "cmuh1cb4a00016fvnj9iut9hv",
+    commentId: null,
+    type: "POST_LIKE",
+    opened: false,
+    post: {
+      id: "cmuh1cb4a00016fvnj9iut9hv",
+      caption: "Test caption",
       mediaUrl: "/shoe_belt_trouser.jpg",
-      caption:
-        "As a network administrator tasked with this evaluation, it becomes essential to assess the vulnerabilities associated with cloud environments, investigate best practices for securing data in the cloud, and design a comprehensive security plan tailored to the organization’s needs NIST"
-    }
-  },
-  {
-    from_id: "user-1d",
-    to_id: "user-id-two",
-    type: "COMMENT",
-    createdAt: "15h",
-    comment: {
-      content: "Strong Authentication and Access Control "
+      mediaType: "image",
+      authorId: "user-id",
+      createdAt: new Date("2026-09-25T14:07:39.082")
     },
+    comment: null,
     from: {
-      name: "Usman Ali",
-      username: "john_bull",
-      profileImgUrl: "/shoe_belt_trouser.jpg"
+      id: "user-id-two",
+      username: "grace123",
+      email: "grace@example.com",
+      name: "grace",
+      bio: null,
+      coverImgUrl: null,
+      profileImgUrl: null,
+      passwordHash:
+        "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
+      createdAt: new Date("2026-09-25T14:07:39.195Z"),
+      emailVerified: null,
+      image: null
     },
     to: {
-      username: "david_mark"
+      id: "user-id",
+      username: "john123",
+      email: "john@example.com",
+      name: "John",
+      bio: null,
+      coverImgUrl: null,
+      profileImgUrl: null,
+      passwordHash:
+        "$2b$10$koqdkDgGAMlH.bq2DfTlcuB7NpILdHkTK5lsOdgjTZWAtOElBjbUS",
+      createdAt: new Date("2026-09-25T14:07:38.893Z"),
+      emailVerified: null,
+      image: null
     }
   },
   {
-    from_id: "user-1d",
-    to_id: "user-id-two",
-    type: "POST_LIKE",
-    createdAt: "15h",
-    post: {
-      mediaUrl: "/hero_page_image.jpg",
-      caption:
-        "The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data. Cloud storage offers companies numerous benefits, including scalability, cost efficiency, and flexibility, making it an attractive alternative to traditional on-premises systems."
-    }
-  },
-  {
-    from_id: "user-1d",
-    to_id: "user-id-two",
-    type: "POST_LIKE",
-    createdAt: "15h",
-    post: {
-      mediaUrl: "/hero_page_image.jpg",
-      caption:
-        "The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data. Cloud storage offers companies numerous benefits, including scalability, cost efficiency, and flexibility, making it an attractive alternative to traditional on-premises systems."
-    }
-  },
-  {
-    from_id: "user-1d",
-    to_id: "user-id-two",
-    type: "POST_LIKE",
-    createdAt: "15h",
-    post: {
-      mediaUrl: "/hero_page_image.jpg",
-      caption:
-        "The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data. Cloud storage offers companies numerous benefits, including scalability, cost efficiency, and flexibility, making it an attractive alternative to traditional on-premises systems."
-    }
-  },
-  {
-    from_id: "user-1d",
-    to_id: "user-id-two",
+    id: "cmuh1cbbw00096fvnfjd4egfi",
+    createdAt: new Date("2026-09-25T14:07:39.356Z"),
+    from_id: "user-id-two",
+    to_id: "user-id",
+    postId: null,
+    commentId: null,
     type: "FOLLOW",
-    createdAt: "15h"
-  },
-  {
-    from_id: "user-1d",
-    to_id: "user-id-two",
-    type: "COMMENT_LIKE",
-    createdAt: "15h",
-    comment: {
-      content: "Unauthorized access to sensitive information"
+    opened: false,
+    post: null,
+    comment: null,
+    from: {
+      id: "user-id-two",
+      username: "grace123",
+      email: "grace@example.com",
+      name: "grace",
+      bio: null,
+      coverImgUrl: null,
+      profileImgUrl: null,
+      passwordHash:
+        "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
+      createdAt: new Date("2026-09-25T14:07:39.195Z"),
+      emailVerified: null,
+      image: null
+    },
+    to: {
+      id: "user-id",
+      username: "john123",
+      email: "john@example.com",
+      name: "John",
+      bio: null,
+      coverImgUrl: null,
+      profileImgUrl: null,
+      passwordHash:
+        "$2b$10$koqdkDgGAMlH.bq2DfTlcuB7NpILdHkTK5lsOdgjTZWAtOElBjbUS",
+      createdAt: new Date("2026-09-25T14:07:38.893Z"),
+      emailVerified: null,
+      image: null
     }
   },
   {
-    from_id: "user-1d",
+    id: "cmuh1xxbv000c1cvneax28kxy",
+    createdAt: new Date("2026-09-25T14:24:27.643Z"),
+    from_id: "user-id",
     to_id: "user-id-two",
-    type: "COMMENT",
-    createdAt: "15h",
+    postId: null,
+    commentId: "cmuh1xx9600021cvn4tsjbmy3",
+    type: "COMMENT_LIKE",
+    opened: false,
+    post: null,
     comment: {
-      content: "Strong Authentication and Access Control "
+      id: "cmuh1xx9600021cvn4tsjbmy3",
+      content: "Test comment",
+      authorId: "user-id-two",
+      postId: "cmuh1xx4400011cvn9bk2hmpc",
+      createdAt: new Date("2026-09-25T14:24:27.546")
     },
     from: {
-      name: "John Bull",
-      username: "john_bull",
-      profileImgUrl: "/shoe_belt_trouser.jpg"
+      id: "user-id",
+      username: "john123",
+      email: "john@example.com",
+      name: "John",
+      bio: null,
+      coverImgUrl: null,
+      profileImgUrl: null,
+      passwordHash:
+        "$2b$10$Jsov/CBYppuXEX1lfp8M6.39bf.wgBmNLJbu.d5klrdGvvudAuQ3y",
+      createdAt: new Date("2026-09-25T14:24:27.175Z"),
+      emailVerified: null,
+      image: null
     },
     to: {
-      username: "chris_maggie"
+      id: "user-id-two",
+      username: "grace123",
+      email: "grace@example.com",
+      name: "grace",
+      bio: null,
+      coverImgUrl: null,
+      profileImgUrl: null,
+      passwordHash:
+        "$2b$10$RATHCmkI6RDCWkwwE0or5.ksosy.RlNC/sVZ6klRYU8Dzv.in33Q2",
+      createdAt: new Date("2026-09-25T14:24:27.472Z"),
+      emailVerified: null,
+      image: null
     }
   }
 ];

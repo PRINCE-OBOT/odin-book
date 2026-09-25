@@ -99,7 +99,12 @@ export function Period({ key }: { key?: "faint" }) {
     faint: "text-faint"
   };
 
-  return <div className={`${style[key || "faint"]}`}>•</div>;
+  return (
+    <>
+      {" "}
+      <span className={`${style[key || "faint"]}`}>•</span>{" "}
+    </>
+  );
 }
 
 export function Spinner() {
@@ -333,5 +338,3 @@ export function AnimateHeartSpring({ boolean, children }) {
     </motion.div>
   );
 }
-
-

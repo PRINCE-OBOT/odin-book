@@ -111,7 +111,6 @@ describe("Comment", () => {
     await fm3.createFollow(null, { followingId: "user-id" });
     await fn3.createCommentLike(null, {
       commentId,
-      postId,
       to_id: "user-id-two"
     });
 
@@ -133,6 +132,7 @@ describe("Comment", () => {
       (await fn4.getUnseenNotificationCount()) as unseenNotificationCountProps
     ).unseenNotificationCount;
 
+    console.log(userIdTwoNotifications);
     // Assert
     expect(unseenNotification1.count).toBe(3);
     expect(unseenNotification2.count).toBe(0);

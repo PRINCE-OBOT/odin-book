@@ -49,6 +49,7 @@ export async function createComment(
         type: "COMMENT",
         from_id: userId,
         to_id,
+        postId,
         commentId: comment.id
       });
 
