@@ -25,8 +25,6 @@ import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 import { LikeButton, PostCardFooter } from "./PostUi";
 import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 
-const postActionButtonSizeSm = 13;
-
 function PostDetailsHeader() {
   const router = useRouter();
 
@@ -65,26 +63,24 @@ function CommentCard({ data, comment, commentLikeMutation }) {
       <ProfileImg profileImgUrl={data?.mediaUrl} />
 
       <div className="flex-1 flex flex-col gap-y-2">
-        <Link href={`/posts/${"post.id"}?previousPage=${"page"}`}>
-          <div className="flex gap-x-2 text-gray-400 max-w-fit ">
-            <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
-              {"post.author.name"}
-            </div>
-            <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
-              {"post.author.username"}
-            </div>
-            <Period />
-            <div className="text-nowrap">{"3"} Aug</div>
+        <div className="flex gap-x-2 text-gray-400 max-w-fit ">
+          <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
+            {"post.author.name"}
           </div>
+          <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
+            {"post.author.username"}
+          </div>
+          <Period />
+          <div className="text-nowrap">{"3"} Aug</div>
+        </div>
 
-          <div className="whitespace-pre-wrap text-sm">{"post.caption"}</div>
+        <div className="whitespace-pre-wrap text-sm">{"post.caption"}</div>
 
-          <img
-            className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
-            src={`${"ost.mediaUrl"}`}
-            alt=""
-          />
-        </Link>
+        <img
+          className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
+          src={`${"ost.mediaUrl"}`}
+          alt=""
+        />
 
         <div className="flex justify-between lg:max-w-[500px]">
           <LikeButton
@@ -129,7 +125,6 @@ function PostDetailUserData({ data, previousPage, handleMutation }) {
         // check if the postId is equal to the user id
         isUserMe={false}
         data={data}
-        previousPage={previousPage}
         handleMutation={handleMutation}
       />
     </div>

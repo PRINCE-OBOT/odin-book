@@ -19,7 +19,7 @@ export function useForYouPosts() {
       // return response.posts;
       return new Promise((res, rej) => {
         setTimeout(() => {
-          res([obj, obj2]);
+          res([obj, obj, obj2, obj2, obj2, obj2]);
         }, 1000);
       });
     }
@@ -40,7 +40,7 @@ export function useFollowingPosts() {
       // return response.posts;
       return new Promise((res, rej) => {
         setTimeout(() => {
-          res([obj, obj, obj2]);
+          res([obj, obj, obj2, obj2, obj2, obj2]);
         }, 5000);
       });
     }
@@ -95,3 +95,7 @@ export function usePost(postId: string, previousPage: "forYou" | "following") {
     }
   });
 }
+
+/* 
+the for you and following page only get there recent scroll when click
+*/

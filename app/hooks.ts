@@ -60,7 +60,7 @@ export function useEmbla(pathname?: string) {
 
 export function useScrollHistory({ homePage }: { homePage: ScrollHistory }) {
   const [windowScrollY, setWindowScrollY] = useState(0);
-  const currentPage: string = getCurrentPage({ homePage });
+  const currentPage: string = getCurrentPage({ homePage }) || '';
 
   useEffect(() => {
     function handleScroll() {

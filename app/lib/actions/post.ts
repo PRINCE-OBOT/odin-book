@@ -21,7 +21,7 @@ export async function createPost(
   const caption = formData.get("caption");
   const media = formData.get("media");
 
-  if (!caption || !media) {
+  if (!caption && !media) {
     throw new AppError("Caption or Media is required");
   }
 

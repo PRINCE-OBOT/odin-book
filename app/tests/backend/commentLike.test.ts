@@ -63,7 +63,7 @@ describe("Post", () => {
     ).comment.id;
 
     // Action
-    await createCommentLike(null, { commentId, postId, to_id: "user-id" });
+    await createCommentLike(null, { commentId, to_id: "user-id" });
     const res = await getComment(null, commentId);
 
     // Assert
@@ -99,14 +99,14 @@ describe("Post", () => {
     const commentLikeId = (
       (await createCommentLike(null, {
         commentId,
-        postId,
+    
         to_id: "user-id"
       })) as {
         commentLike: { id: string };
       }
     ).commentLike.id;
 
-    await undoCommentLike(null, commentLikeId, { postId, commentId });
+    await undoCommentLike(null,  {  commentId });
     const res = await getComment(null, commentId);
     const notifications = (
       (await getNotifications(null)) as { notifications: {}[] }

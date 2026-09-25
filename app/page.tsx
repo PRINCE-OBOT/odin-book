@@ -64,7 +64,7 @@ export const obj = {
   likes: [{ id: crypto.randomUUID() }],
   reposts: [{ id: crypto.randomUUID() }],
   _count: {
-    comments: 1,
+    comments: 4,
     likes: 1,
     reposts: 1,
     bookmarks: 1

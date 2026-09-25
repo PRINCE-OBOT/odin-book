@@ -10,14 +10,13 @@ import { AppError } from "../error";
 export type CommentLikeState = {};
 
 interface Data {
-  postId: string;
   commentId: string;
   to_id: string;
 }
 
 export async function createCommentLike(
   _prevState: null,
-  { postId, commentId, to_id }: Data
+  { commentId, to_id }: Data
 ): Promise<CommentLikeState> {
   const session = await auth();
   if (!session?.user) {
@@ -55,9 +54,6 @@ export async function createCommentLike(
       res.notification = notification;
     }
 
-    updateTag(`comment-${commentId}`);
-    updateTag(`commentLike-${postId}`);
-
     return res;
   } catch (error) {
     if (error instanceof AppError) {
@@ -75,8 +71,6 @@ export async function getCommentLikes(_prevState: null, postId: string) {
   if (!session?.user) {
     throw new AppError(`${LOGGED_IN_MSG} to get comment likes.`);
   }
-
-  cacheTag(`commentLike-${postId}`);
 
   try {
     const commentLikes = await prisma.postLike.findMany({
@@ -100,27 +94,37 @@ export async function getCommentLikes(_prevState: null, postId: string) {
 
 export async function undoCommentLike(
   _prevState: null,
-  commentLikeId: string,
-  tag: { postId: string; commentId: string }
+  { commentId }: { commentId: string }
 ) {
   const session = await auth();
   if (!session?.user) {
     throw new AppError(`${LOGGED_IN_MSG} to undo a commentLike.`);
   }
 
+  const userId = session.user.id;
+
   try {
-    const commentLike = await prisma.commentLike.delete({
-      where: {
-        id: commentLikeId
-      }
+    const where = {
+      AND: [
+        {
+          commentId,
+          authorId: userId
+        }
+      ]
+    };
+    const isCommentLike = await prisma.commentLike.findMany({
+      where
     });
 
-    if (!commentLike) {
+    if (isCommentLike.length === 0) {
       throw new AppError("Failed deleting comment like");
     }
 
-    updateTag(`comment-${tag.commentId}`);
-    updateTag(`commentLike-${tag.postId}`);
+    const commentLike = await prisma.commentLike.deleteMany({ where });
+
+    if (!commentLike) {
+      throw new AppError("Failed to undo comment like");
+    }
 
     return { success: true };
   } catch (error) {

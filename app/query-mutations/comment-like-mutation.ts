@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { postKeys } from "@/app/utils/helper";
 import { Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
+import { createCommentLike, undoCommentLike } from "../lib/actions/commentLike";
 
 // use this part to control the like and unlike of post
 export function useCommentLikeMutation(
@@ -12,46 +13,34 @@ export function useCommentLikeMutation(
 
   return useMutation({
     mutationFn: async (commentId: string) => {
-      const posts = queryClient.getQueryData<Post[]>(
+      const post = queryClient.getQueryData<Post[]>(
         postKeys.detail({ postId, previousPage })
       );
 
-      /* 
-      Whether a post is like from the post detail or in the post list card
-      this post list manages how it is been updated in the db
+      if (!post) return;
 
-      not including post detail, because in some case 
-      the post may not be open thus the query key will not be provided to use to check the condition of the post whether to like or unlike
+      const comment = post.comments.find((comment) => comment.id === commentId);
 
-      but the post list is always available, so it handles it
-      */
+      if (comment.likes.length > 0) {
+        const response = await undoCommentLike(null, { commentId });
 
-      // if (!posts) return;
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
 
-      // const post = posts.find((post) => post.id === postId);
+        return response;
+      } else {
+        const response = await createCommentLike(null, {
+          commentId,
+          to_id: post.author.authorId
+        });
 
-      // if (!post) return;
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
 
-      // if (post.likes.length > 0) {
-      //   const response = await undoPostLike(null, postId);
-
-      //   if (!response.success) {
-      //     throw new Error(response?.error?.message, response.error);
-      //   }
-
-      //   return response;
-      // } else {
-      //   const response = await createPostLike(null, {
-      //     postId,
-      //     to_id: post.authorId
-      //   });
-
-      //   if (!response.success) {
-      //     throw new Error(response?.error?.message, response.error);
-      //   }
-
-      //   return response;
-      // }
+        return response;
+      }
     },
 
     onMutate: async (commentId: string) => {
