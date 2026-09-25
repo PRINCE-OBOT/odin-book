@@ -57,8 +57,8 @@ function FollowButton({ isUserMe, data, handleMutation }) {
   );
 }
 
-function CommentCard({ data, commentLikeMutation }) {
-  const liked = data.likes.length > 0;
+function CommentCard({ data, comment, commentLikeMutation }) {
+  const liked = comment.likes.length > 0;
 
   return (
     <div className="flex flex-1 gap-x-2 py-2">
@@ -91,7 +91,7 @@ function CommentCard({ data, commentLikeMutation }) {
             handleMutation={commentLikeMutation}
             iconSize={14}
             liked={liked}
-            data={data}
+            data={comment}
           />
         </div>
       </div>
@@ -106,6 +106,7 @@ function CommentList({ data, commentLikeMutation }) {
         <CommentCard
           data={data}
           key={comment.id}
+          comment={comment}
           commentLikeMutation={commentLikeMutation}
         />
       ))}
@@ -161,7 +162,6 @@ export function PostDetailContent({ postId }: { postId: string }) {
   const followMutation = useFollowMutation(postId, previousPage);
   const commentLikeMutation = useCommentLikeMutation(postId, previousPage);
 
-  if (!previousPage) return;
   const { data } = usePost(postId, previousPage as "following" | "forYou");
 
   if (!data) return <div>Skeleton: useful on page refresh</div>;

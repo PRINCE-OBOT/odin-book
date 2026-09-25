@@ -9,7 +9,7 @@ import Link from "next/link";
 
 export function LikeButton({ handleMutation, iconSize, liked, data }) {
   return (
-    <PostActionButton onClick={() => handleMutation.mutate()}>
+    <PostActionButton onClick={() => handleMutation.mutate(data.id)}>
       <AnimateHeartSpring boolean={liked}>
         <Heart
           size={iconSize}

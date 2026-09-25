@@ -71,33 +71,33 @@ export function useCommentLikeMutation(
         (old) => {
           if (!old) return old;
 
-          const comment = old.comments.find(
-            (comment) => comment.id === commentId
-          );
+          return {
+            ...old,
+            comments: old.comments.map((comment) => {
+              if (comment.id === commentId) {
+                if (comment.likes.length > 0) {
+                  return {
+                    ...comment,
+                    _count: {
+                      ...comment._count,
+                      likes: comment._count.likes - 1
+                    },
+                    likes: []
+                  };
+                }
+                return {
+                  ...comment,
+                  _count: {
+                    ...comment._count,
+                    likes: comment._count.likes + 1
+                  },
+                  likes: [{ id: crypto.randomUUID() }]
+                };
+              }
 
-          console.log(comment);
-
-          if (!comment) return old;
-
-          if (comment.likes.length > 0) {
-            return {
-              ...comment,
-              _count: {
-                ...comment._count,
-                likes: comment._count.likes - 1
-              },
-              likes: []
-            };
-          } else {
-            return {
-              ...comment,
-              _count: {
-                ...comment._count,
-                likes: comment._count.likes + 1
-              },
-              likes: [{ id: crypto.randomUUID() }]
-            };
-          }
+              return comment;
+            })
+          };
         }
       );
 

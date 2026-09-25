@@ -78,11 +78,15 @@ export function usePost(postId: string, previousPage: "forYou" | "following") {
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(obj);
-        }, 6000);
+        }, 1000);
       });
     },
 
     placeholderData: () => {
+      if (!previousPage) {
+        return;
+      }
+
       const page = postKeys[previousPage]();
 
       const posts = queryClient.getQueryData<Post[]>(page);
