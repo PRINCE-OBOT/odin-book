@@ -7,23 +7,25 @@ declare global {
   }
 }
 
+interface AuthorProps {
+  id: string;
+  createdAt: Date;
+  name: string;
+  username: string | null;
+  email: string;
+  bio: string | null;
+  coverImgUrl: string | null;
+  profileImgUrl: string | null;
+  passwordHash: string | null;
+  emailVerified: Date | null;
+  image: string | null;
+  followers: { id: string }[];
+}
+
 export interface Post {
   id: string;
   authorId: string;
-  author: {
-    id: string;
-    createdAt: Date;
-    name: string;
-    username: string | null;
-    email: string;
-    bio: string | null;
-    coverImgUrl: string | null;
-    profileImgUrl: string | null;
-    passwordHash: string | null;
-    emailVerified: Date | null;
-    image: string | null;
-    followers: { id: string }[];
-  };
+  author: AuthorProps;
   caption: string;
   mediaUrl: string | null;
   mediaType: string | null;
@@ -62,6 +64,7 @@ export interface Comment {
   likeCount: number;
   likes: { id: string }[];
   _count: { likes: number };
+  author: AuthorProps;
 }
 
 export interface Follow {

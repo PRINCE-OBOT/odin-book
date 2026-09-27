@@ -67,7 +67,7 @@ export async function getPost(_prevState: null, postId: string) {
     throw new AppError(`${LOGGED_IN_MSG} to get a post.`);
   }
 
-  const authorId = session?.user.id
+  const authorId = session?.user.id;
 
   try {
     const post = await prisma.post.findUnique({
@@ -84,7 +84,16 @@ export async function getPost(_prevState: null, postId: string) {
           }
         },
         // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-        comments: true,
+        comments: {
+          select: {
+            id: true,
+            content: true,
+            authorId: true,
+            postId: true,
+            createdAt: true,
+            author: true
+          }
+        },
         likes: true,
         reposts: true,
         bookmarks: true,

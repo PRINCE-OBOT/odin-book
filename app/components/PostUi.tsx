@@ -38,10 +38,10 @@ function RepostButton({ handleMutation, iconSize, reposted, data }) {
   );
 }
 
-function CommentButton({ iconSize, data, page }) {
+function CommentButton({ iconSize, data }) {
   return (
     <Link
-      href={`/compose/comment?postId=${data.id}&previousPage=${page}`}
+      href={`/compose/comment?postId=${data.id}`}
       className="flex-1 items-center"
     >
       <PostActionButton>
@@ -71,8 +71,7 @@ export function PostCardFooter({
   postLikeMutation,
   repostMutation,
   bookmarkMutation,
-  iconSize,
-  page
+  iconSize
 }) {
   const liked = post.likes.length > 0;
   const reposted = post.reposts.length > 0;
@@ -80,7 +79,7 @@ export function PostCardFooter({
 
   return (
     <div className="flex justify-between lg:max-w-125">
-      <CommentButton iconSize={iconSize} data={post} page={page} />
+      <CommentButton iconSize={iconSize} data={post} />
 
       <RepostButton
         handleMutation={repostMutation}
@@ -103,5 +102,38 @@ export function PostCardFooter({
         data={post}
       />
     </div>
+  );
+}
+
+export function DetailsWrap({ children }) {
+  return <div className="pt-4 max-w-mobile m-auto">{children}</div>;
+}
+
+export function UserDetailsWrap({ children }) {
+  return <div className="flex gap-x-2 items-center">{children}</div>;
+}
+
+export function Names({ data }) {
+  return (
+    <div className="flex-1">
+      <div>{data?.author?.name}</div>
+      <div className="text-faint">{data?.author?.username}</div>
+    </div>
+  );
+}
+
+export function Content({ text, imgUrl }) {
+  return (
+    <>
+      <div className="whitespace-pre-wrap text-md">{text}</div>
+
+      {imgUrl && (
+        <img
+          className="flex-1 max-w-[480px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
+          src={imgUrl}
+          alt=""
+        />
+      )}
+    </>
   );
 }

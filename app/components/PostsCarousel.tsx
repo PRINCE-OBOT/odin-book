@@ -44,10 +44,10 @@ function PostCardHeader({ post }) {
   );
 }
 
-function PostCardMain({ post, page }) {
+function PostCardMain({ post }) {
   return (
-    <Link href={`/posts/${post.id}?previousPage=${page}`}>
-      <PostCardHeader post={post} page={page} />
+    <Link href={`/posts/${post.id}?`}>
+      <PostCardHeader post={post} />
 
       <div className="whitespace-pre-wrap text-sm">{post.caption}</div>
 
@@ -72,19 +72,19 @@ function PostCardProfile({ post }) {
   );
 }
 
-function PostCard({ post, page }: PostCardProps) {
+function PostCard({ post }: PostCardProps) {
   if (!post) return;
 
-  const postLikeMutation = usePostLikeMutation(post?.id, page);
-  const repostMutation = useRepostMutation(post?.id, page);
-  const bookmarkMutation = useBookmarkMutation(post?.id, page);
+  const postLikeMutation = usePostLikeMutation(post?.id);
+  const repostMutation = useRepostMutation(post?.id);
+  const bookmarkMutation = useBookmarkMutation(post?.id);
 
   return (
     <div className="flex flex-1 gap-x-2 p-2">
       <PostCardProfile post={post} />
 
       <div className="flex-1 flex flex-col gap-y-2">
-        <PostCardMain post={post} page={page} />
+        <PostCardMain post={post} />
 
         <PostCardFooter
           post={post}
@@ -92,7 +92,6 @@ function PostCard({ post, page }: PostCardProps) {
           repostMutation={repostMutation}
           bookmarkMutation={bookmarkMutation}
           iconSize={14}
-          page={page}
         />
       </div>
     </div>
@@ -105,7 +104,7 @@ interface PostListProps {
 
 function PostList({ category, setIsPending }: PostListProps) {
   // uncomment the below function to allow them make query to get their respective posts data
-  const { isPending, data } = category.fn();
+  const { isPending, data } = category.query();
 
   useEffect(() => {
     setIsPending(isPending);
@@ -114,7 +113,7 @@ function PostList({ category, setIsPending }: PostListProps) {
   return (
     <div className="flex-1 flex flex-col gap-y-4">
       {data?.map((post, index) => (
-        <PostCard key={index} post={post} page={category.page} />
+        <PostCard key={index} post={post} />
       ))}
     </div>
   );

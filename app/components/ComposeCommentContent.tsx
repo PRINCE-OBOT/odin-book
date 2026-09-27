@@ -39,13 +39,9 @@ export function ComposeCommentContent() {
     useMedia();
   const { contentRef } = useContentFocus();
 
-  const previousPage = useSearchParams().get("previousPage") as
-    "forYou" | "following";
   const postId = useSearchParams().get("postId") as string;
 
-  console.log(previousPage, postId);
-  if (!previousPage) return;
-  const { data } = usePost(postId, previousPage as "following" | "forYou");
+  const { data } = usePost(postId);
 
   const [commentState, commentAction, commentPending] = useActionState(
     createComment,

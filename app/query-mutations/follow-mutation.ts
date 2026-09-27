@@ -1,20 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { postKeys } from "@/app/utils/helper";
+import { postKeys, queryKeys } from "@/app/utils/helper";
 import { Post } from "../utils/type";
 
 // use this part to control the like and unlike of post
 export function useFollowMutation(
   postId: string,
-  previousPage: "forYou" | "following"
 ) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async () => {
-      // return new Promise((res, rej) => {
-      //   res("");
-      // });
-      const posts = queryClient.getQueryData<Post[]>(postKeys[previousPage]());
+      const posts = queryClient.getQueryData<Post[]>(queryKeys.recentPosts);
 
       /* 
       Whether a post is like from the post detail or in the post list card
@@ -57,50 +53,45 @@ export function useFollowMutation(
     onMutate: async () => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
-        queryKey: postKeys.detail({ postId, previousPage })
+        queryKey: queryKeys.recentPost
       });
 
       await queryClient.cancelQueries({
-        queryKey: postKeys[previousPage]()
+        queryKey: queryKeys.recentPosts
       });
 
       // Save current cache values for rollback
-      const previousPost = queryClient.getQueryData<Post>(
-        postKeys.detail({ postId, previousPage })
-      );
+      const previousPost = queryClient.getQueryData<Post>(queryKeys.recentPost);
 
       const previousPosts = queryClient.getQueryData<Post[]>(
-        postKeys[previousPage]()
+        queryKeys.recentPosts
       );
 
       // Optimistically update the post detail
-      queryClient.setQueryData<Post>(
-        postKeys.detail({ postId, previousPage }),
-        (old) => {
-          if (!old) return old;
+      queryClient.setQueryData<Post>(queryKeys.recentPost, (old) => {
+        if (!old) return old;
 
-          if (old?.author?.followers.length > 0) {
-            return {
-              ...old,
-              author: {
-                ...old.author,
-                followers: []
-              }
-            };
-          } else {
-            return {
-              ...old,
-              author: {
-                ...old.author,
-                followers: [{ id: crypto.randomUUID() }]
-              }
-            };
-          }
+        if (old?.author?.followers.length > 0) {
+          return {
+            ...old,
+            author: {
+              ...old.author,
+              followers: []
+            }
+          };
+        } else {
+          return {
+            ...old,
+            author: {
+              ...old.author,
+              followers: [{ id: crypto.randomUUID() }]
+            }
+          };
         }
-      );
+      });
 
       // Optimistically update the home feed - if updated useQuery runs and update the post data in components
-      queryClient.setQueryData<Post[]>(postKeys[previousPage](), (posts) => {
+      queryClient.setQueryData<Post[]>(queryKeys.recentPosts, (posts) => {
         if (!posts) return posts;
 
         return posts.map((post) => {
@@ -140,25 +131,25 @@ export function useFollowMutation(
 
       // Roll back detail
       queryClient.setQueryData(
-        postKeys.detail({ postId, previousPage }),
+        queryKeys.recentPost,
 
         context.previousPost
       );
 
       // Roll back home feed
-      queryClient.setQueryData(postKeys[previousPage](), context.previousPosts);
+      queryClient.setQueryData(queryKeys.recentPosts, context.previousPosts);
     },
 
     // Runs after success OR failure
     onSettled: () => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
-        queryKey: postKeys.detail({ postId, previousPage })
+        queryKey: queryKeys.recentPost
       });
 
       // Mark home feed as stale and refetch if active
       queryClient.invalidateQueries({
-        queryKey: postKeys[previousPage]()
+        queryKey: queryKeys.recentPosts
       });
     }
   });

@@ -22,7 +22,14 @@ import { useFollowMutation } from "../query-mutations/follow-mutation";
 import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
-import { LikeButton, PostCardFooter } from "./PostUi";
+import {
+  Content,
+  DetailsWrap,
+  LikeButton,
+  Names,
+  PostCardFooter,
+  UserDetailsWrap
+} from "./PostUi";
 import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 
 function PostDetailsHeader() {
@@ -60,27 +67,34 @@ function CommentCard({ data, comment, commentLikeMutation }) {
 
   return (
     <div className="flex flex-1 gap-x-2 py-2">
-      <ProfileImg profileImgUrl={data?.mediaUrl} />
+      <Link href="/username" className="flex">
+        <ProfileImg profileImgUrl={data?.mediaUrl} />
+      </Link>
 
       <div className="flex-1 flex flex-col gap-y-2">
-        <div className="flex gap-x-2 text-gray-400 max-w-fit ">
-          <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
-            {"post.author.name"}
+        <Link
+          href={`/posts/${data.id}/comments/${comment.id}`}
+          className="flex-1 flex flex-col gap-y-2"
+        >
+          <div className="flex gap-x-2 text-gray-400 max-w-fit ">
+            <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
+              {"post.author.name"}
+            </div>
+            <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
+              {"post.author.username"}
+            </div>
+            <Period />
+            <div className="text-nowrap">{"3"} Aug</div>
           </div>
-          <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
-            {"post.author.username"}
-          </div>
-          <Period />
-          <div className="text-nowrap">{"3"} Aug</div>
-        </div>
 
-        <div className="whitespace-pre-wrap text-sm">{"post.caption"}</div>
+          <div className="whitespace-pre-wrap text-sm">{"post.caption"}</div>
 
-        <img
-          className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
-          src={`${"ost.mediaUrl"}`}
-          alt=""
-        />
+          <img
+            className="flex-1 max-w-[300px] max-h-[130px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
+            src={`${"/hero_page_image.jpg"}`}
+            alt=""
+          />
+        </Link>
 
         <div className="flex justify-between lg:max-w-[500px]">
           <LikeButton
@@ -110,15 +124,12 @@ function CommentList({ data, commentLikeMutation }) {
   );
 }
 
-function PostDetailUserData({ data, previousPage, handleMutation }) {
+function PostUserDetails({ data, previousPage, handleMutation }) {
   return (
-    <div className="flex gap-x-2 items-center">
+    <UserDetailsWrap>
       <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
 
-      <div className="flex-1">
-        <div>{obj.author.name}</div>
-        <div className="text-faint">{data?.author?.username}</div>
-      </div>
+      <Names data={data} />
 
       <FollowButton
         // Add condition to check if user is me before showing the follow button
@@ -127,23 +138,10 @@ function PostDetailUserData({ data, previousPage, handleMutation }) {
         data={data}
         handleMutation={handleMutation}
       />
-    </div>
+    </UserDetailsWrap>
   );
 }
 
-function PostDetailMain({ data }) {
-  return (
-    <>
-      <div className="whitespace-pre-wrap text-md">{data?.caption}</div>
-
-      <img
-        className="flex-1 max-w-[480px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
-        src={data?.mediaUrl}
-        alt=""
-      />
-    </>
-  );
-}
 
 export function PostDetailContent({ postId }: { postId: string }) {
   useLockScroll();
@@ -151,28 +149,28 @@ export function PostDetailContent({ postId }: { postId: string }) {
   const previousPage = useSearchParams().get("previousPage") as
     "forYou" | "following";
 
-  const postLikeMutation = usePostLikeMutation(postId, previousPage);
-  const repostMutation = useRepostMutation(postId, previousPage);
-  const bookmarkMutation = useBookmarkMutation(postId, previousPage);
-  const followMutation = useFollowMutation(postId, previousPage);
-  const commentLikeMutation = useCommentLikeMutation(postId, previousPage);
+  const postLikeMutation = usePostLikeMutation(postId);
+  const repostMutation = useRepostMutation(postId);
+  const bookmarkMutation = useBookmarkMutation(postId);
+  const followMutation = useFollowMutation(postId);
+  const commentLikeMutation = useCommentLikeMutation(postId);
 
-  const { data } = usePost(postId, previousPage as "following" | "forYou");
+  const { data } = usePost(postId);
 
   if (!data) return <div>Skeleton: useful on page refresh</div>;
 
   return (
-    <div className="pt-4 max-w-mobile m-auto">
+    <DetailsWrap>
       <PostDetailsHeader />
 
       <div className="flex flex-col gap-y-2 pt-8">
-        <PostDetailUserData
+        <PostUserDetails
           data={data}
           previousPage={previousPage}
           handleMutation={followMutation}
         />
 
-        <PostDetailMain data={data} />
+        <Content text={data.caption} imgUrl={data.mediaUrl} />
 
         <PostCardFooter
           post={data}
@@ -180,7 +178,6 @@ export function PostDetailContent({ postId }: { postId: string }) {
           repostMutation={repostMutation}
           bookmarkMutation={bookmarkMutation}
           iconSize={20}
-          page={previousPage}
         />
 
         {data?.comments?.length > 0 ? (
@@ -189,6 +186,6 @@ export function PostDetailContent({ postId }: { postId: string }) {
           ""
         )}
       </div>
-    </div>
+    </DetailsWrap>
   );
 }

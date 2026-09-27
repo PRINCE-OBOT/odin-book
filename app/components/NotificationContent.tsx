@@ -5,6 +5,7 @@ import { NotificationProps } from "../utils/type";
 import Link from "next/link";
 import { Period } from "../components/Ui";
 import { useRouter } from "next/navigation";
+import { useNotifications } from "../hooks-server";
 
 interface PostProps {
   caption: string;
@@ -22,6 +23,7 @@ interface UserProps {
 }
 
 type props = NotificationProps & {
+  id: string;
   createdAt: string;
   post?: PostProps;
   comment?: CommentProps;
@@ -132,13 +134,15 @@ function PostImg({ imgUrl }: { imgUrl: string }) {
 }
 
 export function CommentNotification({
+  id,
   comment,
   from,
   to
 }: CommentNotificationProps) {
-  console.log(comment);
   return (
-    <NotificationCard href={`/posts/${comment.postId}/comments/${comment.id}`}>
+    <NotificationCard
+      href={`/posts/${comment.postId}/comments/${comment.id}?notificationId=${id}`}
+    >
       <div>
         <PostImg imgUrl="/hero_page_image.jpg" />
       </div>
@@ -188,18 +192,18 @@ export function NotificationCard({ children, href }) {
 }
 
 function NotificationCardManager({ notification }: { notification: props }) {
-  const { type, post, comment, from, to } = notification;
+  const { id, type, post, comment, from, to } = notification;
 
   return (
     <>
       {type === "FOLLOW" ? (
-        <FollowedNotification />
+        <FollowedNotification id={id} />
       ) : type === "COMMENT" ? (
-        <CommentNotification comment={comment} from={from} to={to} />
+        <CommentNotification comment={comment} from={from} to={to} id={id} />
       ) : type === "POST_LIKE" ? (
-        <PostLikeNotification post={post} />
+        <PostLikeNotification post={post} id={id} />
       ) : type === "COMMENT_LIKE" ? (
-        <CommentLikeNotification comment={comment} />
+        <CommentLikeNotification comment={comment} id={id} />
       ) : (
         ""
       )}
@@ -207,10 +211,14 @@ function NotificationCardManager({ notification }: { notification: props }) {
   );
 }
 
-export function NotificationContent({ notifications }) {
+export function NotificationContent() {
+  const { data } = useNotifications();
+
+  if (!data) return;
+
   return (
     <div className="mt-20">
-      {notifications.map((notification, index) => (
+      {data.map((notification, index) => (
         <NotificationCardManager notification={notification} key={index} />
       ))}
     </div>

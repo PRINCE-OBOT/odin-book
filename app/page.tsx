@@ -21,10 +21,23 @@ export const obj = {
       postId: "cmuba8lg70000xbvnsew0266l",
       createdAt: "2026-09-21T13:30:05.344Z",
       likes: [{ id: crypto.randomUUID }],
-      _count:{
+      _count: {
         likes: 3
+      },
+      author: {
+        id: "user-id",
+        username: "john123",
+        email: "john@example.com",
+        name: "John",
+        bio: null,
+        coverImgUrl: null,
+        profileImgUrl: "/shoe_belt_trouser.jpg",
+        passwordHash:
+          "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
+        createdAt: new Date("2026-09-27T00:51:11.391Z"),
+        emailVerified: null,
+        image: null
       }
-      
     },
     {
       id: "cmuba8lgg0001xbvn4hug19v",
@@ -33,8 +46,22 @@ export const obj = {
       postId: "cmuba8lg70000xbvnsew0266l",
       createdAt: "2026-09-21T13:30:05.344Z",
       likes: [{ id: crypto.randomUUID }],
-      _count:{
+      _count: {
         likes: 3
+      },
+      author: {
+        id: "user-id",
+        username: "john123",
+        email: "john@example.com",
+        name: "John",
+        bio: null,
+        coverImgUrl: null,
+        profileImgUrl: "/shoe_belt_trouser.jpg",
+        passwordHash:
+          "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
+        createdAt: new Date("2026-09-27T00:51:11.391Z"),
+        emailVerified: null,
+        image: null
       }
     },
     {
@@ -44,8 +71,22 @@ export const obj = {
       postId: "cmuba8lg70000xbvnsew0266l",
       createdAt: "2026-09-21T13:30:05.344Z",
       likes: [{ id: crypto.randomUUID }],
-      _count:{
+      _count: {
         likes: 3
+      },
+      author: {
+        id: "user-id",
+        username: "john123",
+        email: "john@example.com",
+        name: "John",
+        bio: null,
+        coverImgUrl: null,
+        profileImgUrl: "/shoe_belt_trouser.jpg",
+        passwordHash:
+          "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
+        createdAt: new Date("2026-09-27T00:51:11.391Z"),
+        emailVerified: null,
+        image: null
       }
     },
     {
@@ -55,8 +96,22 @@ export const obj = {
       postId: "cmuba8lg70000xbvnsew0266l",
       createdAt: "2026-09-21T13:30:05.344Z",
       likes: [{ id: crypto.randomUUID }],
-      _count:{
+      _count: {
         likes: 3
+      },
+      author: {
+        id: "user-id",
+        username: "john123",
+        email: "john@example.com",
+        name: "John",
+        bio: null,
+        coverImgUrl: null,
+        profileImgUrl: "/shoe_belt_trouser.jpg",
+        passwordHash:
+          "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
+        createdAt: new Date("2026-09-27T00:51:11.391Z"),
+        emailVerified: null,
+        image: null
       }
     }
   ],
@@ -92,8 +147,22 @@ export const obj2 = {
       postId: "cmuba8lg70000xbvnsew0266l",
       createdAt: "2026-09-21T13:30:05.344Z",
       likes: [{ id: crypto.randomUUID }],
-      _count:{
+      _count: {
         likes: 3
+      },
+      author: {
+        id: "user-id",
+        username: "john123",
+        email: "john@example.com",
+        name: "John",
+        bio: null,
+        coverImgUrl: null,
+        profileImgUrl: "/shoe_belt_trouser.jpg",
+        passwordHash:
+          "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
+        createdAt: new Date("2026-09-27T00:51:11.391Z"),
+        emailVerified: null,
+        image: null
       }
     }
   ],

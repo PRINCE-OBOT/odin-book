@@ -107,7 +107,6 @@ describe("User Post", () => {
     const res = await getPost(null, postId);
 
     // Assert
-    console.log(res.post);
     expect(res.success).toBeTruthy();
     expect(res?.post?.caption).toBe("Test caption");
   });

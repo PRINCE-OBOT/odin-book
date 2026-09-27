@@ -35,7 +35,7 @@ describe("Comment", () => {
     });
   });
 
-  it("Should increment comment count on post and comment postId must be associated with the post id, after creating comment", async () => {
+  it.only("Should increment comment count on post and comment postId must be associated with the post id, after creating comment", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");

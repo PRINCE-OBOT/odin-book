@@ -7,7 +7,7 @@ import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 import { AppError } from "../error";
 
-export type CommentLikeState = {};
+export type CommentLikeState = { success: boolean, error?: AppError};
 
 interface Data {
   commentId: string;

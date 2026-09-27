@@ -1,5 +1,5 @@
 import { NotificationContent } from "../components/NotificationContent";
-import { NotificationProps, Post } from "../utils/type";
+import { NotificationProps, } from "../utils/type";
 
 interface PostProps {
   id: string;
@@ -35,7 +35,7 @@ type props = NotificationProps & {
   to?: UserProps;
 };
 
-const notifications: props[] = [
+export const notifications: props[] = [
   {
     id: "cmuh1cb9z00036fvng2zan36f",
     createdAt: "2026-09-25T14:07:39.287Z",
@@ -225,5 +225,5 @@ const notifications: props[] = [
 ];
 
 export default function NotificationPage() {
-  return <NotificationContent notifications={notifications} />;
+  return <NotificationContent />;
 }

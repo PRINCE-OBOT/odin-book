@@ -1,13 +1,20 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getCurrentPage, postKeys } from "@/app/utils/helper";
+import {
+  getCurrentPage,
+  notificationKeys,
+  postKeys,
+  queryKeys
+} from "@/app/utils/helper";
 
 import { getFollowingPosts, getPost, getPosts } from "./lib/actions/post";
 import { obj, obj2 } from "./page";
 import { Post } from "./utils/type";
+import { getNotifications } from "./lib/actions/notification";
+import { notifications } from "./notifications/page";
 
 export function useForYouPosts() {
   return useQuery({
-    queryKey: postKeys.forYou(),
+    queryKey: queryKeys.forYou,
 
     queryFn: async () => {
       // const response = await getPosts(null);
@@ -19,16 +26,20 @@ export function useForYouPosts() {
       // return response.posts;
       return new Promise((res, rej) => {
         setTimeout(() => {
-          res([obj, obj, obj2, obj2, obj2, obj2]);
+          res([obj, obj2]);
         }, 1000);
       });
+    },
+
+    placeholderData: () => {
+      queryKeys.recentPosts = [...queryKeys.forYou];
     }
   });
 }
 
 export function useFollowingPosts() {
   return useQuery({
-    queryKey: postKeys.following(),
+    queryKey: queryKeys.following,
 
     queryFn: async () => {
       //   const response = await getFollowingPosts(null);
@@ -40,16 +51,19 @@ export function useFollowingPosts() {
       // return response.posts;
       return new Promise((res, rej) => {
         setTimeout(() => {
-          res([obj, obj, obj2, obj2, obj2, obj2]);
+          res([obj, obj2]);
         }, 5000);
       });
+    },
+    placeholderData: () => {
+      queryKeys.recentPosts = ["following"];
     }
   });
 }
 
 export function usePosts() {
   return useQuery({
-    queryKey: postKeys.myPosts(),
+    queryKey: queryKeys.myPosts,
 
     queryFn: async () => {
       // const response = await getPosts(null);
@@ -57,15 +71,19 @@ export function usePosts() {
       //   throw new Error(response.error?.message, response.error);
       // }
       // return response.posts;
+    },
+    placeholderData: () => {
+      queryKeys.recentPosts = ["my-posts"];
     }
   });
 }
 
-export function usePost(postId: string, previousPage: "forYou" | "following") {
+export function usePost(postId: string) {
   const queryClient = useQueryClient();
 
+  // Use only postId as key, that way it can still get the cache when open in another page (forYou, following or my-posts)
   return useQuery({
-    queryKey: postKeys.detail({ postId, previousPage }),
+    queryKey: queryKeys.postDetails(postId),
 
     queryFn: async () => {
       //   const response = await getPost(null, postId);
@@ -78,24 +96,67 @@ export function usePost(postId: string, previousPage: "forYou" | "following") {
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(obj);
-        }, 1000);
+        }, 3000);
       });
     },
 
     placeholderData: () => {
-      if (!previousPage) {
-        return;
-      }
+      queryKeys.recentPost = [postId];
 
-      const page = postKeys[previousPage]();
-
-      const posts = queryClient.getQueryData<Post[]>(page);
+      const posts = queryClient.getQueryData<Post[]>(queryKeys.recentPosts);
 
       return posts?.find((post) => post.id === postId);
     }
   });
 }
 
-/* 
-the for you and following page only get there recent scroll when click
-*/
+export function useComment() {
+  const queryClient = useQueryClient();
+
+  // Use only postId as key, that way it can still get the cache when open in another page (forYou, following or my-posts)
+  return useQuery<Post, Error>({
+    queryKey: queryKeys.recentPost,
+
+    queryFn: async () => {
+      //   const response = await getPost(null, postId);
+
+      // if (!response.success) {
+      //   throw new Error(response.error?.message, response.error);
+      // }
+
+      // return response.post;
+      return new Promise((res, rej) => {
+        setTimeout(() => {
+          res(obj);
+        }, 3000);
+      });
+    },
+
+    placeholderData: () => {
+      const post = queryClient.getQueryData<Post>(queryKeys.recentPost);
+
+      return post
+    }
+  });
+}
+
+export function useNotifications() {
+  return useQuery({
+    queryKey: notificationKeys.all,
+
+    queryFn: async () => {
+      // const response = await getNotifications(null);
+
+      // if (!response.success) {
+      //   throw new Error(response.error?.message, response.error);
+      // }
+      // return response.notifications;
+
+      return new Promise((res, rej) => {
+        setTimeout(() => {
+          res(notifications);
+        }, 300);
+      });
+    }
+  });
+}

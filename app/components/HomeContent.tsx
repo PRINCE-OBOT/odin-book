@@ -16,10 +16,7 @@ export function HomeContent() {
     <div className="flex flex-col h-dvh bg-background pt-30">
       <PostsCarousel
         activeTab={activeTab}
-        postCategory={[
-          { fn: useForYouPosts, page: "forYou" },
-          { fn: useFollowingPosts, page: "following" }
-        ]}
+        postCategory={[{ query: useForYouPosts }, { query: useFollowingPosts }]}
         emblaRef={emblaRef}
       />
     </div>
