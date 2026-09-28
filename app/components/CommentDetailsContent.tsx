@@ -12,7 +12,7 @@ import {
   UserDetailsWrap
 } from "./PostUi";
 import { Period, ProfileImg } from "./Ui";
-import { useCommentPlaceholderLikeMutation } from "../query-mutations/comment-like-mutation";
+import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 import { useLockScroll } from "../hooks";
 import { queryKeys } from "../utils/helper";
 import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
@@ -150,7 +150,7 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
   const repostMutation = useRepostMutation(postId);
   const bookmarkMutation = useBookmarkMutation(postId);
   const followMutation = useFollowMutation(postId);
-  const commentLikeMutation = useCommentPlaceholderLikeMutation();
+  const commentLikeMutation = useCommentLikeMutation();
 
   const { data, isPending } = usePost(postId);
 

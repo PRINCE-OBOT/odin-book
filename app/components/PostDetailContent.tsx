@@ -29,7 +29,7 @@ import {
   PostDetailsHeader,
   PostUserDetails
 } from "./PostUi";
-import { useCommentPlaceholderLikeMutation } from "../query-mutations/comment-like-mutation";
+import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 
 function CommentCard({ data, comment, commentLikeMutation }) {
   const liked = comment.likes.length > 0;
@@ -92,7 +92,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
   const repostMutation = useRepostMutation(postId);
   const bookmarkMutation = useBookmarkMutation(postId);
   const followMutation = useFollowMutation(postId);
-  const commentLikeMutation = useCommentPlaceholderLikeMutation();
+  const commentLikeMutation = useCommentLikeMutation(postId);
 
   const { data } = usePost(postId);
 

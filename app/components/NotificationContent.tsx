@@ -55,9 +55,9 @@ function NotificationCardDetails({ children }) {
   return <div className="flex flex-1 flex-col gap-y-2">{children}</div>;
 }
 
-function FollowedNotification() {
+function FollowedNotification({ from }) {
   return (
-    <NotificationCard href={""}>
+    <NotificationCardLink href={`/${from.id}`}>
       <div>
         <User className="fill-pri stroke-none" />
       </div>
@@ -69,7 +69,7 @@ function FollowedNotification() {
           <span className="text-faint">13h</span>
         </div>
       </NotificationCardDetails>
-    </NotificationCard>
+    </NotificationCardLink>
   );
 }
 
@@ -78,7 +78,7 @@ function PostLikeNotification({
   notificationId
 }: PostLikeNotificationProps) {
   return (
-    <NotificationCard
+    <NotificationCardLink
       href={`posts/${post.id}?notificationId=${notificationId}`}
     >
       <div>
@@ -108,13 +108,15 @@ function PostLikeNotification({
           </div>
         </div>
       </NotificationCardDetails>
-    </NotificationCard>
+    </NotificationCardLink>
   );
 }
 
-function CommentLikeNotification({ comment }) {
+function CommentLikeNotification({ comment, id }) {
   return (
-    <NotificationCard href={""}>
+    <NotificationCardLink
+      href={`/posts/${comment.postId}/comments/${comment.id}?notificationId=${id}`}
+    >
       <div>
         <Heart className="fill-red-500 stroke-none" />
       </div>
@@ -131,7 +133,7 @@ function CommentLikeNotification({ comment }) {
           <div className="text-faint">{trim(`${comment?.content}`)}</div>
         </div>
       </NotificationCardDetails>
-    </NotificationCard>
+    </NotificationCardLink>
   );
 }
 
@@ -146,12 +148,12 @@ export function CommentNotification({
   to
 }: CommentNotificationProps) {
   return (
-    <NotificationCard
+    <NotificationCardLink
       href={`/posts/${comment.postId}/comments/${comment.id}?notificationId=${id}`}
     >
-      <div>
+      <Link onClick={(e) => e.stopPropagation()} href={`/${from?.username}`}>
         <PostImg imgUrl="/hero_page_image.jpg" />
-      </div>
+      </Link>
 
       <NotificationCardDetails>
         <div className="flex flex-col gap-y-2">
@@ -180,11 +182,11 @@ export function CommentNotification({
           <div className="text-faint">{trim(`${comment?.content}`)}</div>
         </div>
       </NotificationCardDetails>
-    </NotificationCard>
+    </NotificationCardLink>
   );
 }
 
-export function NotificationCard({ children, href }) {
+export function NotificationCardLink({ children, href }) {
   const router = useRouter();
 
   return (
@@ -203,7 +205,7 @@ function NotificationCardManager({ notification }: { notification: props }) {
   return (
     <>
       {type === "FOLLOW" ? (
-        <FollowedNotification id={id} />
+        <FollowedNotification from={from} />
       ) : type === "COMMENT" ? (
         <CommentNotification comment={comment} from={from} to={to} id={id} />
       ) : type === "POST_LIKE" ? (

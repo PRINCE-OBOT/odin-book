@@ -7,16 +7,17 @@ import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 import { AppError } from "../error";
 
-export type CommentLikeState = { success: boolean, error?: AppError};
+export type CommentLikeState = { success: boolean; error?: AppError };
 
 interface Data {
   commentId: string;
+  postId: string;
   to_id: string;
 }
 
 export async function createCommentLike(
   _prevState: null,
-  { commentId, to_id }: Data
+  { commentId, postId, to_id }: Data
 ): Promise<CommentLikeState> {
   const session = await auth();
   if (!session?.user) {
@@ -44,7 +45,8 @@ export async function createCommentLike(
         type: "COMMENT_LIKE",
         from_id: userId,
         to_id,
-        commentId: commentId
+        commentId: commentId,
+        postId
       });
 
       if (!notification) {

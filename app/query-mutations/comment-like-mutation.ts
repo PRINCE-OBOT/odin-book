@@ -5,7 +5,7 @@ import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { createCommentLike, undoCommentLike } from "../lib/actions/commentLike";
 
 // use this part to control the like and unlike of post
-export function useCommentPlaceholderLikeMutation() {
+export function useCommentLikeMutation(postId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -33,6 +33,7 @@ export function useCommentPlaceholderLikeMutation() {
       } else {
         const response = await createCommentLike(null, {
           commentId,
+          postId,
           to_id: post.author.id
         });
 

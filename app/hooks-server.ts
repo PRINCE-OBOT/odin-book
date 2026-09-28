@@ -72,6 +72,12 @@ export function usePosts() {
       //   throw new Error(response.error?.message, response.error);
       // }
       // return response.posts;
+
+      return new Promise((res, rej) => {
+        setTimeout(() => {
+          res([obj, obj2]);
+        }, 1000);
+      });
     },
     placeholderData: () => {
       queryKeys.recentPosts = ["my-posts"];

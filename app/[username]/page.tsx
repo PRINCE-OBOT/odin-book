@@ -136,11 +136,11 @@ export default function Profile() {
       <PostsCarousel
         activeTab={activeTab}
         postCategory={[
-          { fn: useForYouPosts, page: "my-posts" },
+          { query: usePosts },
           // the below page: value will be update their own page, like replies, reposts, likes
-          { fn: useForYouPosts, page: "my-posts" },
-          { fn: useForYouPosts, page: "my-posts" },
-          { fn: useForYouPosts, page: "my-posts" }
+          { query: usePosts },
+          { query: usePosts },
+          { query: usePosts }
         ]}
         emblaRef={emblaRef}
       />

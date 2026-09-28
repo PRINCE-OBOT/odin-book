@@ -74,7 +74,7 @@ export interface Follow {
 }
 
 export interface NotificationProps {
-  id: string;
+  id?: string;
   from_id: string;
   to_id: string;
   type: "POST_LIKE" | "COMMENT_LIKE" | "COMMENT" | "FOLLOW";

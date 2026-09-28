@@ -218,11 +218,33 @@ export const notifications: props[] = [
     createdAt: new Date("2026-09-25T14:24:27.643Z"),
     from_id: "user-id",
     to_id: "user-id-two",
-    postId: null,
+    postId: "cmuh1xhfshfld021cvn4tsjbmy3",
     commentId: "cmuh1xx9600021cvn4tsjbmy3",
     type: "COMMENT_LIKE",
     opened: false,
-    post: null,
+    post: {
+      id: "cmuh1cb4a00016fvnj9iut9hv",
+      caption: "Test caption",
+      mediaUrl: "/shoe_belt_trouser.jpg",
+      mediaType: "image",
+      authorId: "user-id",
+      author: {
+        name: "Samuel",
+        username: "@samok",
+        profileImgUrl: "/hero_page_image.jpg",
+        followers: []
+      },
+      bookmarks: [{ id: crypto.randomUUID() }],
+      likes: [{ id: crypto.randomUUID() }],
+      reposts: [{ id: crypto.randomUUID() }],
+      _count: {
+        comments: 4,
+        likes: 1,
+        reposts: 1,
+        bookmarks: 1
+      },
+      createdAt: new Date("2026-09-25T14:07:39.082")
+    },
     comment: {
       id: "cmuh1xx9600021cvn4tsjbmy3",
       content: "Test comment",
