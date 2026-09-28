@@ -6,9 +6,5 @@ export default function PostDetailIntercept({
 }: {
   params: { postId: string };
 }) {
-  return (
-    <Interceptor interceptorValue="post-details">
-      <PostDetailPage params={params} />
-    </Interceptor>
-  );
+  return <PostDetailPage params={params} />;
 }

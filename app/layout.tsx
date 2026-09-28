@@ -22,7 +22,6 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
   editProfile,
-  post
 }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`antialiased`}>
@@ -31,7 +30,6 @@ export default function RootLayout({
           <RootContent>
             {children}
             {editProfile}
-            {post}
           </RootContent>
         </Suspense>
       </body>

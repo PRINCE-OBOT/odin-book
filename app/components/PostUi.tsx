@@ -163,7 +163,7 @@ export function PostCardFooter({
   const bookmarked = post.bookmarks.length > 0;
 
   return (
-    <div className="flex justify-between lg:max-w-125">
+    <div className="flex justify-between lg:max-w-125 pt-2">
       <CommentButton iconSize={iconSize} data={post} />
 
       <RepostButton

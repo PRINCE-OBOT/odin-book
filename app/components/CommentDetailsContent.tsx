@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useComment, usePost } from "../hooks-server";
+import { useCommentPlaceholder, usePost } from "../hooks-server";
 import {
   Content,
   FollowButton,
@@ -12,7 +12,7 @@ import {
   UserDetailsWrap
 } from "./PostUi";
 import { Period, ProfileImg } from "./Ui";
-import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
+import { useCommentPlaceholderLikeMutation } from "../query-mutations/comment-like-mutation";
 import { useLockScroll } from "../hooks";
 import { queryKeys } from "../utils/helper";
 import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
@@ -49,13 +49,17 @@ function CommentFooter({ comment, commentLikeMutation }) {
 function CommentDetail({ comment, commentLikeMutation }) {
   return (
     <div className="max-w-mobile embla__slide-comment_details">
+      <div className="flex flex-col h-8 w-ssm">
+        <VerticalLine />
+      </div>
+
       <UserDetailsWrap>
         <ProfileImg profileImgUrl={comment?.author?.profileImgUrl} />
 
         <Names data={comment} />
       </UserDetailsWrap>
 
-      <Content text={comment.content} imgUrl={comment.mediaUrl} />
+      <Content text={comment.content} />
 
       <DateData date={comment.createdAt} />
 
@@ -83,6 +87,10 @@ function PostUserDetails({ data, handleMutation }) {
   );
 }
 
+function VerticalLine() {
+  return <div className="flex-1 w-[0.2px] bg-faint self-center"></div>;
+}
+
 function PostDetailContent({
   data,
   isPending,
@@ -101,7 +109,7 @@ function PostDetailContent({
             <div className="flex gap-x-2 pt-6">
               <div className="flex flex-col">
                 <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
-                <div className="flex-1 w-[0.2px] bg-faint self-center"></div>
+                <VerticalLine />
               </div>
 
               <div className="flex flex-col flex-1">
@@ -116,8 +124,6 @@ function PostDetailContent({
                   bookmarkMutation={bookmarkMutation}
                   iconSize={20}
                 />
-
-                <div className="h-5"></div>
               </div>
             </div>
           </>
@@ -130,29 +136,27 @@ function PostDetailContent({
 export function CommentDetailContent({ commentId }: { commentId: string }) {
   useLockScroll();
 
-  const [emblaRef, emblaApi] = useEmblaCarousel({
+  const [emblaRef] = useEmblaCarousel({
     axis: "y",
     dragFree: true,
-    startIndex: 0
+    startIndex: 1
   });
 
-  const postId = queryKeys.recentPost.toString();
+  const commentPlaceholder = useCommentPlaceholder(commentId);
+
+  const postId = commentPlaceholder?.data?.postId as string;
 
   const postLikeMutation = usePostLikeMutation(postId);
   const repostMutation = useRepostMutation(postId);
   const bookmarkMutation = useBookmarkMutation(postId);
   const followMutation = useFollowMutation(postId);
-  const commentLikeMutation = useCommentLikeMutation();
-
-  const placeholderData = useComment();
+  const commentLikeMutation = useCommentPlaceholderLikeMutation();
 
   const { data, isPending } = usePost(postId);
 
-  if (!placeholderData.data) return;
+  const comment = data?.comments?.find((comment) => comment.id === commentId);
 
-  const comment = (placeholderData.data || data).comments.find(
-    (comment) => comment.id === commentId
-  );
+  if (!commentPlaceholder.data && !comment) return;
 
   return (
     <div ref={emblaRef} className="embla__viewport-comment_details">
@@ -169,7 +173,7 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
 
         <CommentDetail
           key="comment-detail-content"
-          comment={comment}
+          comment={commentPlaceholder.data || comment}
           commentLikeMutation={commentLikeMutation}
         />
       </div>

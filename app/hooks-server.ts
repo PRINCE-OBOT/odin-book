@@ -8,9 +8,10 @@ import {
 
 import { getFollowingPosts, getPost, getPosts } from "./lib/actions/post";
 import { obj, obj2 } from "./page";
-import { Post } from "./utils/type";
+import { Comment, NotificationProps, Post } from "./utils/type";
 import { getNotifications } from "./lib/actions/notification";
 import { notifications } from "./notifications/page";
+import { useSearchParams } from "next/navigation";
 
 export function useForYouPosts() {
   return useQuery({
@@ -81,8 +82,10 @@ export function usePosts() {
 export function usePost(postId: string) {
   const queryClient = useQueryClient();
 
+  const notificationId = useSearchParams().get("notificationId");
+
   // Use only postId as key, that way it can still get the cache when open in another page (forYou, following or my-posts)
-  return useQuery({
+  return useQuery<Post, Error>({
     queryKey: queryKeys.postDetails(postId),
 
     queryFn: async () => {
@@ -103,24 +106,38 @@ export function usePost(postId: string) {
     placeholderData: () => {
       queryKeys.recentPost = [postId];
 
+      if (notificationId) {
+        const notifications = queryClient.getQueryData<NotificationProps[]>(
+          queryKeys.notifications
+        );
+
+        const notification = notifications?.find(
+          (notification) => notification.id === notificationId
+        );
+
+        return notification?.post;
+      }
+
       const posts = queryClient.getQueryData<Post[]>(queryKeys.recentPosts);
 
-      if (!posts) return;
+      if (!Array.isArray(posts)) return;
 
       return posts?.find((post) => post.id === postId);
     }
   });
 }
 
-export function useComment() {
+export function useCommentPlaceholder(commentId: string) {
   const queryClient = useQueryClient();
 
+  const notificationId = useSearchParams().get("notificationId");
+
   // Use only postId as key, that way it can still get the cache when open in another page (forYou, following or my-posts)
-  return useQuery<Post, Error>({
+  return useQuery<Comment, Error>({
     queryKey: queryKeys.recentPost,
 
     queryFn: async () => {
-      // return response.post;
+      // return domy comment;
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(obj);
@@ -129,17 +146,29 @@ export function useComment() {
     },
 
     placeholderData: () => {
+      if (notificationId) {
+        const notifications = queryClient.getQueryData<NotificationProps[]>(
+          queryKeys.notifications
+        );
+
+        const notification = notifications?.find(
+          (notification) => notification.id === notificationId
+        );
+
+        return notification?.comment;
+      }
       const post = queryClient.getQueryData<Post>(queryKeys.recentPost);
 
       // mark recent post as stale
-      return post;
+      if (!post) return;
+      return post.comments.find((comment) => comment.id === commentId);
     }
   });
 }
 
 export function useNotifications() {
   return useQuery({
-    queryKey: notificationKeys.all,
+    queryKey: queryKeys.notifications,
 
     queryFn: async () => {
       // const response = await getNotifications(null);

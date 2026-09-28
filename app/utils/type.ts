@@ -65,6 +65,7 @@ export interface Comment {
   likes: { id: string }[];
   _count: { likes: number };
   author: AuthorProps;
+  createdAt: Date;
 }
 
 export interface Follow {
@@ -73,11 +74,14 @@ export interface Follow {
 }
 
 export interface NotificationProps {
+  id: string;
   from_id: string;
   to_id: string;
   type: "POST_LIKE" | "COMMENT_LIKE" | "COMMENT" | "FOLLOW";
   postId?: string;
   commentId?: string;
+  comment?: Comment;
+  post?: Post
 }
 
 export type ScrollHistory = "forYouPost" | "following";

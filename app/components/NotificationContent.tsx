@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, User } from "lucide-react";
-import { NotificationProps } from "../utils/type";
+import { NotificationProps, Post } from "../utils/type";
 import Link from "next/link";
 import { Period } from "../components/Ui";
 import { useRouter } from "next/navigation";
@@ -25,7 +25,7 @@ interface UserProps {
 type props = NotificationProps & {
   id: string;
   createdAt: string;
-  post?: PostProps;
+  post?: Post;
   comment?: CommentProps;
   from?: UserProps;
   to?: UserProps;
@@ -47,7 +47,8 @@ function trim(text: string) {
 }
 
 interface PostLikeNotificationProps {
-  post: PostProps | undefined;
+  post: Post;
+  notificationId: string;
 }
 
 function NotificationCardDetails({ children }) {
@@ -72,9 +73,14 @@ function FollowedNotification() {
   );
 }
 
-function PostLikeNotification({ post }: PostLikeNotificationProps) {
+function PostLikeNotification({
+  post,
+  notificationId
+}: PostLikeNotificationProps) {
   return (
-    <NotificationCard href={""}>
+    <NotificationCard
+      href={`posts/${post.id}?notificationId=${notificationId}`}
+    >
       <div>
         <Heart className="fill-red-500 stroke-none" />
       </div>
@@ -201,7 +207,7 @@ function NotificationCardManager({ notification }: { notification: props }) {
       ) : type === "COMMENT" ? (
         <CommentNotification comment={comment} from={from} to={to} id={id} />
       ) : type === "POST_LIKE" ? (
-        <PostLikeNotification post={post} id={id} />
+        <PostLikeNotification post={post} notificationId={id} />
       ) : type === "COMMENT_LIKE" ? (
         <CommentLikeNotification comment={comment} id={id} />
       ) : (

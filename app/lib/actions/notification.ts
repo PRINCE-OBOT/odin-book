@@ -79,8 +79,36 @@ export async function getNotifications(_prevState: null) {
         to_id
       },
       include: {
-        post: true,
-        comment: true,
+        post: {
+          select: {
+            id: true,
+            caption: true,
+            mediaUrl: true,
+            authorId: true,
+            createdAt: true,
+            author: {
+              select: {
+                name: true,
+                username: true,
+                profileImgUrl: true,
+                followers: {
+                  where: { followingId: to_id },
+                  select: { id: true }
+                }
+              }
+            }
+          }
+        },
+        comment: {
+          select: {
+            id: true,
+            authorId: true,
+            content: true,
+            createdAt: true,
+            postId: true,
+            author: true
+          }
+        },
         from: true,
         to: true
       }

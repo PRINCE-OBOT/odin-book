@@ -25,15 +25,11 @@ import {
   Content,
   DetailsWrap,
   LikeButton,
-  Names,
   PostCardFooter,
   PostDetailsHeader,
-  PostUserDetails,
-  UserDetailsWrap
+  PostUserDetails
 } from "./PostUi";
-import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
-
-
+import { useCommentPlaceholderLikeMutation } from "../query-mutations/comment-like-mutation";
 
 function CommentCard({ data, comment, commentLikeMutation }) {
   const liked = comment.likes.length > 0;
@@ -60,13 +56,7 @@ function CommentCard({ data, comment, commentLikeMutation }) {
             <div className="text-nowrap">{"3"} Aug</div>
           </div>
 
-          <div className="whitespace-pre-wrap text-sm">{"post.caption"}</div>
-
-          <img
-            className="flex-1 max-w-[300px] max-h-[130px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
-            src={`${"/hero_page_image.jpg"}`}
-            alt=""
-          />
+          <Content text={"text-nowrap"} />
         </Link>
 
         <div className="flex justify-between lg:max-w-[500px]">
@@ -97,15 +87,12 @@ function CommentList({ data, commentLikeMutation }) {
   );
 }
 
-
 export function PostDetailContent({ postId }: { postId: string }) {
-  useLockScroll();
-
   const postLikeMutation = usePostLikeMutation(postId);
   const repostMutation = useRepostMutation(postId);
   const bookmarkMutation = useBookmarkMutation(postId);
   const followMutation = useFollowMutation(postId);
-  const commentLikeMutation = useCommentLikeMutation();
+  const commentLikeMutation = useCommentPlaceholderLikeMutation();
 
   const { data } = usePost(postId);
 
@@ -128,10 +115,8 @@ export function PostDetailContent({ postId }: { postId: string }) {
           iconSize={20}
         />
 
-        {data?.comments?.length > 0 ? (
+        {data?.comments?.length > 0 && (
           <CommentList data={data} commentLikeMutation={commentLikeMutation} />
-        ) : (
-          ""
         )}
       </div>
     </DetailsWrap>

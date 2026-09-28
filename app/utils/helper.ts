@@ -31,16 +31,13 @@ export const queryKeys = {
   following: ["following"] as "following"[],
   myPosts: ["my-posts"],
   postDetails: (postId: string) => [postId],
+  
+  notifications: ["notifications"],
 
   recentPosts: [] as RecentPostsProps[],
   recentPost: [] as string[]
 };
 
-export const notificationKeys = {
-  all: ["notifications"] as const,
-
-  detail: (notificationId: string) => [...notificationKeys.all, notificationId]
-};
 
 export const odinBook = {
   scrollHistory: "odin-book:scroll-history"

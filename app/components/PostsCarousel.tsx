@@ -16,7 +16,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useEffect, useState } from "react";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
-import { PostCardFooter } from "./PostUi";
+import { Content, PostCardFooter } from "./PostUi";
 
 interface PostCardProps {
   post: Post;
@@ -49,13 +49,7 @@ function PostCardMain({ post }) {
     <Link href={`/posts/${post.id}?`}>
       <PostCardHeader post={post} />
 
-      <div className="whitespace-pre-wrap text-sm">{post.caption}</div>
-
-      <img
-        className="flex-1 max-w-[400px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
-        src={`${post.mediaUrl}`}
-        alt=""
-      />
+      <Content text={post.caption} imgUrl={post.mediaUrl} />
     </Link>
   );
 }

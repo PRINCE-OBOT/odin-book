@@ -1,5 +1,5 @@
 import { NotificationContent } from "../components/NotificationContent";
-import { NotificationProps, } from "../utils/type";
+import { NotificationProps } from "../utils/type";
 
 interface PostProps {
   id: string;
@@ -51,14 +51,36 @@ export const notifications: props[] = [
       mediaUrl: null,
       mediaType: null,
       authorId: "user-id",
-      createdAt: new Date("2026-09-25T14:07:39.082Z")
+      createdAt: new Date("2026-09-25T14:07:39.082Z"),
+      author: {
+        name: "Samuel",
+        username: "@samok",
+        profileImgUrl: "/hero_page_image.jpg",
+        followers: []
+      },
+      bookmarks: [{ id: crypto.randomUUID() }],
+      likes: [{ id: crypto.randomUUID() }],
+      reposts: [{ id: crypto.randomUUID() }],
+      _count: {
+        comments: 4,
+        likes: 1,
+        reposts: 1,
+        bookmarks: 1
+      }
     },
     comment: {
       id: "cmuh1cb9c00026fvn0djitif6",
       content: "Test comment",
       authorId: "user-id-two",
       postId: "cmuh1cb4a00016fvnj9iut9hv",
-      createdAt: new Date("2026-09-25T14:07:39.265Z")
+      _count: {
+        likes: []
+      },
+      likes: [],
+      createdAt: new Date("2026-09-25T14:07:39.265Z"),
+      author: {
+        profileImgUrl: "/hero_page_image.jpg"
+      }
     },
     from: {
       id: "user-id-two",
@@ -104,6 +126,21 @@ export const notifications: props[] = [
       mediaUrl: "/shoe_belt_trouser.jpg",
       mediaType: "image",
       authorId: "user-id",
+      author: {
+        name: "Samuel",
+        username: "@samok",
+        profileImgUrl: "/hero_page_image.jpg",
+        followers: []
+      },
+      bookmarks: [{ id: crypto.randomUUID() }],
+      likes: [{ id: crypto.randomUUID() }],
+      reposts: [{ id: crypto.randomUUID() }],
+      _count: {
+        comments: 4,
+        likes: 1,
+        reposts: 1,
+        bookmarks: 1
+      },
       createdAt: new Date("2026-09-25T14:07:39.082")
     },
     comment: null,
@@ -191,6 +228,16 @@ export const notifications: props[] = [
       content: "Test comment",
       authorId: "user-id-two",
       postId: "cmuh1xx4400011cvn9bk2hmpc",
+      _count: {
+        likes: []
+      },
+      likes: [],
+      author: {
+        name: "Samuel",
+        username: "@samok",
+        profileImgUrl: "/hero_page_image.jpg",
+        followers: []
+      },
       createdAt: new Date("2026-09-25T14:24:27.546")
     },
     from: {
