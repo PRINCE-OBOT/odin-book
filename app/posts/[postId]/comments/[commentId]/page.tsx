@@ -13,7 +13,7 @@ export default function CommentDetailPage({
 }) {
   return (
     <Suspense>
-      <CommentContentWrap params={params} />;
+      <CommentContentWrap params={params} />
     </Suspense>
   );
 }

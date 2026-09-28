@@ -15,7 +15,6 @@ import { createFollow, undoFollow } from "../lib/actions/follow";
 import { useActionState, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { usePost } from "../hooks-server";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLockScroll } from "../hooks";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
@@ -28,39 +27,13 @@ import {
   LikeButton,
   Names,
   PostCardFooter,
+  PostDetailsHeader,
+  PostUserDetails,
   UserDetailsWrap
 } from "./PostUi";
 import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 
-function PostDetailsHeader() {
-  const router = useRouter();
 
-  return (
-    <div className="flex items-center gap-x-4">
-      <button onClick={() => router.back()}>
-        <ArrowLeft />
-      </button>
-      <h2>Post</h2>
-    </div>
-  );
-}
-
-function FollowButton({ isUserMe, data, handleMutation }) {
-  const followed = data.author.followers.length > 0;
-
-  return (
-    <>
-      {!isUserMe && (
-        <button
-          onClick={() => handleMutation.mutate()}
-          className={`${followed ? "bg-black text-white" : "bg-white text-black"} px-4 py-1 font-bold rounded-3xl border-1 border-white`}
-        >
-          {followed ? "Following" : "Follow"}
-        </button>
-      )}
-    </>
-  );
-}
 
 function CommentCard({ data, comment, commentLikeMutation }) {
   const liked = comment.likes.length > 0;
@@ -124,36 +97,15 @@ function CommentList({ data, commentLikeMutation }) {
   );
 }
 
-function PostUserDetails({ data, previousPage, handleMutation }) {
-  return (
-    <UserDetailsWrap>
-      <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
-
-      <Names data={data} />
-
-      <FollowButton
-        // Add condition to check if user is me before showing the follow button
-        // check if the postId is equal to the user id
-        isUserMe={false}
-        data={data}
-        handleMutation={handleMutation}
-      />
-    </UserDetailsWrap>
-  );
-}
-
 
 export function PostDetailContent({ postId }: { postId: string }) {
   useLockScroll();
-
-  const previousPage = useSearchParams().get("previousPage") as
-    "forYou" | "following";
 
   const postLikeMutation = usePostLikeMutation(postId);
   const repostMutation = useRepostMutation(postId);
   const bookmarkMutation = useBookmarkMutation(postId);
   const followMutation = useFollowMutation(postId);
-  const commentLikeMutation = useCommentLikeMutation(postId);
+  const commentLikeMutation = useCommentLikeMutation();
 
   const { data } = usePost(postId);
 
@@ -164,11 +116,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
       <PostDetailsHeader />
 
       <div className="flex flex-col gap-y-2 pt-8">
-        <PostUserDetails
-          data={data}
-          previousPage={previousPage}
-          handleMutation={followMutation}
-        />
+        <PostUserDetails data={data} handleMutation={followMutation} />
 
         <Content text={data.caption} imgUrl={data.mediaUrl} />
 

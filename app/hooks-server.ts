@@ -96,7 +96,7 @@ export function usePost(postId: string) {
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(obj);
-        }, 3000);
+        }, 100);
       });
     },
 
@@ -104,6 +104,8 @@ export function usePost(postId: string) {
       queryKeys.recentPost = [postId];
 
       const posts = queryClient.getQueryData<Post[]>(queryKeys.recentPosts);
+
+      if (!posts) return;
 
       return posts?.find((post) => post.id === postId);
     }
@@ -118,12 +120,6 @@ export function useComment() {
     queryKey: queryKeys.recentPost,
 
     queryFn: async () => {
-      //   const response = await getPost(null, postId);
-
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
-
       // return response.post;
       return new Promise((res, rej) => {
         setTimeout(() => {
@@ -135,7 +131,8 @@ export function useComment() {
     placeholderData: () => {
       const post = queryClient.getQueryData<Post>(queryKeys.recentPost);
 
-      return post
+      // mark recent post as stale
+      return post;
     }
   });
 }

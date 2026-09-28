@@ -14,13 +14,21 @@
   --warning: yellow;
   --success-bg: #94cd93;
   --success-fg: #0d5d01;
-  
+
   --like: #ff3401;
   --repost: #00d354;
 
   --sz-sm: 40px;
 
   --mobile: 490px;
+
+  /* embla */
+  max-width: 48rem;
+  margin: auto;
+
+  --slide-height: 19rem;
+  --slide-spacing: 1rem;
+  --slide-size: 100%;
 }
 
 @theme inline {
@@ -104,4 +112,21 @@ body {
 
 * {
   min-width: 0;
+}
+
+.embla__viewport-comment_details {
+  overflow: hidden;
+}
+
+.embla__container-comment_details {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  touch-action: pan-y pinch-zoom;
+}
+
+.embla__slide-comment_details {
+  transform: translate3d(0, 0, 0);
+  flex: 0 0 var(--slide-size);
+  min-height: 0;
 }

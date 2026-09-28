@@ -10,7 +10,7 @@ export function useCommentLikeMutation() {
 
   return useMutation({
     mutationFn: async (commentId: string) => {
-      // return;
+      return;
 
       const post = queryClient.getQueryData<Post>(queryKeys.recentPost);
 

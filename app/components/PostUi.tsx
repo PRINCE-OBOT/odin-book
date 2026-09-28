@@ -1,11 +1,15 @@
-import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
+"use client";
+
+import { ArrowLeft, Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import {
   AnimateCount,
   AnimateCountWrap,
   AnimateHeartSpring,
-  PostActionButton
+  PostActionButton,
+  ProfileImg
 } from "./Ui";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export function LikeButton({ handleMutation, iconSize, liked, data }) {
   return (
@@ -66,6 +70,87 @@ function BookmarkButton({ handleMutation, iconSize, bookmarked, data }) {
   );
 }
 
+export function PostDetailsHeader() {
+  const router = useRouter();
+
+  return (
+    <div className="flex items-center gap-x-4">
+      <button onClick={() => router.back()}>
+        <ArrowLeft />
+      </button>
+      <h2>Post</h2>
+    </div>
+  );
+}
+
+export function FollowButton({ isUserMe, data, handleMutation }) {
+  const followed = data.author.followers.length > 0;
+
+  return (
+    <>
+      {!isUserMe && (
+        <button
+          onClick={() => handleMutation.mutate()}
+          className={`${followed ? "bg-black text-white" : "bg-white text-black"} px-4 py-1 font-bold rounded-3xl border-1 border-white`}
+        >
+          {followed ? "Following" : "Follow"}
+        </button>
+      )}
+    </>
+  );
+}
+
+export function PostUserDetails({ data, handleMutation }) {
+  return (
+    <UserDetailsWrap>
+      <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
+
+      <Names data={data} />
+
+      <FollowButton
+        // Add condition to check if user is me before showing the follow button
+        // check if the postId is equal to the user id
+        isUserMe={false}
+        data={data}
+        handleMutation={handleMutation}
+      />
+    </UserDetailsWrap>
+  );
+}
+
+export function DetailsWrap({ children }) {
+  return <div className="pt-4 max-w-mobile m-auto">{children}</div>;
+}
+
+export function UserDetailsWrap({ children }) {
+  return <div className="flex gap-x-2 items-center">{children}</div>;
+}
+
+export function Names({ data }) {
+  return (
+    <div className="flex-1 text-sm">
+      <div>{data?.author?.name}</div>
+      <div className="text-faint">{data?.author?.username}</div>
+    </div>
+  );
+}
+
+export function Content({ text, imgUrl }) {
+  return (
+    <>
+      <div className="whitespace-pre-wrap text-md">{text}</div>
+
+      {imgUrl && (
+        <img
+          className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
+          src={imgUrl}
+          alt=""
+        />
+      )}
+    </>
+  );
+}
+
 export function PostCardFooter({
   post,
   postLikeMutation,
@@ -102,38 +187,5 @@ export function PostCardFooter({
         data={post}
       />
     </div>
-  );
-}
-
-export function DetailsWrap({ children }) {
-  return <div className="pt-4 max-w-mobile m-auto">{children}</div>;
-}
-
-export function UserDetailsWrap({ children }) {
-  return <div className="flex gap-x-2 items-center">{children}</div>;
-}
-
-export function Names({ data }) {
-  return (
-    <div className="flex-1">
-      <div>{data?.author?.name}</div>
-      <div className="text-faint">{data?.author?.username}</div>
-    </div>
-  );
-}
-
-export function Content({ text, imgUrl }) {
-  return (
-    <>
-      <div className="whitespace-pre-wrap text-md">{text}</div>
-
-      {imgUrl && (
-        <img
-          className="flex-1 max-w-[480px] max-h-[460px] lg:max-w-[700px] lg:max-h-[360px] object-cover rounded-lg"
-          src={imgUrl}
-          alt=""
-        />
-      )}
-    </>
   );
 }

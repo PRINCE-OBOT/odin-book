@@ -6,9 +6,5 @@ export default function CommentDetailIntercept({
 }: {
   params: { commentId: string };
 }) {
-  return (
-    <Interceptor interceptorValue="comment-details">
-      <CommentDetailPage params={params} />
-    </Interceptor>
-  );
+  return <CommentDetailPage params={params} />;
 }

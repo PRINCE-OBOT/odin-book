@@ -188,11 +188,7 @@ interface ProfileImgProps {
 
 export function ProfileImg({ profileImgUrl }: ProfileImgProps) {
   return (
-    <img
-      className="flex-profile h-ssm rounded-full"
-      src={profileImgUrl}
-      alt=""
-    />
+    <img src={profileImgUrl} alt="" className="w-ssm h-ssm rounded-full" />
   );
 }
 
