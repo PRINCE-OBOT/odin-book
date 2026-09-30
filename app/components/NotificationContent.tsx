@@ -151,7 +151,10 @@ export function CommentNotification({
     <NotificationCardLink
       href={`/posts/${comment.postId}/comments/${comment.id}?notificationId=${id}`}
     >
-      <Link onClick={(e) => e.stopPropagation()} href={`/${from?.username}`}>
+      <Link
+        onClick={(e) => e.stopPropagation()}
+        href={`/${from?.username}?notificationId=${id}`}
+      >
         <PostImg imgUrl="/hero_page_image.jpg" />
       </Link>
 
@@ -170,7 +173,7 @@ export function CommentNotification({
               {to?.username && (
                 <Link
                   onClick={(e) => e.stopPropagation()}
-                  href={`/${to.username}`}
+                  href={`/${to.username}?notificationId=${id}`}
                   className="text-pri"
                 >
                   {to.username}

@@ -1,0 +1,178 @@
+"use client";
+
+import useEmblaCarousel from "embla-carousel-react";
+import { useEffect, useState } from "react";
+import { ButtonCarousel } from "../components/Ui";
+import { PostsCarousel } from "../components/PostsCarousel";
+import {
+  ArrowLeft,
+  Heart,
+  MessageCircle,
+  PenLine,
+  Repeat2,
+  Search
+} from "lucide-react";
+import Link from "next/link";
+import { usePosts, useProfile } from "../hooks-server";
+import { useRouter } from "next/navigation";
+import { AuthorProps } from "../utils/type";
+
+const buttonCarouselData = [
+  {
+    text: "Post",
+    Icon: PenLine
+  },
+  {
+    text: "Replies",
+    Icon: MessageCircle
+  },
+  {
+    text: "Reposts",
+    Icon: Repeat2
+  },
+  {
+    text: "Likes",
+    Icon: Heart
+  }
+];
+
+interface FollowProps {
+  count: number;
+  text: string;
+}
+
+function Follow({ count, text }: FollowProps) {
+  return (
+    <div className="flex gap-x-2">
+      <div className=" font-bold">{count}</div>
+      <div className="text-faint">{text}</div>
+    </div>
+  );
+}
+
+function ProfileHeader({ data }: { data: AuthorProps }) {
+  const router = useRouter();
+
+  return (
+    <div className="pt-2 grid grid-cols-[max-content_1fr_max-content] items-center flex-1">
+      <div className="pl-4 pr-8">
+        <div onClick={() => router.back()}>
+          <ArrowLeft />
+        </div>
+      </div>
+      <div>
+        <div>{data.name}</div>
+        <div className="text-faint">{data.posts.length} posts</div>
+      </div>
+      <div className="pr-2">
+        <Search />
+      </div>
+    </div>
+  );
+}
+
+function ProfileAndCoverImg({ data }: { data: AuthorProps }) {
+  return (
+    <div className="relative h-[100px] bg-pri">
+      <img
+        src={data.coverImgUrl}
+        alt=""
+        className="h-full w-full object-cover"
+      />
+
+      <div className="absolute inset-0 bg-black/20"></div>
+
+      <div className="absolute bottom-0 translate-y-[80%] left-3 h-[130px] w-[130px] rounded-full bg-white">
+        <img
+          src={data.profileImgUrl}
+          alt=""
+          className="h-full w-full object-cover rounded-full"
+        />
+      </div>
+
+      <Link
+        href="/edit-profile"
+        className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm"
+      >
+        Edit Profile
+      </Link>
+    </div>
+  );
+}
+
+function ProfileDetailData({ data }: { data: AuthorProps }) {
+    console.log(data)
+  return (
+    <div className="pt-[125px] p-3 flex flex-col gap-y-3">
+      <div>
+        <h2 className="font-bold text-2xl">{data.name}</h2>
+        <div className="text-faint">{data.username}</div>
+      </div>
+
+      <div>{data.bio}</div>
+      <div className="text-faint">{`${data.createdAt}`}</div>
+      <div className="flex gap-x-6">
+        <Follow count={data._count.followings} text="Following" />
+        <Follow count={data._count.followers} text="Followers" />
+      </div>
+    </div>
+  );
+}
+
+export function ProfilePageContent({ username }: { username: string }) {
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
+  const [activeTab, setActiveTab] = useState(0);
+
+  
+  const { data } = useProfile(username);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    const onSelect = () => {
+      setActiveTab(emblaApi.selectedScrollSnap());
+    };
+
+    emblaApi.on("select", onSelect);
+
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi]);
+
+  if (!data) return;
+
+  return (
+    <div className="flex flex-col gap-y-3">
+      <ProfileHeader data={data} />
+      <div>
+        <ProfileAndCoverImg data={data} />
+        <ProfileDetailData data={data} />
+      </div>
+      <div className="flex gap-x-8 overflow-x-auto">
+        {buttonCarouselData.map(({ text, Icon }, index) => (
+          <ButtonCarousel
+            text={text}
+            tab={index}
+            Icon={Icon}
+            activeTab={activeTab}
+            emblaApi={emblaApi}
+            key={index}
+          />
+        ))}
+      </div>
+      {/* work on data been passed through the  */}
+      <PostsCarousel
+        activeTab={activeTab}
+        postCategory={[
+          { query: usePosts },
+          // the below page: value will be update their own page, like replies, reposts, likes
+          { query: usePosts },
+          { query: usePosts },
+          { query: usePosts }
+        ]}
+        emblaRef={emblaRef}
+      />
+    </div>
+  );
+}

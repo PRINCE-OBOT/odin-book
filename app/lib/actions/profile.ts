@@ -9,7 +9,7 @@ import { AppError } from "../error";
 
 export type EditProfileState = {} | null;
 
-export async function getProfile(_prevState: null) {
+export async function getProfile(_prevState: null, username: string) {
   const session = await auth();
   if (!session?.user) {
     throw new AppError(`${LOGGED_IN_MSG} to get profile data.`);
@@ -21,8 +21,19 @@ export async function getProfile(_prevState: null) {
 
   try {
     const user = await prisma.user.findUnique({
-      where: {
-        id: userId
+      where: { username },
+      include: {
+        _count: {
+          select: {
+            followings: true,
+            followers: true
+          }
+        },
+        followers: {
+          where: { followingId: userId },
+          select: { id: true }
+        },
+        posts: true
       }
     });
 

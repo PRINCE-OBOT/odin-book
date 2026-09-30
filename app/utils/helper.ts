@@ -4,26 +4,6 @@ import { usePathname } from "next/navigation";
 
 export const LOGGED_IN_MSG = "You must be logged in";
 
-/* 
-the previous will alwayls save the reference the cache */
-export const postKeys = {
-  all: ["posts"] as const,
-
-  forYou: () => [...postKeys.all, "forYou"] as const,
-
-  following: () => [...postKeys.all, "following"] as const,
-
-  myPosts: () => [...postKeys.all, "my-posts"] as const,
-
-  detail: ({
-    postId,
-    previousPage
-  }: {
-    postId: string;
-    previousPage: string;
-  }) => [...postKeys.all, previousPage, "detail", postId] as const
-};
-
 export type RecentPostsProps = "forYou" | "following" | "my-posts";
 
 export const queryKeys = {
@@ -31,13 +11,14 @@ export const queryKeys = {
   following: ["following"] as "following"[],
   myPosts: ["my-posts"],
   postDetails: (postId: string) => [postId],
-  
+
+  profile: (username: string) => [username],
+
   notifications: ["notifications"],
 
   recentPosts: [] as RecentPostsProps[],
   recentPost: [] as string[]
 };
-
 
 export const odinBook = {
   scrollHistory: "odin-book:scroll-history"
@@ -68,8 +49,3 @@ export const getCurrentPage = ({ homePage }: { homePage?: string }) => {
     "/notifications": pathname.slice(1)
   }[pathname];
 };
-
-// export const arr = []
-/* 
-get the array empty it home page load save the key in local storage
- */

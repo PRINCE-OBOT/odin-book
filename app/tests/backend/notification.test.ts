@@ -110,6 +110,7 @@ describe("Comment", () => {
     await fm2.createPostLike(null, { postId, to_id: "user-id" });
     await fm3.createFollow(null, { followingId: "user-id" });
     await fn3.createCommentLike(null, {
+      postId,
       commentId,
       to_id: "user-id-two"
     });

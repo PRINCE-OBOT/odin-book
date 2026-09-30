@@ -1,5 +1,4 @@
 import { EmblaViewportRefType } from "embla-carousel-react";
-import { PostProps } from "../components/PostsCarousel";
 
 declare global {
   interface Window {
@@ -7,19 +6,24 @@ declare global {
   }
 }
 
-interface AuthorProps {
+export interface AuthorProps {
   id: string;
   createdAt: Date;
   name: string;
   username: string | null;
   email: string;
   bio: string | null;
-  coverImgUrl: string | null;
-  profileImgUrl: string | null;
+  coverImgUrl: string;
+  profileImgUrl: string;
   passwordHash: string | null;
   emailVerified: Date | null;
   image: string | null;
   followers: { id: string }[];
+  _count: {
+    followings: number,
+    followers: number
+  }
+  posts: { id: string }[];
 }
 
 export interface Post {

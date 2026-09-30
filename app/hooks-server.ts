@@ -1,17 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  getCurrentPage,
-  notificationKeys,
-  postKeys,
-  queryKeys
-} from "@/app/utils/helper";
+import { getCurrentPage, queryKeys } from "@/app/utils/helper";
 
 import { getFollowingPosts, getPost, getPosts } from "./lib/actions/post";
 import { obj, obj2 } from "./page";
-import { Comment, NotificationProps, Post } from "./utils/type";
+import { AuthorProps, Comment, NotificationProps, Post } from "./utils/type";
 import { getNotifications } from "./lib/actions/notification";
 import { notifications } from "./notifications/page";
 import { useSearchParams } from "next/navigation";
+import { getProfile } from "./lib/actions/profile";
 
 export function useForYouPosts() {
   return useQuery({
@@ -81,6 +77,66 @@ export function usePosts() {
     },
     placeholderData: () => {
       queryKeys.recentPosts = ["my-posts"];
+    }
+  });
+}
+
+const profileData = {
+  id: "user-id-two",
+  username: "grace123",
+  email: "grace@example.com",
+  name: "grace",
+  bio: null,
+  coverImgUrl: null,
+  profileImgUrl: null,
+  passwordHash: "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
+  createdAt: new Date("2026-09-25T14:07:39.195Z"),
+  emailVerified: null,
+  image: null,
+  posts: [{ post: "one" }],
+  followers: [],
+  _count: { followers: 0, followings: 1 }
+};
+
+export function useProfile(username: string) {
+  const notificationId = useSearchParams().get("notificationId");
+
+  const queryClient = useQueryClient();
+
+  return useQuery<AuthorProps, Error>({
+    queryKey: queryKeys.profile(username),
+
+    queryFn: async () => {
+      // const response = await getProfile(null, username);
+      // if (!response.success) {
+      //   throw new Error(response.error?.message, response.error);
+      // }
+      // return response.user;
+
+      return new Promise((res, rej) => {
+        setTimeout(() => {
+          res(profileData);
+        }, 3000);
+      });
+    },
+    placeholderData: () => {
+      // add profile data later
+      if (notificationId) {
+        const notifications = queryClient.getQueryData<NotificationProps[]>(
+          queryKeys.notifications
+        );
+
+        const notification = notifications?.find(
+          (notification) => notification.id === notificationId
+        );
+
+        const profile =
+          notification.from.username === username
+            ? notification.from
+            : notification.to;
+
+        return profile;
+      }
     }
   });
 }

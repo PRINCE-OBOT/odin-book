@@ -21,7 +21,7 @@ vi.mock("next/cache", () => ({
   cacheTag: vi.fn()
 }));
 
-describe("Profile", () => {
+describe("Edit Profile", () => {
   it("Should update user profile name from John to Fred", async () => {
     // Arrange
     const user = await createUser({
@@ -52,8 +52,11 @@ describe("Profile", () => {
 
     // Action
     await editProfile(null, formData);
-    const name = ((await getProfile(null)) as { user: { name: string } }).user
-      .name;
+    const name = (
+      (await getProfile(null, "john123")) as { user: { name: string } }
+    ).user.name;
+
+    // console.log(await getProfile(null, "john123"));
 
     // Assert
     expect(user.name).toBe("John");

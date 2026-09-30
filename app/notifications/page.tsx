@@ -94,7 +94,10 @@ export const notifications: props[] = [
         "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
       createdAt: new Date("2026-09-25T14:07:39.195Z"),
       emailVerified: null,
-      image: null
+      image: null,
+      posts: [{ post: "one" }],
+      followers: [],
+      _count: { followers: 0, followings: 1 }
     },
     to: {
       id: "user-id",
@@ -108,7 +111,9 @@ export const notifications: props[] = [
         "$2b$10$koqdkDgGAMlH.bq2DfTlcuB7NpILdHkTK5lsOdgjTZWAtOElBjbUS",
       createdAt: new Date("2026-09-25T14:07:38.893Z"),
       emailVerified: null,
-      image: null
+      image: null,
+      _count: { followers: 0, followings: 1 },
+      posts: [{ post: "one" }]
     }
   },
   {
@@ -196,7 +201,8 @@ export const notifications: props[] = [
         "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
       createdAt: new Date("2026-09-25T14:07:39.195Z"),
       emailVerified: null,
-      image: null
+      image: null,
+      posts: [{ post: "one" }]
     },
     to: {
       id: "user-id",

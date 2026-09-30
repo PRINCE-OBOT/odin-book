@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { postKeys, queryKeys } from "@/app/utils/helper";
+import {  queryKeys } from "@/app/utils/helper";
 import { Post } from "../utils/type";
 
 // use this part to control the like and unlike of post

@@ -70,6 +70,28 @@ export async function getNotifications(_prevState: null) {
 
   cacheTag(`notifications-${to_id}`);
 
+  const profile = {
+    select: {
+      name: true,
+      bio: true,
+      username: true,
+      coverImgUrl: true,
+      createdAt: true,
+      profileImgUrl: true,
+      _count: {
+        select: {
+          followers: true,
+          followings: true
+        }
+      },
+      followers: {
+        where: { followingId: to_id },
+        select: { id: true }
+      },
+      posts: true
+    }
+  };
+
   try {
     const notifications = await prisma.notification.findMany({
       orderBy: {
@@ -109,8 +131,8 @@ export async function getNotifications(_prevState: null) {
             author: true
           }
         },
-        from: true,
-        to: true
+        from: profile,
+        to: profile
       }
     });
 
