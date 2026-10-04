@@ -70,6 +70,7 @@ export interface Comment {
   _count: { likes: number };
   author: AuthorProps;
   createdAt: Date;
+  post: Post
 }
 
 export interface Follow {

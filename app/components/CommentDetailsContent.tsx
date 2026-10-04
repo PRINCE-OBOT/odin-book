@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCommentPlaceholder, usePost } from "../hooks-server";
+import { useComment, usePost } from "../hooks-server";
 import {
   Content,
   FollowButton,
@@ -72,6 +72,8 @@ function CommentDetail({ comment, commentLikeMutation }) {
 }
 
 function PostUserDetails({ data, handleMutation }) {
+  const followQueryKeys = { postsQueryKey: queryKeys.previousPosts };
+
   return (
     <UserDetailsWrap>
       <Names data={data} />
@@ -82,6 +84,7 @@ function PostUserDetails({ data, handleMutation }) {
         isUserMe={false}
         data={data}
         handleMutation={handleMutation}
+        queryKeys={followQueryKeys}
       />
     </UserDetailsWrap>
   );
@@ -101,7 +104,7 @@ function PostDetailContent({
 }) {
   return (
     <>
-      <div className="pt-4 max-h-fit max-w-mobile m-auto embla__slide-comment_details">
+      <div className="pt-4 max-h-fit max-w-mobile embla__slide-comment_details">
         {!isPending && (
           <>
             <PostDetailsHeader />
@@ -142,29 +145,24 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
     startIndex: 1
   });
 
-  const commentPlaceholder = useCommentPlaceholder(commentId);
+  const { data } = useComment(commentId);
 
-  const postId = commentPlaceholder?.data?.postId as string;
-
-  const postLikeMutation = usePostLikeMutation(postId);
-  const repostMutation = useRepostMutation(postId);
-  const bookmarkMutation = useBookmarkMutation(postId);
-  const followMutation = useFollowMutation(postId);
+  const postLikeMutation = usePostLikeMutation();
+  const repostMutation = useRepostMutation();
+  const bookmarkMutation = useBookmarkMutation();
+  const followMutation = useFollowMutation({});
   const commentLikeMutation = useCommentLikeMutation();
 
-  const { data, isPending } = usePost(postId);
-
-  const comment = data?.comments?.find((comment) => comment.id === commentId);
-
-  if (!commentPlaceholder.data && !comment) return;
+  // This check is needed when posts or notifications is not in cached so placeholder returns null
+  if (!data) return;
 
   return (
     <div ref={emblaRef} className="embla__viewport-comment_details">
       <div className="embla__container-comment_details">
         <PostDetailContent
           key="post-detail-content"
-          data={data}
-          isPending={isPending}
+          data={data.post}
+          isPending={!data.post}
           postLikeMutation={postLikeMutation}
           repostMutation={repostMutation}
           bookmarkMutation={bookmarkMutation}
@@ -173,10 +171,11 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
 
         <CommentDetail
           key="comment-detail-content"
-          comment={commentPlaceholder.data || comment}
+          comment={data}
           commentLikeMutation={commentLikeMutation}
         />
       </div>
     </div>
   );
 }
+//

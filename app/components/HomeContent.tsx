@@ -1,7 +1,6 @@
 "use client";
 
 import { useFollowingPosts, useForYouPosts } from "../hooks-server";
-import type { PostProps } from "./PostsCarousel";
 
 import { PostsCarousel } from "./PostsCarousel";
 import { HomeEmblaContext } from "./RootContent";

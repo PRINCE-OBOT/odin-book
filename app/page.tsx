@@ -4,10 +4,21 @@ export const obj = {
   id: "0",
   caption: `The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data\A company must carefully evaluate potential risks such as data breaches,`,
   author: {
-    name: "Hon. Grokenolienu Bull",
-    username: "hon._grokenolienu_bull",
+    id: "user-id-two",
+    username: "grace123",
+    email: "grace@example.com",
+    name: "grace",
+    bio: null,
+    coverImgUrl: "/shoe_belt_trouser.jpg",
     profileImgUrl: "/shoe_belt_trouser.jpg",
-    followers: []
+    passwordHash:
+      "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
+    createdAt: new Date("2026-09-25T14:07:39.195Z"),
+    emailVerified: null,
+    image: null,
+    posts: [{ post: "one" }],
+    followers: [],
+    _count: { followers: 0, followings: 1 }
   },
   createdAt: new Date(),
   authorId: "",
@@ -100,18 +111,21 @@ export const obj = {
         likes: 3
       },
       author: {
-        id: "user-id",
-        username: "john123",
-        email: "john@example.com",
-        name: "John",
+        id: "user-id-two",
+        username: "grace123",
+        email: "grace@example.com",
+        name: "grace",
         bio: null,
-        coverImgUrl: null,
+        coverImgUrl: "/shoe_belt_trouser.jpg",
         profileImgUrl: "/shoe_belt_trouser.jpg",
         passwordHash:
-          "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
-        createdAt: new Date("2026-09-27T00:51:11.391Z"),
+          "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
+        createdAt: new Date("2026-09-25T14:07:39.195Z"),
         emailVerified: null,
-        image: null
+        image: null,
+        posts: [{ post: "one" }],
+        followers: [],
+        _count: { followers: 0, followings: 1 }
       }
     }
   ],
@@ -130,10 +144,21 @@ export const obj2 = {
   id: "1",
   caption: `As a network administrator tasked with this evaluation`,
   author: {
-    name: "Samuel",
-    username: "@samok",
-    profileImgUrl: "/hero_page_image.jpg",
-    followers: []
+    id: "user-id-two",
+    username: "grace123",
+    email: "grace@example.com",
+    name: "grace",
+    bio: null,
+    coverImgUrl: "/shoe_belt_trouser.jpg",
+    profileImgUrl: "/shoe_belt_trouser.jpg",
+    passwordHash:
+      "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
+    createdAt: new Date("2026-09-25T14:07:39.195Z"),
+    emailVerified: null,
+    image: null,
+    posts: [{ post: "one" }],
+    followers: [],
+    _count: { followers: 0, followings: 1 }
   },
   createdAt: new Date(),
   authorId: "",

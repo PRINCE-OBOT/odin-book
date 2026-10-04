@@ -208,6 +208,9 @@ export async function getForYouPosts(_prevState: null) {
       },
 
       include: {
+        caption: true,
+        mediaType: true,
+        mediaUrl: true,
         _count: {
           select: {
             comments: true,
@@ -235,14 +238,22 @@ export async function getForYouPosts(_prevState: null) {
         },
         author: {
           select: {
+            name: true,
+            bio: true,
+            username: true,
+            coverImgUrl: true,
+            createdAt: true,
+            profileImgUrl: true,
+            _count: {
+              select: {
+                followers: true,
+                followings: true
+              }
+            },
             followers: {
               where: { followingId: authorId },
               select: { id: true }
-            },
-            profileImgUrl: true,
-            name: true,
-            email: true,
-            username: true
+            }
           }
         }
       }

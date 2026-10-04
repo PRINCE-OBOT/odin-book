@@ -1,22 +1,14 @@
 "use client";
 
-import {
-  AnimateCount,
-  AnimateCountWrap,
-  AnimateHeartSpring,
-  Period,
-  PostActionButton,
-  ProfileImg
-} from "./Ui";
+import { Period, ProfileImg } from "./Ui";
 import type { Post, PostsCarouselProps } from "../utils/type";
-import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
 import Link from "next/link";
 import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
-import { AnimatePresence, motion } from "motion/react";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useEffect, useState } from "react";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 import { Content, PostCardFooter } from "./PostUi";
+import { useRouter } from "next/navigation";
 
 interface PostCardProps {
   post: Post;
@@ -54,11 +46,17 @@ function PostCardMain({ post }) {
   );
 }
 
-function PostCardProfile({ post }) {
+function PostCardProfile({ post, router }) {
   return (
     <>
       {post.author?.profileImgUrl ? (
-        <ProfileImg profileImgUrl={post.author.profileImgUrl} />
+        <div
+          onClick={() =>
+            router.push(`/${post.author?.username}?postId=${post.id}`)
+          }
+        >
+          <ProfileImg profileImgUrl={post.author.profileImgUrl} />
+        </div>
       ) : (
         ""
       )}
@@ -67,15 +65,18 @@ function PostCardProfile({ post }) {
 }
 
 function PostCard({ post }: PostCardProps) {
+  const router = useRouter();
+
   if (!post) return;
 
+  // Level 1
   const postLikeMutation = usePostLikeMutation(post?.id);
   const repostMutation = useRepostMutation(post?.id);
   const bookmarkMutation = useBookmarkMutation(post?.id);
 
   return (
     <div className="flex flex-1 gap-x-2 p-2">
-      <PostCardProfile post={post} />
+      <PostCardProfile post={post} router={router} />
 
       <div className="flex-1 flex flex-col gap-y-2">
         <PostCardMain post={post} />

@@ -1,4 +1,8 @@
-import { createComment, deleteComment } from "../../lib/actions/comment";
+import {
+  createComment,
+  deleteComment,
+  getComment
+} from "../../lib/actions/comment";
 import { createPost, getPost } from "../../lib/actions/post";
 import { createUser } from "../../lib/auth/signup";
 import { prisma } from "@/app/lib/prisma";
@@ -49,11 +53,17 @@ describe("Comment", () => {
     formDataComment.set("content", "Test comment");
 
     // Action
-    await createComment(null, { postId, to_id: "user-id" }, formDataComment);
+    const commentId = (
+      (await createComment(
+        null,
+        { postId, to_id: "user-id" },
+        formDataComment
+      )) as { comment: { id: string } }
+    ).comment.id;
     const res = await getPost(null, postId);
 
     // Assert
-    console.log(res.post)
+    console.log((await getComment(null, commentId)).comment);
     expect(res?.success).toBeTruthy();
     expect(res?.post?._count?.comments).toBe(1);
     expect(res?.post?.comments)?.toHaveLength(1);

@@ -112,6 +112,7 @@ export const notifications: props[] = [
       createdAt: new Date("2026-09-25T14:07:38.893Z"),
       emailVerified: null,
       image: null,
+      followers: [],
       _count: { followers: 0, followings: 1 },
       posts: [{ post: "one" }]
     }
@@ -202,7 +203,9 @@ export const notifications: props[] = [
       createdAt: new Date("2026-09-25T14:07:39.195Z"),
       emailVerified: null,
       image: null,
-      posts: [{ post: "one" }]
+      posts: [{ post: "one" }],
+      followers: [],
+      _count: { followers: 0, followings: 1 }
     },
     to: {
       id: "user-id",

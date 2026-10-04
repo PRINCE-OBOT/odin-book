@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 async function CommentContentWrap({ params }: { params: { commentId: string } }) {
   const { commentId } = await params;
+  console.log(commentId)
   return <CommentDetailContent commentId={commentId}/>
 }
 

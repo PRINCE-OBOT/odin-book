@@ -4,21 +4,26 @@ import { usePathname } from "next/navigation";
 
 export const LOGGED_IN_MSG = "You must be logged in";
 
-export type RecentPostsProps = "forYou" | "following" | "my-posts";
+export type PostsQueryProps = "forYou" | "following" | "my-posts";
+export type RecentPostsQueryProps = "forYou" | "following" | "my-posts";
 
 export const queryKeys = {
   forYou: ["forYou"] as "forYou"[],
   following: ["following"] as "following"[],
-  myPosts: ["my-posts"],
+  myPosts: ["my-posts"] as "my-posts"[],
   postDetails: (postId: string) => [postId],
+  commentDetails: (commentId: string) => [commentId],
 
   profile: (username: string) => [username],
 
   notifications: ["notifications"],
 
-  recentPosts: [] as RecentPostsProps[],
-  recentPost: [] as string[]
+  previousPosts: [] as PostsQueryProps[],
+  currentPosts: [] as PostsQueryProps[],
+  currentPost: [] as string[],
+  currentComment: [] as string[]
 };
+
 
 export const odinBook = {
   scrollHistory: "odin-book:scroll-history"

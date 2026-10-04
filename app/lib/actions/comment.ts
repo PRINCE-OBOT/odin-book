@@ -100,6 +100,58 @@ export async function getComment(_prevState: null, commentId: string) {
         likes: {
           where: { authorId },
           select: { id: true }
+        },
+        post: {
+          select: {
+            caption: true,
+            mediaType: true,
+            mediaUrl: true,
+            _count: {
+              select: {
+                comments: true,
+                likes: true,
+                reposts: true,
+                bookmarks: true
+              }
+            },
+            // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+            comments: {
+              where: { authorId },
+              select: { id: true }
+            },
+            likes: {
+              where: { authorId },
+              select: { id: true }
+            },
+            reposts: {
+              where: { authorId },
+              select: { id: true }
+            },
+            bookmarks: {
+              where: { authorId },
+              select: { id: true }
+            },
+            author: {
+              select: {
+                name: true,
+                bio: true,
+                username: true,
+                coverImgUrl: true,
+                createdAt: true,
+                profileImgUrl: true,
+                _count: {
+                  select: {
+                    followers: true,
+                    followings: true
+                  }
+                },
+                followers: {
+                  where: { followingId: authorId },
+                  select: { id: true }
+                }
+              }
+            }
+          }
         }
       }
     });

@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowLeft, Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Bookmark,
+  Heart,
+  MessageCircle,
+  Repeat2
+} from "lucide-react";
 import {
   AnimateCount,
   AnimateCountWrap,
@@ -83,14 +89,14 @@ export function PostDetailsHeader() {
   );
 }
 
-export function FollowButton({ isUserMe, data, handleMutation }) {
+export function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
   const followed = data.author.followers.length > 0;
 
   return (
     <>
       {!isUserMe && (
         <button
-          onClick={() => handleMutation.mutate()}
+          onClick={() => handleMutation.mutate(queryKeys)}
           className={`${followed ? "bg-black text-white" : "bg-white text-black"} px-4 py-1 font-bold rounded-3xl border-1 border-white`}
         >
           {followed ? "Following" : "Follow"}
@@ -100,7 +106,7 @@ export function FollowButton({ isUserMe, data, handleMutation }) {
   );
 }
 
-export function PostUserDetails({ data, handleMutation }) {
+export function PostUserDetails({ data, handleMutation, queryKeys }) {
   return (
     <UserDetailsWrap>
       <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
@@ -112,6 +118,7 @@ export function PostUserDetails({ data, handleMutation }) {
         // check if the postId is equal to the user id
         isUserMe={false}
         data={data}
+        queryKeys={queryKeys}
         handleMutation={handleMutation}
       />
     </UserDetailsWrap>

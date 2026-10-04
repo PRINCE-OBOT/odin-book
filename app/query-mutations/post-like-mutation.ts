@@ -1,15 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {  queryKeys } from "@/app/utils/helper";
-import { Post } from "../utils/type";
+import { queryKeys } from "@/app/utils/helper";
+import { Comment, Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 
 // use this part to control the like and unlike of post
-export function usePostLikeMutation(postId: string) {
+export function usePostLikeMutation(postId?: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async () => {
-      const posts = queryClient.getQueryData<Post[]>(queryKeys.recentPosts);
+      const posts = queryClient.getQueryData<Post[]>(queryKeys.currentPosts);
 
       /* 
       Whether a post is like from the post detail or in the post list card
@@ -52,43 +52,86 @@ export function usePostLikeMutation(postId: string) {
     onMutate: async () => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
-        queryKey: queryKeys.recentPost
+        queryKey: queryKeys.postDetails(postId as string)
       });
 
       // Save current cache values for rollback
-      const previousPost = queryClient.getQueryData<Post>(queryKeys.recentPost);
+      const previousPost = queryClient.getQueryData<Post>(
+        queryKeys.postDetails(postId as string)
+      );
 
       const previousPosts = queryClient.getQueryData<Post[]>(
-        queryKeys.recentPosts
+        queryKeys.currentPosts
+      );
+
+      const previousComment = queryClient.getQueryData<Comment[]>(
+        queryKeys.currentComment
       );
 
       // Optimistically update the post detail
-      queryClient.setQueryData<Post>(queryKeys.recentPost, (old) => {
+      queryClient.setQueryData<Post>(
+        queryKeys.postDetails(postId as string),
+        (old) => {
+          if (!old) return old;
+
+          if (old.likes.length > 0) {
+            return {
+              ...old,
+              _count: {
+                ...old._count,
+                likes: old._count.likes - 1
+              },
+              likes: []
+            };
+          } else {
+            return {
+              ...old,
+              _count: {
+                ...old._count,
+                likes: old._count.likes + 1
+              },
+              likes: [{ id: crypto.randomUUID() }]
+            };
+          }
+        }
+      );
+
+      queryClient.setQueryData<Comment>(queryKeys.currentComment, (old) => {
         if (!old) return old;
 
-        if (old.likes.length > 0) {
+        const post = old.post;
+
+        if (post.likes.length > 0) {
+          
           return {
             ...old,
-            _count: {
-              ...old._count,
-              likes: old._count.likes - 1
-            },
-            likes: []
+            post: {
+              ...post,
+              _count: {
+                ...post._count,
+                likes: post._count.likes - 1
+              },
+              likes: [],
+            }
           };
         } else {
           return {
             ...old,
-            _count: {
-              ...old._count,
-              likes: old._count.likes + 1
-            },
-            likes: [{ id: crypto.randomUUID() }]
+            post: {
+              ...post,
+              likes: [{ id: crypto.randomUUID() }],
+              _count: {
+                ...post._count,
+                likes: post._count.likes + 1
+              }
+            }
+          
           };
         }
       });
 
       // Optimistically update the home feed - if updated useQuery runs and update the post data in components
-      queryClient.setQueryData<Post[]>(queryKeys.recentPosts, (posts) => {
+      queryClient.setQueryData<Post[]>(queryKeys.currentPosts, (posts) => {
         if (!posts) return posts;
 
         return posts.map((post) => {
@@ -120,7 +163,8 @@ export function usePostLikeMutation(postId: string) {
       // This is passed to onError
       return {
         previousPost,
-        previousPosts
+        previousPosts,
+        previousComment
       };
     },
 
@@ -129,22 +173,32 @@ export function usePostLikeMutation(postId: string) {
       if (!context) return;
 
       // Roll back detail
-      queryClient.setQueryData(queryKeys.recentPost, context.previousPost);
+      queryClient.setQueryData(
+        queryKeys.postDetails(postId as string),
+        context.previousPost
+      );
+
+      queryClient.setQueryData(
+        queryKeys.currentComment,
+        context.previousComment
+      );
 
       // Roll back home feed
-      queryClient.setQueryData(queryKeys.recentPosts, context.previousPosts);
+      queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
     },
 
     // Runs after success OR failure
     onSettled: () => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
-        queryKey: queryKeys.recentPost
+        queryKey: queryKeys.postDetails(postId as string)
       });
+
+      queryClient.invalidateQueries({ queryKey: queryKeys.currentComment });
 
       // Mark home feed as stale and refetch if active
       queryClient.invalidateQueries({
-        queryKey: queryKeys.recentPosts
+        queryKey: queryKeys.currentPosts
       });
     }
   });

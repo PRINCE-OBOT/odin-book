@@ -55,16 +55,16 @@ function NotificationCardDetails({ children }) {
   return <div className="flex flex-1 flex-col gap-y-2">{children}</div>;
 }
 
-function FollowedNotification({ from }) {
+function FollowedNotification({ from, id }) {
   return (
-    <NotificationCardLink href={`/${from.id}`}>
+    <NotificationCardLink href={`/${from.username}?notificationId=${id}`}>
       <div>
         <User className="fill-pri stroke-none" />
       </div>
 
       <NotificationCardDetails>
         <div className="">
-          <span className="font-bold">John </span>
+          <span className="font-bold">{from.name} </span>
           <span className="font-normal">Followed you</span> <Period />{" "}
           <span className="text-faint">13h</span>
         </div>
@@ -208,7 +208,7 @@ function NotificationCardManager({ notification }: { notification: props }) {
   return (
     <>
       {type === "FOLLOW" ? (
-        <FollowedNotification from={from} />
+        <FollowedNotification from={from} id={id} />
       ) : type === "COMMENT" ? (
         <CommentNotification comment={comment} from={from} to={to} id={id} />
       ) : type === "POST_LIKE" ? (

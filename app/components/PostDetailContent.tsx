@@ -30,6 +30,7 @@ import {
   PostUserDetails
 } from "./PostUi";
 import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
+import { queryKeys } from "../utils/helper";
 
 function CommentCard({ data, comment, commentLikeMutation }) {
   const liked = comment.likes.length > 0;
@@ -88,13 +89,15 @@ function CommentList({ data, commentLikeMutation }) {
 }
 
 export function PostDetailContent({ postId }: { postId: string }) {
+  // Level 2
   const postLikeMutation = usePostLikeMutation(postId);
   const repostMutation = useRepostMutation(postId);
   const bookmarkMutation = useBookmarkMutation(postId);
-  const followMutation = useFollowMutation(postId);
+  const followMutation = useFollowMutation({ postId });
   const commentLikeMutation = useCommentLikeMutation(postId);
 
   const { data } = usePost(postId);
+  const followQueryKeys = { postsQueryKey: queryKeys.currentPosts };
 
   if (!data) return <div>Skeleton: useful on page refresh</div>;
 
@@ -103,7 +106,11 @@ export function PostDetailContent({ postId }: { postId: string }) {
       <PostDetailsHeader />
 
       <div className="flex flex-col gap-y-2 pt-8">
-        <PostUserDetails data={data} handleMutation={followMutation} />
+        <PostUserDetails
+          data={data}
+          handleMutation={followMutation}
+          queryKeys={followQueryKeys}
+        />
 
         <Content text={data.caption} imgUrl={data.mediaUrl} />
 

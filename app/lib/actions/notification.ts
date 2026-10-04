@@ -87,8 +87,7 @@ export async function getNotifications(_prevState: null) {
       followers: {
         where: { followingId: to_id },
         select: { id: true }
-      },
-      posts: true
+      }
     }
   };
 

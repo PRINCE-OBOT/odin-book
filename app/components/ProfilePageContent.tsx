@@ -14,8 +14,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePosts, useProfile } from "../hooks-server";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AuthorProps } from "../utils/type";
+import { useFollowMutation } from "../query-mutations/follow-mutation";
+import { queryKeys } from "../utils/helper";
 
 const buttonCarouselData = [
   {
@@ -71,7 +73,13 @@ function ProfileHeader({ data }: { data: AuthorProps }) {
   );
 }
 
-function ProfileAndCoverImg({ data }: { data: AuthorProps }) {
+function ProfileAndCoverImg({
+  data,
+  isUserMe
+}: {
+  data: AuthorProps;
+  isUserMe: boolean;
+}) {
   return (
     <div className="relative h-[100px] bg-pri">
       <img
@@ -90,18 +98,64 @@ function ProfileAndCoverImg({ data }: { data: AuthorProps }) {
         />
       </div>
 
-      <Link
-        href="/edit-profile"
-        className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm"
-      >
-        Edit Profile
-      </Link>
+      {isUserMe && (
+        <Link
+          href="/edit-profile"
+          className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm"
+        >
+          Edit Profile
+        </Link>
+      )}
     </div>
   );
 }
 
-function ProfileDetailData({ data }: { data: AuthorProps }) {
-    console.log(data)
+function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
+  const followed = data.followers.length > 0;
+
+  return (
+    <>
+      {!isUserMe && (
+        <button
+          onClick={() => handleMutation.mutate(queryKeys)}
+          className={`${followed ? "bg-black text-white" : "bg-white text-black"} flex-1 px-4 py-2 font-bold rounded-3xl border-1 border-white`}
+        >
+          {followed ? "Following" : "Follow"}
+        </button>
+      )}
+    </>
+  );
+}
+
+function MessageAndFollow({
+  data,
+  isUserMe,
+  handleMutation
+}: {
+  data: AuthorProps;
+  isUserMe: boolean;
+}) {
+  const followQueryKeys = { postsQueryKey: queryKeys.previousPosts };
+  return (
+    <>
+      {!isUserMe && (
+        <div className="flex items-center gap-x-2 max-w-[340px] flex-wrap">
+          <button className="flex-1 bg-black text-white px-4 py-2 font-bold rounded-3xl border-1 border-white">
+            Message
+          </button>
+          <FollowButton
+            isUserMe={isUserMe}
+            data={data}
+            handleMutation={handleMutation}
+            queryKeys={followQueryKeys}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+function ProfileDetailData({ data, isUserMe }: { data: AuthorProps }) {
   return (
     <div className="pt-[125px] p-3 flex flex-col gap-y-3">
       <div>
@@ -119,12 +173,25 @@ function ProfileDetailData({ data }: { data: AuthorProps }) {
   );
 }
 
-export function ProfilePageContent({ username }: { username: string }) {
+export function ProfilePageContent({
+  username,
+  user
+}: {
+  username: string;
+  user: { username: string };
+}) {
+  const notificationId = useSearchParams().get("notificationId");
+  const postId = useSearchParams().get("postId");
+
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
   const [activeTab, setActiveTab] = useState(0);
 
-  
-  const { data } = useProfile(username);
+  const followMutation = useFollowMutation({
+    notificationId,
+    username,
+    postId
+  });
+  const { data } = useProfile(username, { notificationId, postId });
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -142,13 +209,23 @@ export function ProfilePageContent({ username }: { username: string }) {
 
   if (!data) return;
 
+  const isUserMe = data.username === user.username;
+
   return (
     <div className="flex flex-col gap-y-3">
       <ProfileHeader data={data} />
       <div>
-        <ProfileAndCoverImg data={data} />
+        <ProfileAndCoverImg data={data} isUserMe={isUserMe} />
+
         <ProfileDetailData data={data} />
+
+        <MessageAndFollow
+          data={data}
+          isUserMe={isUserMe}
+          handleMutation={followMutation}
+        />
       </div>
+
       <div className="flex gap-x-8 overflow-x-auto">
         {buttonCarouselData.map(({ text, Icon }, index) => (
           <ButtonCarousel
@@ -161,6 +238,7 @@ export function ProfilePageContent({ username }: { username: string }) {
           />
         ))}
       </div>
+
       {/* work on data been passed through the  */}
       <PostsCarousel
         activeTab={activeTab}
