@@ -23,11 +23,11 @@ function PostCardHeader({ post }) {
       */
   }
   return (
-    <div className="flex gap-x-2 text-gray-400 max-w-fit ">
-      <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
+    <div className="flex gap-x-2 text-gray-400 ">
+      <div className="text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
         {post?.author?.name}
       </div>
-      <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
+      <div className="overflow-x-hidden text-ellipsis text-nowrap">
         {post?.author?.username}
       </div>
       <Period />

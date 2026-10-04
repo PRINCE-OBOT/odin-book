@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { Bell, Home, MessageCircle, Search } from "lucide-react";
+import { Bell, Home, MessageCircle, MessageCirclePlus, Search, SearchIcon } from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
@@ -37,7 +37,27 @@ type HomeEmblaContextType = {
   emblaApi: UseEmblaCarouselType[1];
 };
 
-const pathnames = ["/notifications", "/chat", "/search", "/"];
+const pathnames = ["/notifications", "/chats", "/search", "/"];
+
+function SearchBar() {
+  return (
+    <input
+      type="text"
+      placeholder={`Search`}
+      className="h-13 bg-white-trans border-0 rounded-2xl pl-5 focus:outline-none"
+    />
+  );
+}
+
+function ChatHeader() {
+  return (
+    <div className="flex-1 grid grid-cols-[1fr_max-content] items-center pl-10 gap-y-4">
+      <Pathname name="Chats" />
+      <MessageCirclePlus size={20}/>
+      <SearchBar />
+    </div>
+  );
+}
 
 function HeaderContent({
   emblaApi,
@@ -63,8 +83,8 @@ function HeaderContent({
 
               {pathname === "/notifications" ? (
                 <Pathname name="Notifications" />
-              ) : pathname === "/chat" ? (
-                <Pathname name="Chat" />
+              ) : pathname === "/chats" ? (
+                <ChatHeader />
               ) : pathname === "/search" ? (
                 <Pathname name="Search" />
               ) : pathname === "/" ? (
@@ -120,7 +140,7 @@ function FooterContent() {
             <Bell size={postActionButtonSize} />
           </Link>
 
-          <Link href="">
+          <Link href="/chats">
             <MessageCircle size={postActionButtonSize} />
           </Link>
         </motion.footer>
