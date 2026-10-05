@@ -1,25 +1,26 @@
 import { HomeContent } from "./components/HomeContent";
 
+export const authorObj = {
+  id: "user-id-two",
+  username: "grace123",
+  email: "grace@example.com",
+  name: "grace",
+  bio: null,
+  coverImgUrl: "/shoe_belt_trouser.jpg",
+  profileImgUrl: "/shoe_belt_trouser.jpg",
+  passwordHash: "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
+  createdAt: new Date("2026-09-25T14:07:39.195Z"),
+  emailVerified: null,
+  image: null,
+  posts: [{ post: "one" }],
+  followers: [],
+  _count: { followers: 0, followings: 1 }
+};
+
 export const obj = {
   id: "0",
   caption: `The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data\A company must carefully evaluate potential risks such as data breaches,`,
-  author: {
-    id: "user-id-two",
-    username: "grace123",
-    email: "grace@example.com",
-    name: "grace",
-    bio: null,
-    coverImgUrl: "/shoe_belt_trouser.jpg",
-    profileImgUrl: "/shoe_belt_trouser.jpg",
-    passwordHash:
-      "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
-    createdAt: new Date("2026-09-25T14:07:39.195Z"),
-    emailVerified: null,
-    image: null,
-    posts: [{ post: "one" }],
-    followers: [],
-    _count: { followers: 0, followings: 1 }
-  },
+  author: authorObj,
   createdAt: new Date(),
   authorId: "",
   mediaUrl: "/shoe_belt_trouser.jpg",

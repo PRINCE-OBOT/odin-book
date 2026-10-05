@@ -1,7 +1,14 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { Bell, Home, MessageCircle, MessageCirclePlus, Search, SearchIcon } from "lucide-react";
+import {
+  Bell,
+  Home,
+  MessageCircle,
+  MessageCirclePlus,
+  Search,
+  SearchIcon
+} from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
@@ -39,23 +46,21 @@ type HomeEmblaContextType = {
 
 const pathnames = ["/notifications", "/chats", "/search", "/"];
 
-function SearchBar() {
-  return (
-    <input
-      type="text"
-      placeholder={`Search`}
-      className="h-13 bg-white-trans border-0 rounded-2xl pl-5 focus:outline-none"
-    />
-  );
-}
-
 function ChatHeader() {
   return (
     <div className="flex-1 grid grid-cols-[1fr_max-content] items-center pl-10 gap-y-4">
       <Pathname name="Chats" />
-      <MessageCirclePlus size={20}/>
-      <SearchBar />
+      <MessageCirclePlus size={20} />
     </div>
+  );
+}
+
+function showHeaderAndFooter(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathnames
+      .filter((path) => path !== "/")
+      .some((path) => new RegExp(`${path}`).test(pathname))
   );
 }
 
@@ -64,7 +69,7 @@ function HeaderContent({
   activeTab
 }: Omit<HomeEmblaContextType, "emblaRef">) {
   const pathname = usePathname();
-  const show = pathnames.includes(pathname);
+  const show = showHeaderAndFooter(pathname);
 
   return (
     <>
@@ -83,7 +88,7 @@ function HeaderContent({
 
               {pathname === "/notifications" ? (
                 <Pathname name="Notifications" />
-              ) : pathname === "/chats" ? (
+              ) : pathname.match(/chats.*/) ? (
                 <ChatHeader />
               ) : pathname === "/search" ? (
                 <Pathname name="Search" />
@@ -93,7 +98,9 @@ function HeaderContent({
                 ""
               )}
 
-              <div className="flex-profile min-h-ssm rounded-full"></div>
+              {pathname !== "/chats" && (
+                <div className="flex-profile min-h-ssm rounded-full"></div>
+              )}
             </div>
 
             {pathname === "/" && (
@@ -118,7 +125,7 @@ function HeaderContent({
 
 function FooterContent() {
   const pathname = usePathname();
-  const show = pathnames.includes(pathname);
+  const show = showHeaderAndFooter(pathname);
 
   return (
     <>
@@ -151,7 +158,9 @@ function FooterContent() {
 
 function ComposePostButton() {
   const pathname = usePathname();
-  const show = pathnames.includes(pathname);
+  const show = pathnames
+    .filter((pathname) => pathname !== "/chats")
+    .includes(pathname);
 
   return (
     <>

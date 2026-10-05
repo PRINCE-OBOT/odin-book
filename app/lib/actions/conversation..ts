@@ -69,6 +69,11 @@ export async function getConversations(_prevState: null) {
         conversation: {
           include: {
             participants: {
+              where: {
+                NOT: {
+                  userId
+                }
+              },
               include: {
                 user: true
               }
@@ -127,3 +132,4 @@ export async function deleteConversation(
     throw new Error("Something went wrong");
   }
 }
+

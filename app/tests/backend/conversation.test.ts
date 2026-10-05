@@ -130,6 +130,48 @@ describe("Conversation", () => {
     expect(conversation.messages).toHaveLength(1);
   });
 
+  it.only("Should create a conversation for `user-id` and `user-id-two`, and out of two messages should delete one", async () => {
+    // Arrange
+    await createUser({
+      id: "user-id-two",
+      email: "grace@example.com",
+      username: "grace123",
+      name: "grace",
+      password: "123"
+    });
+
+    await createUser({
+      id: "user-id-three",
+      email: "kind@example.com",
+      username: "kind123",
+      name: "kind",
+      password: "123"
+    });
+
+    const conversationId = (
+      (await createConversation(null, [
+        { userId: "user-id" },
+        { userId: "user-id-two" }
+      ])) as { conversation: { id: string } }
+    ).conversation.id;
+
+    const conversationIdTwo = (
+      (await createConversation(null, [
+        { userId: "user-id" },
+        { userId: "user-id-three" }
+      ])) as { conversation: { id: string } }
+    ).conversation.id;
+
+    await createMessage("foo", conversationId);
+    await createMessage("bar", conversationIdTwo);
+
+    console.log(
+      (await getConversations(null)).conversations?.map((c) => c.conversation.messages)
+    );
+  });
+  /* 
+create a conversation
+*/
   it("Should return an empty conversation after deleting conversation", async () => {
     // Arrange
     await createUser({

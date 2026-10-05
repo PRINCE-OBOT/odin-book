@@ -1,5 +1,3 @@
-import { ChatPageContent } from "../components/ChatPageContent";
-
-export default function ChatPage(){
-return <ChatPageContent/>
+export default function ChatSectionPlaceholder() {
+  return <></>;
 }

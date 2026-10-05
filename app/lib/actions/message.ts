@@ -106,3 +106,10 @@ export async function deleteMessage(
     throw new Error("Something went wrong");
   }
 }
+
+
+/* 
+Check the list in the ui the both users are just communicating for the first time,
+if so, create a conversation, use the conversation id derived, to create a message
+*/
+
