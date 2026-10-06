@@ -5,7 +5,7 @@ import { NotificationProps, Post } from "../utils/type";
 import Link from "next/link";
 import { Period } from "../components/Ui";
 import { useRouter } from "next/navigation";
-import { useNotifications } from "../hooks-server";
+import { queryNotifications } from "../hooks-server";
 
 interface PostProps {
   caption: string;
@@ -223,12 +223,12 @@ function NotificationCardManager({ notification }: { notification: props }) {
 }
 
 export function NotificationContent() {
-  const { data } = useNotifications();
+  const { data } = queryNotifications();
 
   if (!data) return;
 
   return (
-    <div className="mt-20">
+    <div className="mt-20 flex-1">
       {data.map((notification, index) => (
         <NotificationCardManager notification={notification} key={index} />
       ))}

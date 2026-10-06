@@ -14,7 +14,7 @@ import { ArrowLeft } from "lucide-react";
 import { createFollow, undoFollow } from "../lib/actions/follow";
 import { useActionState, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { usePost } from "../hooks-server";
+import { queryPost } from "../hooks-server";
 import Link from "next/link";
 import { useLockScroll } from "../hooks";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
@@ -96,7 +96,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
   const followMutation = useFollowMutation({ postId });
   const commentLikeMutation = useCommentLikeMutation(postId);
 
-  const { data } = usePost(postId);
+  const { data } = queryPost(postId);
   const followQueryKeys = { postsQueryKey: queryKeys.currentPosts };
 
   if (!data) return <div>Skeleton: useful on page refresh</div>;

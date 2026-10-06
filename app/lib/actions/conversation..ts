@@ -75,7 +75,19 @@ export async function getConversations(_prevState: null) {
                 }
               },
               include: {
-                user: true
+                user: {
+                  select: {
+                    name: true,
+                    username: true,
+                    createdAt: true,
+                    profileImgUrl: true,
+                    _count: {
+                      select: {
+                        followers: true
+                      }
+                    }
+                  }
+                }
               }
             },
             messages: {
@@ -90,6 +102,74 @@ export async function getConversations(_prevState: null) {
     });
 
     return { success: true, conversations };
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
+  }
+}
+
+export async function getConversation(
+  _prevState: null,
+  conversationId: string
+) {
+  const session = await auth();
+  if (!session?.user) {
+    throw new AppError(`${LOGGED_IN_MSG} to get a conversation.`);
+  }
+
+  const userId = session.user.id as string;
+
+  try {
+    const conversation = await prisma.conversationParticipant.findFirst({
+      where: {
+        conversationId
+      },
+      include: {
+        conversation: {
+          include: {
+            participants: {
+              where: {
+                NOT: {
+                  userId
+                }
+              },
+              include: {
+                user: {
+                  select: {
+                    name: true,
+                    username: true,
+                    createdAt: true,
+                    profileImgUrl: true,
+                    _count: {
+                      select: {
+                        followers: true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            messages: {
+              orderBy: {
+                createdAt: "desc"
+              },
+              take: 10
+            }
+          }
+        }
+      }
+    });
+
+    updateTag(`conversations-${userId}`);
+
+    if (!conversation) {
+      throw new AppError("Failed to get a conversation");
+    }
+
+    return { success: true, conversation };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -132,4 +212,3 @@ export async function deleteConversation(
     throw new Error("Something went wrong");
   }
 }
-

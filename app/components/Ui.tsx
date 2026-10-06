@@ -227,7 +227,7 @@ export function CloseModal({ children }: { children: React.ReactNode }) {
         if (e.target === e.currentTarget) router.back();
       }}
 
-      className="fixed inset-0 z-50 bg-black/80"
+      className="absolute inset-0 bg-black/80"
     >
       {children}
     </div>
@@ -253,7 +253,7 @@ export function EditProfileField({
         name={name}
         value={value}
         onChange={onChange}
-        className="h-8 outline-none border-b-2 border-transparent focus:border-white-trans"
+        className="h-8 outline-none border-b-2 border-faint"
       />
     </div>
   );

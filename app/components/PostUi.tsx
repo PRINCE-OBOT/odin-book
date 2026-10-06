@@ -126,7 +126,7 @@ export function PostUserDetails({ data, handleMutation, queryKeys }) {
 }
 
 export function DetailsWrap({ children }) {
-  return <div className="pt-4 max-w-mobile m-auto">{children}</div>;
+  return <div className="pt-4">{children}</div>;
 }
 
 export function UserDetailsWrap({ children }) {

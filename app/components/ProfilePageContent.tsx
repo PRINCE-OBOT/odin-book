@@ -13,7 +13,7 @@ import {
   Search
 } from "lucide-react";
 import Link from "next/link";
-import { usePosts, useProfile } from "../hooks-server";
+import { queryPosts, queryProfile } from "../hooks-server";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthorProps } from "../utils/type";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
@@ -191,7 +191,7 @@ export function ProfilePageContent({
     username,
     postId
   });
-  const { data } = useProfile(username, { notificationId, postId });
+  const { data } = queryProfile(username, { notificationId, postId });
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -243,11 +243,11 @@ export function ProfilePageContent({
       <PostsCarousel
         activeTab={activeTab}
         postCategory={[
-          { query: usePosts },
+          { query: queryPosts },
           // the below page: value will be update their own page, like replies, reposts, likes
-          { query: usePosts },
-          { query: usePosts },
-          { query: usePosts }
+          { query: queryPosts },
+          { query: queryPosts },
+          { query: queryPosts }
         ]}
         emblaRef={emblaRef}
       />

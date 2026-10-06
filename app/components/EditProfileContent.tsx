@@ -66,7 +66,7 @@ export function EditProfileContent() {
     <>
       <form
         action={editProfileAction}
-        className="mx-auto max-w-[450px] items-center rounded-md bg-black border border-white-trans py-4 px-2"
+        className="rounded-md bg-black border border-white-trans py-4 px-2"
       >
         <div className="grid grid-cols-[auto_1fr_auto] items-center py-4">
           <EditProfileClose />

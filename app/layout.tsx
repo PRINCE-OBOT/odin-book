@@ -21,11 +21,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-  editProfile,
+  editProfile
 }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`antialiased`}>
-      <body className="min-h-full m-auto lg:max-w-[1200px] max-w-mobile relative px-2">
+    <html lang="en" className={`antialiased flex h-dvh justify-center`}>
+      <body className="flex-1 max-w-mobile relative px-2">
         <Suspense>
           <RootContent>
             {children}
@@ -37,7 +37,7 @@ export default function RootLayout({
   );
   // return (
   //   <html lang="en" className={`${geistMono.className} antialiased`}>
-  //     <body className="min-h-full m-auto lg:max-w-[1200px] max-w-mobile  relative">
+  //     <body className="min-h-full m-auto lg:max-w-[1200px]  relative">
   //       <RootContent>
   //       {children}
   //       {editProfile}

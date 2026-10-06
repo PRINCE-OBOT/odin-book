@@ -15,7 +15,7 @@ import {
   useMedia,
   useTextLengthIndicator
 } from "@/app/compose-hook";
-import { usePost } from "@/app/hooks-server";
+import { queryPost } from "@/app/hooks-server";
 import { createComment } from "../lib/actions/comment";
 import Link from "next/link";
 
@@ -41,7 +41,7 @@ export function ComposeCommentContent() {
 
   const postId = useSearchParams().get("postId") as string;
 
-  const { data } = usePost(postId);
+  const { data } = queryPost(postId);
 
   const [commentState, commentAction, commentPending] = useActionState(
     createComment,
@@ -56,7 +56,7 @@ export function ComposeCommentContent() {
       action={commentAction}
       initial={{ scale: 0.9 }}
       animate={{ scale: 1 }}
-      className="h-dvh flex flex-col gap-y-3 py-2"
+      className="absolute inset-0 flex flex-col gap-y-3 py-2"
     >
       <ComposeHeader
         isDisabledBtn={isDisabledBtn}

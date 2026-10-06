@@ -46,20 +46,11 @@ type HomeEmblaContextType = {
 
 const pathnames = ["/notifications", "/chats", "/search", "/"];
 
-function ChatHeader() {
-  return (
-    <div className="flex-1 grid grid-cols-[1fr_max-content] items-center pl-10 gap-y-4">
-      <Pathname name="Chats" />
-      <MessageCirclePlus size={20} />
-    </div>
-  );
-}
-
-function showHeaderAndFooter(pathname: string): boolean {
+function isShowHeader(pathname: string): boolean {
   return (
     pathname === "/" ||
     pathnames
-      .filter((path) => path !== "/")
+      .filter((path) => path !== "/" && path !== "/chats")
       .some((path) => new RegExp(`${path}`).test(pathname))
   );
 }
@@ -69,7 +60,7 @@ function HeaderContent({
   activeTab
 }: Omit<HomeEmblaContextType, "emblaRef">) {
   const pathname = usePathname();
-  const show = showHeaderAndFooter(pathname);
+  const show = isShowHeader(pathname);
 
   return (
     <>
@@ -80,16 +71,16 @@ function HeaderContent({
           transition={{
             bounce: 0.1
           }}
-          className="flex flex-col fixed top-0 left-0 right-0 z-2 max-w-mobile mx-auto border-gray-200 py-3 text-white bg-black"
+          className="flex flex-col fixed top-0 left-0 right-0 z-2  mx-auto border-gray-200 py-3 text-white bg-black"
         >
           <div className="flex flex-col gap-y-6">
             <div className="flex justify-between gap-y-6 ">
-              <ProfileImg profileImgUrl="/hero_page_image.jpg" />
+              {!pathname.match(/chats.*/) && (
+                <ProfileImg profileImgUrl="/hero_page_image.jpg" />
+              )}
 
               {pathname === "/notifications" ? (
                 <Pathname name="Notifications" />
-              ) : pathname.match(/chats.*/) ? (
-                <ChatHeader />
               ) : pathname === "/search" ? (
                 <Pathname name="Search" />
               ) : pathname === "/" ? (
@@ -125,7 +116,11 @@ function HeaderContent({
 
 function FooterContent() {
   const pathname = usePathname();
-  const show = showHeaderAndFooter(pathname);
+  const show =
+    pathname === "/" ||
+    pathnames
+      .filter((path) => path !== "/")
+      .some((path) => new RegExp(`^${path}$`).test(pathname));
 
   return (
     <>
@@ -133,7 +128,7 @@ function FooterContent() {
         <motion.footer
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "100%", opacity: 0 }}
-          className="fixed bottom-0 left-0 right-0 max-w-mobile mx-auto border-gray-200 px-4 py-3 flex justify-between text-white bg-black-trans backdrop-blur-3xl"
+          className="fixed bottom-0 left-0 right-0  mx-auto border-gray-200 px-4 py-3 flex justify-between text-white bg-black-trans backdrop-blur-3xl"
         >
           <Link href="/">
             <Home size={postActionButtonSize} />

@@ -35,7 +35,7 @@ export default function ComposePostPage() {
       action={postAction}
       initial={{ scale: 0.9 }}
       animate={{ scale: 1 }}
-      className="h-dvh flex flex-col gap-y-3 py-2 max-w-mobile"
+      className="absolute inset-0 flex flex-col gap-y-3 py-2 px-2"
     >
       <ComposeHeader
         isDisabledBtn={isDisabledBtn}

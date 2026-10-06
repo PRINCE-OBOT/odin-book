@@ -1,59 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { authorObj } from "../page";
-import { ProfileImg } from "./Ui";
-
-const chats = [
-  {
-    userId: "user-id",
-    conversationId: "cmuuagmk40000bqvnjga5uw0r",
-    conversation: {
-      id: "cmuuaj7ey0000rjvn6amm79i7",
-      createdAt: new Date("2026-10-04T20:45:57.706Z"),
-      participants: [
-        {
-          userId: "user-id-three",
-          conversationId: "cmuuasdfn0001imvnwb9wf6rh",
-          user: [authorObj]
-        }
-      ],
-      messages: [
-        {
-          id: "cmuuaumyy0002s4vng96jebyf",
-          content: "foo",
-          createdAt: new Date("2026-10-04T20:54:51.082Z"),
-          senderId: "user-id",
-          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
-        }
-      ]
-    }
-  },
-  {
-    userId: "user-id",
-    conversationId: "cmuuagmkh0001bqvn98unh13u",
-    conversation: {
-      id: "cmuuaj7ey0000rjvn6amm79i7",
-      createdAt: new Date("2026-10-04T20:45:57.706Z"),
-      participants: [
-        {
-          userId: "user-id-two",
-          conversationId: "cmuuasdfe0000imvn1lyiirnz",
-          user: [authorObj]
-        }
-      ],
-      messages: [
-        {
-          id: "cmuuaumyy0002s4vng96jebyf",
-          content: "foo",
-          createdAt: new Date("2026-10-04T20:54:51.082Z"),
-          senderId: "user-id",
-          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
-        }
-      ]
-    }
-  }
-];
+import { Pathname, ProfileImg } from "./Ui";
+import { MessageCirclePlus } from "lucide-react";
+import { queryChats } from "../hooks-server";
 
 function ChatCard({ chat }) {
   const conversation = chat.conversation;
@@ -61,7 +11,7 @@ function ChatCard({ chat }) {
   const [user] = conversation.participants[0].user;
 
   return (
-    <Link href={`/chats/4`} className="flex gap-x-2">
+    <Link href={`/chats/${chat.conversationId}`} className="flex gap-x-2">
       <div>
         <ProfileImg profileImgUrl={user.profileImgUrl} />
       </div>
@@ -74,10 +24,12 @@ function ChatCard({ chat }) {
   );
 }
 
-function ChatList() {
+function ChatList({ data }) {
+  if (!data) return <div>Chat skeleton</div>;
+
   return (
     <div className="flex flex-col gap-y-4">
-      {chats.map((chat) => (
+      {data.map((chat) => (
         <ChatCard key={chat.conversationId} chat={chat} />
       ))}
     </div>
@@ -94,16 +46,23 @@ function SearchBar() {
   );
 }
 
-export function ChatsSection() {
+function ChatHeader() {
   return (
-    <div className="pt-5 mt-14 flex flex-col gap-y-4">
-      <SearchBar />
-      <ChatList />
+    <div className="flex-1 max-h-fit grid grid-cols-[1fr_max-content] items-center pl-10 gap-y-4">
+      <Pathname name="Chats" />
+      <MessageCirclePlus size={20} />
     </div>
   );
 }
 
-/* 
-when page load in /chats you see chats and message placeholder
+export function ChatsSection() {
+  const { data } = queryChats();
 
-*/
+  return (
+    <div className="flex-1 pt-5 flex flex-col gap-y-4">
+      <ChatHeader />
+      <SearchBar />
+      <ChatList data={data} />
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import {
   createConversation,
   deleteConversation,
+  getConversation,
   getConversations
 } from "../../lib/actions/conversation.";
 import {
@@ -165,13 +166,9 @@ describe("Conversation", () => {
     await createMessage("foo", conversationId);
     await createMessage("bar", conversationIdTwo);
 
-    console.log(
-      (await getConversations(null)).conversations?.map((c) => c.conversation.messages)
-    );
+    console.log((await getConversation(null, conversationId)).conversation?.conversation.participants);
   });
-  /* 
-create a conversation
-*/
+
   it("Should return an empty conversation after deleting conversation", async () => {
     // Arrange
     await createUser({

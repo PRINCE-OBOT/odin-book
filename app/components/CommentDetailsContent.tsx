@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useComment, usePost } from "../hooks-server";
+import { queryComment, queryPost } from "../hooks-server";
 import {
   Content,
   FollowButton,
@@ -48,7 +48,7 @@ function CommentFooter({ comment, commentLikeMutation }) {
 
 function CommentDetail({ comment, commentLikeMutation }) {
   return (
-    <div className="max-w-mobile embla__slide-comment_details">
+    <div className="embla__slide-comment_details">
       <div className="flex flex-col h-8 w-ssm">
         <VerticalLine />
       </div>
@@ -104,7 +104,7 @@ function PostDetailContent({
 }) {
   return (
     <>
-      <div className="pt-4 max-h-fit max-w-mobile embla__slide-comment_details">
+      <div className="pt-4 max-h-fit embla__slide-comment_details">
         {!isPending && (
           <>
             <PostDetailsHeader />
@@ -145,7 +145,7 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
     startIndex: 1
   });
 
-  const { data } = useComment(commentId);
+  const { data } = queryComment(commentId);
 
   const postLikeMutation = usePostLikeMutation();
   const repostMutation = useRepostMutation();

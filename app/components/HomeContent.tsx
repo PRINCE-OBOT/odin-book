@@ -1,6 +1,6 @@
 "use client";
 
-import { useFollowingPosts, useForYouPosts } from "../hooks-server";
+import { queryFollowingPosts, queryForYouPosts } from "../hooks-server";
 
 import { PostsCarousel } from "./PostsCarousel";
 import { HomeEmblaContext } from "./RootContent";
@@ -15,7 +15,10 @@ export function HomeContent() {
     <div className="flex flex-col h-dvh bg-background pt-30">
       <PostsCarousel
         activeTab={activeTab}
-        postCategory={[{ query: useForYouPosts }, { query: useFollowingPosts }]}
+        postCategory={[
+          { query: queryForYouPosts },
+          { query: queryFollowingPosts }
+        ]}
         emblaRef={emblaRef}
       />
     </div>

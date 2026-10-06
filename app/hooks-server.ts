@@ -2,20 +2,21 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCurrentPage, queryKeys } from "@/app/utils/helper";
 
 import { getFollowingPosts, getPost, getPosts } from "./lib/actions/post";
-import { obj, obj2 } from "./page";
+import { authorObj, obj, obj2 } from "./page";
 import { AuthorProps, Comment, NotificationProps, Post } from "./utils/type";
 import { getNotifications } from "./lib/actions/notification";
 import { notifications } from "./notifications/page";
 import { useSearchParams } from "next/navigation";
 import { getProfile } from "./lib/actions/profile";
+import { getConversation, getConversations } from "./lib/actions/conversation.";
 
 /* 
 Rules:
 1. Only change `queryKeys.previousPosts` to `[...queryKey.currentPost] amongst the posts sever custom hook
-e.g the above assignment should not be carried out inside usePost, but in useForYouPosts
+e.g the above assignment should not be carried out inside queryPost, but in queryForYouPosts
 */
 
-export function useForYouPosts() {
+export function queryForYouPosts() {
   return useQuery({
     queryKey: queryKeys.forYou,
 
@@ -42,7 +43,7 @@ export function useForYouPosts() {
   });
 }
 
-export function useFollowingPosts() {
+export function queryFollowingPosts() {
   return useQuery({
     queryKey: queryKeys.following,
 
@@ -68,7 +69,7 @@ export function useFollowingPosts() {
   });
 }
 
-export function usePosts() {
+export function queryPosts() {
   return useQuery({
     queryKey: queryKeys.myPosts,
 
@@ -108,7 +109,7 @@ const profileData = {
   _count: { followers: 0, followings: 1 }
 };
 
-export function useProfile(username: string, { notificationId, postId }) {
+export function queryProfile(username: string, { notificationId, postId }) {
   const queryClient = useQueryClient();
 
   return useQuery<AuthorProps, Error>({
@@ -164,7 +165,7 @@ export function useProfile(username: string, { notificationId, postId }) {
   });
 }
 
-export function usePost(postId: string) {
+export function queryPost(postId: string) {
   const queryClient = useQueryClient();
 
   const notificationId = useSearchParams().get("notificationId");
@@ -221,7 +222,7 @@ const comment = {
   post: {
     caption: "Test caption",
     mediaType: null,
-    mediaUrl: '/hero_page_image.jpg',
+    mediaUrl: "/hero_page_image.jpg",
     _count: { comments: 1, likes: 0, reposts: 0, bookmarks: 0 },
     comments: [{}],
     likes: [],
@@ -240,7 +241,7 @@ const comment = {
   }
 };
 
-export function useComment(commentId: string) {
+export function queryComment(commentId: string) {
   const queryClient = useQueryClient();
 
   const notificationId = useSearchParams().get("notificationId");
@@ -253,7 +254,7 @@ export function useComment(commentId: string) {
       // return domy comment;
       return new Promise((res, rej) => {
         setTimeout(() => {
-          queryKeys.currentComment = [commentId]
+          queryKeys.currentComment = [commentId];
           res(comment);
         }, 3000);
       });
@@ -279,7 +280,7 @@ export function useComment(commentId: string) {
   });
 }
 
-export function useNotifications() {
+export function queryNotifications() {
   return useQuery({
     queryKey: queryKeys.notifications,
 
@@ -296,6 +297,159 @@ export function useNotifications() {
           res(notifications);
         }, 300);
       });
+    }
+  });
+}
+
+const chats = [
+  {
+    userId: "user-id",
+    conversationId: "cmuuagmk40000bqvnjga5uw0r",
+    conversation: {
+      id: "cmuuaj7ey0000rjvn6amm79i7",
+      createdAt: new Date("2026-10-04T20:45:57.706Z"),
+      participants: [
+        {
+          userId: "user-id-three",
+          conversationId: "cmuuasdfn0001imvnwb9wf6rh",
+          user: [authorObj]
+        }
+      ],
+      messages: [
+        {
+          id: "cmuuaumyy0002s4vng96jebyf",
+          content: "foo",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        }
+      ]
+    }
+  },
+  {
+    userId: "user-id",
+    conversationId: "cmuuagmkh0001bqvn98unh13u",
+    conversation: {
+      id: "cmuuaj7ey0000rjvn6amm79i7",
+      createdAt: new Date("2026-10-04T20:45:57.706Z"),
+      participants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuasdfe0000imvn1lyiirnz",
+          user: [authorObj]
+        }
+      ],
+      messages: [
+        {
+          id: "cmuuaumyy0002s4vng96jebyf",
+          content: "foo",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        }
+      ]
+    }
+  },
+  {
+    userId: "user-id",
+    conversationId: "cmuuagmk001bqvn98unh13u",
+    conversation: {
+      id: "cmuuaj7ey0000rjvn6amm79i7",
+      createdAt: new Date("2026-10-04T20:45:57.706Z"),
+      participants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuasdfe0000imvn1lyiirnz",
+          user: [authorObj]
+        }
+      ],
+      messages: [
+        {
+          id: "cmuuaumyy0002s4vng96jebyf",
+          content: "foo",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        }
+      ]
+    }
+  },
+  {
+    userId: "user-id",
+    conversationId: "cmuuagmk01bqvn98unh13u",
+    conversation: {
+      id: "cmuuaj7ey0000rjvn6amm79i7",
+      createdAt: new Date("2026-10-04T20:45:57.706Z"),
+      participants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuasdfe0000imvn1lyiirnz",
+          user: [authorObj]
+        }
+      ],
+      messages: [
+        {
+          id: "cmuuaumyy0002s4vng96jebyf",
+          content: "foo",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        }
+      ]
+    }
+  }
+];
+
+export function queryChats() {
+  return useQuery({
+    queryKey: queryKeys.chats,
+
+    queryFn: async () => {
+      // const response = await getConversations(null);
+
+      // if (!response.success) {
+      //   throw new Error(response.error?.message, response.error);
+      // }
+      // return response.conversations;
+
+      return new Promise((res, rej) => {
+        setTimeout(() => {
+          res(chats);
+        }, 300);
+      });
+    }
+  });
+}
+
+export function queryConversation({
+  conversationId
+}: {
+  conversationId: string;
+}) {
+  const queryClient = useQueryClient();
+
+  return useQuery({
+    queryKey: queryKeys.conversation(conversationId),
+
+    queryFn: async () => {
+      // const response = await getConversation(null, conversationId);
+
+      // if (!response.success) {
+      //   throw new Error(response.error?.message, response.error);
+      // }
+      // return response.conversation;
+
+      return new Promise((res, rej) => {
+        setTimeout(() => {
+          res(chats[0]);
+        }, 300);
+      });
+    },
+
+    placeholderData: () => {
+      const chats = queryClient.getQueryData(queryKeys.chats);
+
+      return chats?.find((chat) => chat.conversationId === conversationId);
     }
   });
 }

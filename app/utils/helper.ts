@@ -11,19 +11,21 @@ export const queryKeys = {
   forYou: ["forYou"] as "forYou"[],
   following: ["following"] as "following"[],
   myPosts: ["my-posts"] as "my-posts"[],
+
   postDetails: (postId: string) => [postId],
   commentDetails: (commentId: string) => [commentId],
+  conversation: (conversationId: string) => ["chats", conversationId],
 
   profile: (username: string) => [username],
 
   notifications: ["notifications"],
+  chats: ["chats"],
 
   previousPosts: [] as PostsQueryProps[],
   currentPosts: [] as PostsQueryProps[],
   currentPost: [] as string[],
   currentComment: [] as string[]
 };
-
 
 export const odinBook = {
   scrollHistory: "odin-book:scroll-history"
