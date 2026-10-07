@@ -7,7 +7,7 @@ export default function ChatsLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex-1 flex h-dvh relative border-faint-lg border px-4">
+    <div className="flex-1 flex relative border-faint-lg h-dvh border px-4">
       <ChatsSection />
 
       {children}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Pathname, ProfileImg } from "./Ui";
 import { MessageCirclePlus } from "lucide-react";
 import { queryChats } from "../hooks-server";
+import { trim } from "../utils/helper";
 
 function ChatCard({ chat }) {
   const conversation = chat.conversation;
@@ -11,13 +12,13 @@ function ChatCard({ chat }) {
   const [user] = conversation.participants[0].user;
 
   return (
-    <Link href={`/chats/${chat.conversationId}`} className="flex gap-x-2">
+    <Link href={`/chats/${chat.conversationId}`} className="flex gap-x-2 items-center">
       <div>
         <ProfileImg profileImgUrl={user.profileImgUrl} />
       </div>
       <div className="flex-1">
         <div>{user.name}</div>
-        <div className="text-faint">{message.content}</div>
+        <div className="text-faint text-nowrap overflow-x-hidden text-ellipsis">{trim(message.content, 70)}</div>
       </div>
       <div className="text-faint">{`${message.createdAt}`.slice(-2)}</div>
     </Link>

@@ -17,7 +17,7 @@ function ChatHeader({ data }: { data: AuthorProps }) {
   const participant = getParticipant(data);
 
   return (
-    <div className="pt-6 pl-4 max-h-fit grid grid-cols-[repeat(3,max-content)] items-center gap-x-2 flex-1">
+    <div className="py-6 pl-4 max-h-fit grid grid-cols-[repeat(3,max-content)] items-center gap-x-2 flex-1">
       <div className="pr-4" onClick={() => router.back()}>
         <ArrowLeft />
       </div>
@@ -29,8 +29,12 @@ function ChatHeader({ data }: { data: AuthorProps }) {
 
 function TypeMessageSection() {
   return (
-    <div className="absolute bottom-1">
-      <input type="text" placeholder="Message" />;
+    <div className="absolute bottom-4 right-0 left-0 flex justify-center">
+      <input
+        type="text"
+        placeholder="Message"
+        className="pl-4 border border-faint h-12 max-w-80 bg-black rounded-4xl flex-1"
+      />
     </div>
   );
 }
@@ -39,7 +43,7 @@ function ParticipantDetails({ data }) {
   const participant = getParticipant(data);
 
   return (
-    <div className="flex-1 flex justify-center">
+    <div className="flex-1 max-h-[50dvh] flex justify-center min-h-0">
       <div className="self-end flex flex-col items-center">
         {/* <div className="text-faint">
           Joined {`${participant.createdAt}`.slice(-5)}
@@ -59,22 +63,33 @@ function ParticipantDetails({ data }) {
   );
 }
 
-function MessageList({ data }) {
+function MessageCard({ message }) {
+  const isUserMe = message.senderId === "user-id";
+
+  const msgStyles = {
+    true: "self-end bg-pri",
+    false: "bg-white-trans self-start"
+  };
+
   return (
-    <div className="flex-auto">
-      {/* <div className="min-h-40 border-red-50 border-3"></div> */}
-      {/* <div className="min-h-20 border-red-50 border-3"></div>
-      <div className="min-h-100 border-red-50 border-3"></div> */}
+    <div className="flex flex-col">
+      <div className={`${msgStyles[`${isUserMe}`]} p-2 rounded-lg max-w-3xs`}>
+        {message.content}
+      </div>
     </div>
   );
 }
 
-function ChatBoard({ data }) {
+function MessageList({ data }) {
+  const messages = data.conversation.messages;
+
   return (
-    <div className="flex-1 flex flex-col">
+    <div className="relative flex-1 text-sm pt-30 px-2 pb-25 flex flex-col gap-y-3 overflow-y-auto overflow-x-hidden scrollbar-hide">
       <ParticipantDetails data={data} />
-      <MessageList data={data} />
-      {/* <TypeMessageSection /> */}
+
+      {messages.map((message) => (
+        <MessageCard message={message} key={message.id} />
+      ))}
     </div>
   );
 }
@@ -87,7 +102,8 @@ export function ChatSection({ conversationId }) {
   return (
     <div className="flex-1 flex flex-col absolute inset-0 bg-black">
       <ChatHeader data={data} />
-      <ChatBoard data={data} />
+      <MessageList data={data} />
+      <TypeMessageSection />
     </div>
   );
 }

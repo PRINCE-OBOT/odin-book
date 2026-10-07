@@ -318,7 +318,71 @@ const chats = [
       messages: [
         {
           id: "cmuuaumyy0002s4vng96jebyf",
-          content: "foo",
+          content:
+            "I like the way you move from the start to finish without having to loose yourself in the little battle.",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        },
+        {
+          id: "cmuuaumyy0002s4vng96ebyf",
+          content:
+            "I like the way you move from the start to finish without having to loose yourself in the little battle.",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id-two",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        },
+        {
+          id: "cmuuaumyy00vng9byf",
+          content:
+            "I like the way you move from the start to finish without having to loose yourself in the little battle.",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id-two",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        },
+        {
+          id: "cmuuaumyy0002s4vng9byf",
+          content:
+            "I like the way you move from the start to finish without having to loose yourself in the little battle.",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id-two",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        },
+        {
+          id: "cmuuaumy4vng9byf",
+          content:
+            "I like the way you move from the start to finish without having to loose yourself in the little battle. I like the way you move from the start to finish without having to loose yourself in the little battle. I like the way you move from the start to finish without having to loose yourself in the little battle.",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        },
+        {
+          id: "cmaumy4g9byf",
+          content:
+            "I like the way you move from the start to finish without having to loose yourself in the little battle.",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id-two",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        },
+        {
+          id: "cmaumy4vng9byf",
+          content:
+            "I like the way you move from the start to finish without having to loose yourself in the little battle.",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        },
+        {
+          id: "cmuuaumyy0002s4yf",
+          content:
+            "I like the way you move from the start to finish without having to loose yourself in the little battle.. I like the way you move from the start to finish without having to loose yourself in the little battle.. I like the way you move from the start to finish without having to loose yourself in the little battle. . I like the way you move from the start to finish without having to loose yourself in the little battle.I like the way you move from the start to finish without having to loose yourself in the little battle.",
+          createdAt: new Date("2026-10-04T20:54:51.082Z"),
+          senderId: "user-id-two",
+          conversationId: "cmuuaumyc0000s4vn6qqw6s3h"
+        },
+        {
+          id: "cmuuaumyy004vng96jebyf",
+          content: "Thank you ✅",
           createdAt: new Date("2026-10-04T20:54:51.082Z"),
           senderId: "user-id",
           conversationId: "cmuuaumyc0000s4vn6qqw6s3h"

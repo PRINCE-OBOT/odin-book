@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Period } from "../components/Ui";
 import { useRouter } from "next/navigation";
 import { queryNotifications } from "../hooks-server";
+import { trim } from "../utils/helper";
 
 interface PostProps {
   caption: string;
@@ -35,15 +36,6 @@ interface CommentNotificationProps {
   comment: CommentProps | undefined;
   from: UserProps | undefined;
   to: UserProps | undefined;
-}
-
-const MAX_TEXT_LEN = 100;
-
-function trim(text: string) {
-  let trimText = text.slice(0, MAX_TEXT_LEN);
-
-  if (text.length > MAX_TEXT_LEN) trimText += "...";
-  return trimText;
 }
 
 interface PostLikeNotificationProps {
@@ -94,7 +86,7 @@ function PostLikeNotification({
               <span className="text-faint">13h</span>
             </div>
 
-            <div className="text-faint">{trim(`${post.caption}`)}</div>
+            <div className="text-faint">{trim(`${post.caption}`, 100)}</div>
           </div>
 
           <div>
@@ -130,7 +122,7 @@ function CommentLikeNotification({ comment, id }) {
             <span className="text-faint">13h</span>
           </div>
 
-          <div className="text-faint">{trim(`${comment?.content}`)}</div>
+          <div className="text-faint">{trim(`${comment?.content}`, 100)}</div>
         </div>
       </NotificationCardDetails>
     </NotificationCardLink>
@@ -182,7 +174,7 @@ export function CommentNotification({
             </div>
           </div>
 
-          <div className="text-faint">{trim(`${comment?.content}`)}</div>
+          <div className="text-faint">{trim(`${comment?.content}`, 100)}</div>
         </div>
       </NotificationCardDetails>
     </NotificationCardLink>
