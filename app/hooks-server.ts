@@ -479,7 +479,7 @@ export function queryChats() {
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(chats);
-        }, 300);
+        }, 3000);
       });
     }
   });
@@ -506,7 +506,7 @@ export function queryConversation({
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(chats[0]);
-        }, 300);
+        }, 3000);
       });
     },
 

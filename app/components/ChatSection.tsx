@@ -1,10 +1,13 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowBigUp, ArrowLeft, ArrowUp } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { queryConversation } from "../hooks-server";
 import { ProfileImg } from "./Ui";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { socket } from "../lib/socket-io-client";
+import { useConversationMutation } from "../query-mutations/conversation-mutation";
 
 function getParticipant(data) {
   return data.conversation.participants[0].user[0];
@@ -27,15 +30,56 @@ function ChatHeader({ data }: { data: AuthorProps }) {
   );
 }
 
-function TypeMessageSection() {
+const initValue = {
+  message: ""
+};
+
+function TypeMessageSection({ data, setMessage, conversationMutation }) {
+  const [value, setValue] = useState(initValue);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    const conversationId = data.conversationId;
+
+    const message = {
+      id: crypto.randomUUID(),
+      createdAt: "monday",
+      senderId: "user-id",
+      content: value.message,
+      conversationId
+    };
+
+    conversationMutation.mutate({ message });
+    setValue((prev) => ({ ...prev, message: "" }));
+    setMessage(message);
+  }
+
+  function handleChange(e) {
+    setValue((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  }
+
   return (
-    <div className="absolute bottom-4 right-0 left-0 flex justify-center">
+    <form
+      onSubmit={handleSubmit}
+      className="absolute max-w-80 m-auto bottom-4 right-0 left-0  border border-faint flex justify-center items-center gap-x-2 bg-black rounded-full px-1"
+    >
       <input
         type="text"
         placeholder="Message"
-        className="pl-4 border border-faint h-12 max-w-80 bg-black rounded-4xl flex-1"
+        name="message"
+        value={value.message}
+        onChange={handleChange}
+        className="pl-4 h-12 flex-1 focus:outline-none"
       />
-    </div>
+
+      <button>
+        <ArrowUp
+          size={38}
+          className="bg-pri rounded-full p-2 flex justify-center items-center "
+        />
+      </button>
+    </form>
   );
 }
 
@@ -84,7 +128,7 @@ function MessageList({ data }) {
   const messages = data.conversation.messages;
 
   return (
-    <div className="relative flex-1 text-sm pt-30 px-2 pb-25 flex flex-col gap-y-3 overflow-y-auto overflow-x-hidden scrollbar-hide">
+    <div className="relative flex-1 text-sm pt-30 px-2 pb-20 flex flex-col gap-y-3 overflow-y-auto overflow-x-hidden scrollbar-hide">
       <ParticipantDetails data={data} />
 
       {messages.map((message) => (
@@ -95,7 +139,38 @@ function MessageList({ data }) {
 }
 
 export function ChatSection({ conversationId }) {
+  const conversationMutation = useConversationMutation(conversationId);
+  const conversationMutationReceiveMessage =
+    useConversationMutation(conversationId);
   const { data } = queryConversation({ conversationId });
+
+  const [message, setMessage] = useState();
+
+  useEffect(() => {
+    if (conversationMutation.isSuccess) {
+      socket.emit("conversation", {
+        conversationId,
+        message
+      });
+      conversationMutation.reset();
+    }
+  }, [conversationMutation.isSuccess]);
+
+  useEffect(() => {
+    if (!data) return;
+
+    const conversationId = data.conversationId;
+
+    function onReceiveMessage(receivedMessage) {
+      conversationMutationReceiveMessage.mutate({ message: receivedMessage });
+    }
+
+    socket.on(conversationId, onReceiveMessage);
+
+    return () => {
+      socket.off(conversationId, onReceiveMessage);
+    };
+  }, [data]);
 
   if (!data) return;
 
@@ -103,7 +178,17 @@ export function ChatSection({ conversationId }) {
     <div className="flex-1 flex flex-col absolute inset-0 bg-black">
       <ChatHeader data={data} />
       <MessageList data={data} />
-      <TypeMessageSection />
+      <TypeMessageSection
+        data={data}
+        conversationMutation={conversationMutation}
+        setMessage={setMessage}
+      />
     </div>
   );
 }
+
+/* 
+  send message 
+  optimistic update
+  if it all goes successfully then emit
+   */

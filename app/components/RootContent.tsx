@@ -12,7 +12,7 @@ import {
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
-import { createContext, Suspense, useEffect } from "react";
+import { createContext, Suspense, useEffect, useState } from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -21,7 +21,8 @@ import QueryProvider from "./QueryProvider";
 import { ScrollHistory } from "../utils/type";
 import { local, odinBook } from "../utils/helper";
 
-const queryClient = new QueryClient();
+  const queryClient = new QueryClient();
+
 
 const postActionButtonSize = 30;
 
@@ -182,6 +183,7 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
 );
 
 export function RootContent({ children }: RootContentProps) {
+
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
   const homePage = (["forYou", "following"] as ScrollHistory[])[activeTab];
