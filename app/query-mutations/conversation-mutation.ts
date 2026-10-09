@@ -63,7 +63,6 @@ export function useConversationMutation(conversationId: string) {
     onError: (_error, _variables, context) => {
       if (!context) return;
       // Roll back detail
-      console.log('ko')
       queryClient.setQueryData(
         queryKeys.conversation(conversationId),
         context.previousConversation

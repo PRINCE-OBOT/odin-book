@@ -5,9 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { queryConversation } from "../hooks-server";
 import { ProfileImg } from "./Ui";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { socket } from "../lib/socket-io-client";
 import { useConversationMutation } from "../query-mutations/conversation-mutation";
+import { useReceivedConversationMutation } from "../query-mutations/received-conversation-mutation";
 
 function getParticipant(data) {
   return data.conversation.participants[0].user[0];
@@ -117,6 +118,7 @@ function MessageCard({ message }) {
 
   return (
     <div className="flex flex-col">
+      <div className="self-center">{`${message.createdAt}`}</div>
       <div className={`${msgStyles[`${isUserMe}`]} p-2 rounded-lg max-w-3xs`}>
         {message.content}
       </div>
@@ -124,11 +126,27 @@ function MessageCard({ message }) {
   );
 }
 
-function MessageList({ data }) {
+function MessageList({
+  data,
+  conversationMutation,
+  receivedConversationMutation
+}) {
+  const messageListRef = useRef<HTMLDivElement | null>(null);
+
   const messages = data.conversation.messages;
 
+  useEffect(() => {
+    if (!messageListRef.current) return;
+
+    messageListRef.current.scrollTop = messageListRef.current.scrollHeight;
+  }, [messageListRef, messages.length]);
+
+
   return (
-    <div className="relative flex-1 text-sm pt-30 px-2 pb-20 flex flex-col gap-y-3 overflow-y-auto overflow-x-hidden scrollbar-hide">
+    <div
+      ref={messageListRef}
+      className="relative flex-1 text-sm pt-30 px-2 pb-20 flex flex-col gap-y-3 overflow-y-auto overflow-x-hidden scrollbar-hide"
+    >
       <ParticipantDetails data={data} />
 
       {messages.map((message) => (
@@ -140,8 +158,8 @@ function MessageList({ data }) {
 
 export function ChatSection({ conversationId }) {
   const conversationMutation = useConversationMutation(conversationId);
-  const conversationMutationReceiveMessage =
-    useConversationMutation(conversationId);
+  const receivedConversationMutation =
+    useReceivedConversationMutation(conversationId);
   const { data } = queryConversation({ conversationId });
 
   const [message, setMessage] = useState();
@@ -162,7 +180,7 @@ export function ChatSection({ conversationId }) {
     const conversationId = data.conversationId;
 
     function onReceiveMessage(receivedMessage) {
-      conversationMutationReceiveMessage.mutate({ message: receivedMessage });
+      receivedConversationMutation.mutate({ message: receivedMessage });
     }
 
     socket.on(conversationId, onReceiveMessage);
@@ -177,7 +195,11 @@ export function ChatSection({ conversationId }) {
   return (
     <div className="flex-1 flex flex-col absolute inset-0 bg-black">
       <ChatHeader data={data} />
-      <MessageList data={data} />
+      <MessageList
+        data={data}
+        conversationMutation={conversationMutation}
+        receivedConversationMutation={receivedConversationMutation}
+      />
       <TypeMessageSection
         data={data}
         conversationMutation={conversationMutation}
@@ -186,9 +208,3 @@ export function ChatSection({ conversationId }) {
     </div>
   );
 }
-
-/* 
-  send message 
-  optimistic update
-  if it all goes successfully then emit
-   */
