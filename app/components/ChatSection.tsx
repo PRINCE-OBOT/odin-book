@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowBigUp, ArrowLeft, ArrowUp } from "lucide-react";
+import { ArrowBigUp, ArrowLeft, ArrowUp, Timer } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { queryConversation } from "../hooks-server";
 import { ProfileImg } from "./Ui";
@@ -48,6 +48,7 @@ function TypeMessageSection({ data, setMessage, conversationMutation }) {
       createdAt: "monday",
       senderId: "user-id",
       content: value.message,
+      notSent: true,
       conversationId
     };
 
@@ -119,9 +120,13 @@ function MessageCard({ message }) {
   return (
     <div className="flex flex-col">
       <div className="self-center">{`${message.createdAt}`}</div>
-      <div className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs`}>
+      <div
+        className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs`}
+      >
         {message.content}
-        <div className="absolute -bottom-4 right-0 text-xs text-faint">Sent</div>
+        <div className="absolute -bottom-4 right-0 text-xs text-faint">
+          {message.notSent ? <Timer size={15}/> : "Sent"}
+        </div>
       </div>
     </div>
   );
@@ -162,13 +167,16 @@ export function ChatSection({ conversationId }) {
     useReceivedConversationMutation(conversationId);
   const { data } = queryConversation({ conversationId });
 
-  const [message, setMessage] = useState();
+  const [message, setMessage] = useState({});
 
   useEffect(() => {
     if (conversationMutation.isSuccess) {
       socket.emit("conversation", {
         conversationId,
-        message
+        message: {
+          ...message,
+          notSent: false
+        }
       });
       conversationMutation.reset();
     }
@@ -180,7 +188,6 @@ export function ChatSection({ conversationId }) {
     const conversationId = data.conversationId;
 
     function onReceiveMessage(receivedMessage) {
-      console.log(receivedMessage);
       receivedConversationMutation.mutate({ message: receivedMessage });
     }
 
@@ -194,7 +201,7 @@ export function ChatSection({ conversationId }) {
   if (!data) return;
 
   return (
-    <div className="flex-1 flex flex-col relative inset-0 bg-black">
+    <div className="flex-1 flex flex-col relative max-lg:absolute inset-0 bg-black">
       <ChatHeader data={data} />
       <MessageList
         data={data}

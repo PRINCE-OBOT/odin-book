@@ -25,7 +25,7 @@ export default function RootLayout({
 }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`antialiased flex h-dvh justify-center`}>
-      <body className="flex-1  relative px-2">
+      <body className="flex-1 max-lg:max-w-mobile relative px-2">
         <Suspense>
           <RootContent>
             {children}
