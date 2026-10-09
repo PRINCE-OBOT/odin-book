@@ -8,7 +8,7 @@ import { trim } from "../utils/helper";
 
 function ChatCard({ chat }) {
   const conversation = chat.conversation;
-  const [message] = conversation.messages;
+  const [message] = conversation.messages.slice(-1);
   const [user] = conversation.participants[0].user;
 
   return (

@@ -119,8 +119,9 @@ function MessageCard({ message }) {
   return (
     <div className="flex flex-col">
       <div className="self-center">{`${message.createdAt}`}</div>
-      <div className={`${msgStyles[`${isUserMe}`]} p-2 rounded-lg max-w-3xs`}>
+      <div className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs`}>
         {message.content}
+        <div className="absolute -bottom-4 right-0 text-xs text-faint">Sent</div>
       </div>
     </div>
   );
@@ -141,11 +142,10 @@ function MessageList({
     messageListRef.current.scrollTop = messageListRef.current.scrollHeight;
   }, [messageListRef, messages.length]);
 
-
   return (
     <div
       ref={messageListRef}
-      className="relative flex-1 text-sm pt-30 px-2 pb-20 flex flex-col gap-y-3 overflow-y-auto overflow-x-hidden scrollbar-hide"
+      className="relative flex-1 text-sm pt-30 px-2 pb-20 flex flex-col gap-y-4 overflow-y-auto overflow-x-hidden scrollbar-hide"
     >
       <ParticipantDetails data={data} />
 
@@ -180,6 +180,7 @@ export function ChatSection({ conversationId }) {
     const conversationId = data.conversationId;
 
     function onReceiveMessage(receivedMessage) {
+      console.log(receivedMessage);
       receivedConversationMutation.mutate({ message: receivedMessage });
     }
 
@@ -193,7 +194,7 @@ export function ChatSection({ conversationId }) {
   if (!data) return;
 
   return (
-    <div className="flex-1 flex flex-col absolute inset-0 bg-black">
+    <div className="flex-1 flex flex-col relative inset-0 bg-black">
       <ChatHeader data={data} />
       <MessageList
         data={data}

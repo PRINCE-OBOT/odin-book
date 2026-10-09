@@ -36,6 +36,8 @@ export function useConversationMutation(conversationId: string) {
         queryKeys.conversation(conversationId)
       );
 
+      const previousChats = queryClient.getQueryData<Post[]>(queryKeys.chats);
+
       // Optimistically update the post detail
       queryClient.setQueryData(
         queryKeys.conversation(conversationId),
@@ -53,9 +55,29 @@ export function useConversationMutation(conversationId: string) {
         }
       );
 
+      queryClient.setQueryData<Post[]>(queryKeys.chats, (chats) => {
+        if (!chats) return chats;
+
+        return chats.map((chat) => {
+          const conversation = chat.conversation;
+
+          if (chat.conversationId === conversationId) {
+            return {
+              ...chat,
+              conversation: {
+                ...conversation,
+                messages: [...conversation.messages, message]
+              }
+            };
+          }
+          return chat;
+        });
+      });
+
       // This is passed to onError
       return {
-        previousConversation
+        previousConversation,
+        previousChats
       };
     },
 
@@ -67,6 +89,8 @@ export function useConversationMutation(conversationId: string) {
         queryKeys.conversation(conversationId),
         context.previousConversation
       );
+
+      queryClient.setQueryData(queryKeys.chats, context.previousChats);
     },
 
     // Runs after success OR failure
@@ -74,6 +98,10 @@ export function useConversationMutation(conversationId: string) {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
         queryKey: queryKeys.conversation(conversationId)
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.chats
       });
     }
   });
