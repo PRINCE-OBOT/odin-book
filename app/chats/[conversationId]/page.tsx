@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 async function ChatSectionWrap({ params }) {
   const conversationId = (await params).conversationId;
-
+  
   return <ChatSection conversationId={conversationId} />;
 }
 

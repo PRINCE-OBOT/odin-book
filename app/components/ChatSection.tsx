@@ -45,8 +45,6 @@ function TypeMessageSection({ data, setMessage, conversationMutation }) {
 
     const message = {
       id: crypto.randomUUID(),
-      createdAt: "monday",
-      senderId: "user-id",
       content: value.message,
       notSent: true,
       conversationId
@@ -109,34 +107,45 @@ function ParticipantDetails({ data }) {
   );
 }
 
-function MessageCard({ message }) {
-  const isUserMe = message.senderId === "user-id";
+function MessageCard({ message, data }) {
+  const router = useRouter();
+
+  const isUserMe = !message.senderId ? true : message.senderId === "user-id";
 
   const msgStyles = {
     true: "self-end bg-pri",
-    false: "bg-white-trans self-start"
+    false: "bg-gray-800 self-start"
   };
+
+  function handleDisplayOptions() {
+    router.push(`/chats/${data.conversationId}/options/${message.id}`);
+  }
 
   return (
     <div className="flex flex-col">
       <div className="self-center">{`${message.createdAt}`}</div>
       <div
+        onClick={handleDisplayOptions}
         className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs`}
       >
         {message.content}
         <div className="absolute -bottom-4 right-0 text-xs text-faint">
-          {message.notSent ? <Timer size={15}/> : "Sent"}
+          {message.notSent ? <Timer size={15} /> : "Sent"}
         </div>
       </div>
     </div>
   );
 }
 
-function MessageList({
-  data,
-  conversationMutation,
-  receivedConversationMutation
-}) {
+/* 
+click on card
+open a modal
+passing the id through the href
+get the card content from the hook message and display
+when you delete it occur base on the message acted upon
+*/
+
+function MessageList({ data }) {
   const messageListRef = useRef<HTMLDivElement | null>(null);
 
   const messages = data.conversation.messages;
@@ -155,7 +164,7 @@ function MessageList({
       <ParticipantDetails data={data} />
 
       {messages.map((message) => (
-        <MessageCard message={message} key={message.id} />
+        <MessageCard message={message} data={data} key={message.id} />
       ))}
     </div>
   );
@@ -203,11 +212,7 @@ export function ChatSection({ conversationId }) {
   return (
     <div className="flex-1 flex flex-col relative max-lg:absolute inset-0 bg-black">
       <ChatHeader data={data} />
-      <MessageList
-        data={data}
-        conversationMutation={conversationMutation}
-        receivedConversationMutation={receivedConversationMutation}
-      />
+      <MessageList data={data} />
       <TypeMessageSection
         data={data}
         conversationMutation={conversationMutation}

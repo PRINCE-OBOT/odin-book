@@ -334,3 +334,14 @@ export function AnimateHeartSpring({ boolean, children }) {
     </motion.div>
   );
 }
+
+export function CloseBackdrop() {
+  const router = useRouter();
+
+  return (
+    <div
+      onClick={() => router.back()}
+      className="absolute inset-0 backdrop-blur-md"
+    ></div>
+  );
+}

@@ -8,32 +8,34 @@ import { AppError } from "../error";
 
 export type FollowState = {};
 
-// create message get run by socket.io
+interface DataProps {
+  id: string;
+  conversationId: string;
+  content: string;
+  senderId: string;
+}
+
 export async function createMessage(
-  content: string,
-  conversationId: string
+  _prevState: null,
+  data: DataProps
 ): Promise<FollowState> {
   const session = await auth();
   if (!session?.user) {
     throw new AppError(`${LOGGED_IN_MSG} to create message.`);
   }
 
-  const senderId = session.user.id as string;
+  const userId = session.user.id as string;
 
   try {
     const message = await prisma.message.create({
-      data: {
-        senderId,
-        conversationId,
-        content
-      }
+      data
     });
 
     if (!message) {
       throw new AppError("Failed to create message");
     }
 
-    updateTag(`messages-${conversationId}`);
+    updateTag(`message-${data.conversationId}`);
 
     return { success: true, message };
   } catch (error) {
@@ -47,7 +49,7 @@ export async function createMessage(
 
 export async function getMessages(_prevState: null, conversationId: string) {
   "use cache";
-  cacheTag(`messages-${conversationId}`);
+  cacheTag(`conversation-${conversationId}`);
 
   const session = await auth();
   if (!session?.user) {
@@ -74,11 +76,38 @@ export async function getMessages(_prevState: null, conversationId: string) {
   }
 }
 
-export async function deleteMessage(
-  _prevState: null,
-  messageId: string,
-  conversationId: string
-) {
+export async function getMessage(_prevState: null, messageId: string) {
+  "use cache";
+
+  const session = await auth();
+  if (!session?.user) {
+    throw new AppError(`${LOGGED_IN_MSG} to get message.`);
+  }
+
+  cacheTag(`message-${messageId}`);
+
+  try {
+    const message = await prisma.message.findUnique({
+      where: {
+        id: messageId
+      }
+    });
+
+    if (!message) {
+      throw new AppError("Failed to get message");
+    }
+
+    return { message, success: true };
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong");
+  }
+}
+
+export async function deleteMessage(_prevState: null, messageId: string) {
   const session = await auth();
   if (!session?.user) {
     throw new AppError(`${LOGGED_IN_MSG} to delete message.`);
@@ -92,10 +121,10 @@ export async function deleteMessage(
     });
 
     if (!message) {
-      throw new AppError("Failed to delete bookmark");
+      throw new AppError("Failed to delete message");
     }
 
-    updateTag(`messages-${conversationId}`);
+    updateTag(`message-${messageId}`);
 
     return { success: true };
   } catch (error) {
@@ -107,9 +136,8 @@ export async function deleteMessage(
   }
 }
 
-
 /* 
-Check the list in the ui the both users are just communicating for the first time,
-if so, create a conversation, use the conversation id derived, to create a message
+>> Add later
+1. Check the list in the ui the both users are just communicating for the first time,
+   if so, create a conversation, use the conversation id derived, to create a message
 */
-

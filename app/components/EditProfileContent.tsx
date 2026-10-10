@@ -27,8 +27,6 @@ const fieldInit = {
   coverImg: "/hero_page_image.jpg"
 };
 
-// when data from db comes, update initialData and field
-
 const initialData = {
   name: "",
   bio: "",

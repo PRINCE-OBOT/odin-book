@@ -9,6 +9,7 @@ import { notifications } from "./notifications/page";
 import { useSearchParams } from "next/navigation";
 import { getProfile } from "./lib/actions/profile";
 import { getConversation, getConversations } from "./lib/actions/conversation.";
+import { getMessage, getMessages } from "./lib/actions/message";
 
 /* 
 Rules:
@@ -479,7 +480,7 @@ export function queryChats() {
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(chats);
-        }, 3000);
+        }, 100);
       });
     }
   });
@@ -501,12 +502,14 @@ export function queryConversation({
       // if (!response.success) {
       //   throw new Error(response.error?.message, response.error);
       // }
+      // queryKeys.currentConversation.set(conversationId);
       // return response.conversation;
 
       return new Promise((res, rej) => {
         setTimeout(() => {
+          queryKeys.currentConversation.set(conversationId);
           res(chats[0]);
-        }, 3000);
+        }, 5000);
       });
     },
 
@@ -514,6 +517,39 @@ export function queryConversation({
       const chats = queryClient.getQueryData(queryKeys.chats);
 
       return chats?.find((chat) => chat.conversationId === conversationId);
+    }
+  });
+}
+
+export function queryMessage({ messageId }: { messageId: string }) {
+  const queryClient = useQueryClient();
+
+  return useQuery({
+    queryKey: queryKeys.message(messageId),
+
+    queryFn: async () => {
+      // const response = await getMessage(null, messageId);
+
+      // if (!response.success) {
+      //   throw new Error(response.error?.message, response.error);
+      // }
+      // return response.message;
+
+      return new Promise((res, rej) => {
+        setTimeout(() => {
+          res(chats[0].conversation.messages[0]);
+        }, 3000);
+      });
+    },
+
+    placeholderData: () => {
+      const conversationObj = queryClient.getQueryData(
+        queryKeys.currentConversation.get()
+      );
+
+      return conversationObj?.conversation?.messages?.find(
+        (message) => message.id === messageId
+      );
     }
   });
 }

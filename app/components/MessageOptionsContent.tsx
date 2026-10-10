@@ -1,0 +1,54 @@
+"use client";
+
+import { Camera, Delete, LucideIcon, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence } from "motion/react";
+import { queryMessage } from "../hooks-server";
+import { useMessageMutation } from "../query-mutations/message-mutation";
+
+export function MessageOptionsContent({ messageId }) {
+  const messageMutation = useMessageMutation({ messageId });
+  const { data } = queryMessage({ messageId });
+
+  const router = useRouter();
+
+  if (!data) return;
+
+  const isUserMe = !data.senderId ? true : data.senderId === "user-id";
+
+  const msgBg = {
+    true: " bg-pri self-end",
+    false: "bg-gray-800 self-start"
+  };
+
+  const msgAlign = {
+    true: "self-end",
+    false: "self-start"
+  };
+
+  function handleDeleteMessage() {
+    messageMutation.mutate({ action: "delete" });
+    router.back();
+  }
+
+  return (
+    <div className="absolute bottom-60 left-0 right-0 flex flex-col">
+      <div className={`${msgAlign[`${isUserMe}`]} flex flex-col gap-y-2`}>
+        <div
+          className={`${msgBg[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs flex-1`}
+        >
+          {data.content}
+        </div>
+
+        <div className="flex-1 bg-gray-700 rounded-lg p-2">
+          <div
+            onClick={handleDeleteMessage}
+            className="flex justify-between text-red-500 font-bold"
+          >
+            Delete for all <Delete />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

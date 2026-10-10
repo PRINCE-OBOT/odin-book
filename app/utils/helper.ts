@@ -7,6 +7,20 @@ export const LOGGED_IN_MSG = "You must be logged in";
 export type PostsQueryProps = "forYou" | "following" | "my-posts";
 export type RecentPostsQueryProps = "forYou" | "following" | "my-posts";
 
+function CurrentConversation() {
+  let conversationId = "";
+
+  const set = (id: string): void => {
+    conversationId = id;
+  };
+
+  const get = (): string[] => ["chats", conversationId];
+
+  return { set, get };
+}
+
+const currentConversation = CurrentConversation();
+
 export const queryKeys = {
   forYou: ["forYou"] as "forYou"[],
   following: ["following"] as "following"[],
@@ -14,7 +28,9 @@ export const queryKeys = {
 
   postDetails: (postId: string) => [postId],
   commentDetails: (commentId: string) => [commentId],
+  currentConversation,
   conversation: (conversationId: string) => ["chats", conversationId],
+  message: (messageId: string) => ["conversation", messageId],
 
   profile: (username: string) => [username],
 
@@ -56,7 +72,6 @@ export const getCurrentPage = ({ homePage }: { homePage?: string }) => {
     "/notifications": pathname.slice(1)
   }[pathname];
 };
-
 
 export function trim(text: string, MAX_TEXT_LEN: number) {
   let trimText = text.slice(0, MAX_TEXT_LEN);
