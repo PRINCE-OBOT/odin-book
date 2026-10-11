@@ -6,7 +6,7 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 
-export type FollowState = {};
+export type MessageState = { success: boolean; error: AppError };
 
 interface DataProps {
   id: string;
@@ -18,7 +18,7 @@ interface DataProps {
 export async function createMessage(
   _prevState: null,
   data: DataProps
-): Promise<FollowState> {
+): Promise<MessageState> {
   const session = await auth();
   if (!session?.user) {
     throw new AppError(`${LOGGED_IN_MSG} to create message.`);

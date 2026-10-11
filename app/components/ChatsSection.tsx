@@ -5,20 +5,42 @@ import { Pathname, ProfileImg } from "./Ui";
 import { MessageCirclePlus } from "lucide-react";
 import { queryChats } from "../hooks-server";
 import { trim } from "../utils/helper";
+import { useRouter } from "next/navigation";
+import React, { useRef } from "react";
+import { useLongPress } from "use-long-press";
 
 function ChatCard({ chat }) {
+  const router = useRouter();
+  const chatCardRef = useRef<HTMLAnchorElement | null>(null);
+
+  const bindHandleDisplayOptions = useLongPress(() => {
+    const chatCardY = chatCardRef.current?.getBoundingClientRect()
+
+    router.push(
+      `/chats/options/${chat.conversationId}?chatCardY=${chatCardY?.bottom}`
+    );
+  });
+
   const conversation = chat.conversation;
   const [message] = conversation.messages.slice(-1);
   const [user] = conversation.participants[0].user;
 
+
   return (
-    <Link href={`/chats/${chat.conversationId}`} className="flex gap-x-2 items-center">
+    <Link
+      ref={chatCardRef}
+      {...bindHandleDisplayOptions()}
+      href={`/chats/${chat.conversationId}`}
+      className="flex gap-x-2 items-center"
+    >
       <div>
         <ProfileImg profileImgUrl={user.profileImgUrl} />
       </div>
       <div className="flex-1">
         <div>{user.name}</div>
-        <div className="text-faint text-nowrap overflow-x-hidden text-ellipsis">{trim(message.content, 70)}</div>
+        <div className="text-faint text-nowrap overflow-x-hidden text-ellipsis">
+          {trim(message.content, 70)}
+        </div>
       </div>
       <div className="text-faint">{`${message.createdAt}`.slice(-2)}</div>
     </Link>
@@ -56,7 +78,11 @@ function ChatHeader() {
   );
 }
 
-export function ChatsSection() {
+export function ChatsSection({
+  conversationOptions
+}: {
+  conversationOptions: React.ReactNode;
+}) {
   const { data } = queryChats();
 
   return (
@@ -64,6 +90,7 @@ export function ChatsSection() {
       <ChatHeader />
       <SearchBar />
       <ChatList data={data} />
+      {conversationOptions}
     </div>
   );
 }

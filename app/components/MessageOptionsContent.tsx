@@ -26,13 +26,17 @@ export function MessageOptionsContent({ messageId }) {
     false: "self-start"
   };
 
-  function handleDeleteMessage() {
+  function handleDeleteMessage(e) {
+    e.stopPropagation();
     messageMutation.mutate({ action: "delete" });
     router.back();
   }
 
   return (
-    <div className="absolute bottom-60 left-0 right-0 flex flex-col">
+    <div
+      onClick={() => router.back()}
+      className="absolute bottom-60 left-0 right-0 flex flex-col"
+    >
       <div className={`${msgAlign[`${isUserMe}`]} flex flex-col gap-y-2`}>
         <div
           className={`${msgBg[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs flex-1`}

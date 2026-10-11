@@ -46,6 +46,7 @@ function TypeMessageSection({ data, setMessage, conversationMutation }) {
     const message = {
       id: crypto.randomUUID(),
       content: value.message,
+      sendId: 'user-id',
       notSent: true,
       conversationId
     };
@@ -137,13 +138,6 @@ function MessageCard({ message, data }) {
   );
 }
 
-/* 
-click on card
-open a modal
-passing the id through the href
-get the card content from the hook message and display
-when you delete it occur base on the message acted upon
-*/
 
 function MessageList({ data }) {
   const messageListRef = useRef<HTMLDivElement | null>(null);

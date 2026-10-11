@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
-import { Comment, Post } from "../utils/type";
-import { createRepost, undoRepost } from "../lib/actions/repost";
-import { undoBookmark } from "../lib/actions/bookmark";
+import { deleteMessage } from "../lib/actions/message";
 
 // use this part to control the like and unlike of post
 export function useMessageMutation({ messageId }: { messageId: string }) {
@@ -10,23 +8,12 @@ export function useMessageMutation({ messageId }: { messageId: string }) {
 
   return useMutation({
     mutationFn: async ({ action }) => {
-      // const posts = queryClient.getQueryData<Post[]>(queryKeys.currentPost);
-      // if (!posts) return;
-      // const post = posts.find((post) => post.id === postId);
-      // if (!post) return;
-      // if (post.bookmarks.length > 0) {
-      //   const response = await undoBookmark(null, postId);
-      //   if (!response.success) {
-      //     throw new Error(response.error?.message, response.error);
-      //   }
-      //   return response;
-      // } else {
-      //   const response = await createRepost(null, postId);
-      //   if (!response.success) {
-      //     throw new Error(response?.error?.message, response.error);
-      //   }
-      //   return response;
-      // }
+      if (action === "delete") {
+        const response = await deleteMessage(null, messageId);
+        if (!response.success) {
+          throw new Error(response.error?.message, response.error);
+        }
+      }
     },
 
     onMutate: async ({ action }: { action: string }) => {
