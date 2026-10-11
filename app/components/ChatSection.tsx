@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { socket } from "../lib/socket-io-client";
 import { useConversationMutation } from "../query-mutations/conversation-mutation";
 import { useReceivedConversationMutation } from "../query-mutations/received-conversation-mutation";
+import { useLongPress } from "use-long-press";
 
 function getParticipant(data) {
   return data.conversation.participants[0].user[0];
@@ -46,7 +47,7 @@ function TypeMessageSection({ data, setMessage, conversationMutation }) {
     const message = {
       id: crypto.randomUUID(),
       content: value.message,
-      sendId: 'user-id',
+      sendId: "user-id",
       notSent: true,
       conversationId
     };
@@ -118,15 +119,15 @@ function MessageCard({ message, data }) {
     false: "bg-gray-800 self-start"
   };
 
-  function handleDisplayOptions() {
+  const handleDisplayOptions = useLongPress(() => {
     router.push(`/chats/${data.conversationId}/options/${message.id}`);
-  }
+  });
 
   return (
     <div className="flex flex-col">
       <div className="self-center">{`${message.createdAt}`}</div>
       <div
-        onClick={handleDisplayOptions}
+        {...handleDisplayOptions()}
         className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs`}
       >
         {message.content}
@@ -137,7 +138,6 @@ function MessageCard({ message, data }) {
     </div>
   );
 }
-
 
 function MessageList({ data }) {
   const messageListRef = useRef<HTMLDivElement | null>(null);
