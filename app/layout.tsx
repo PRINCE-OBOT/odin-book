@@ -21,7 +21,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-  editProfile
+  editProfile,
+  comingSoon
 }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`antialiased flex h-dvh justify-center`}>
@@ -30,6 +31,7 @@ export default function RootLayout({
           <RootContent>
             {children}
             {editProfile}
+            {comingSoon}
           </RootContent>
         </Suspense>
       </body>

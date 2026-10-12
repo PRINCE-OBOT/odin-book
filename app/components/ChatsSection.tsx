@@ -9,12 +9,11 @@ import { useRouter } from "next/navigation";
 import React, { useRef } from "react";
 import { useLongPress } from "use-long-press";
 
-function ChatCard({ chat }) {
-  const router = useRouter();
+function ChatCard({ chat, router }) {
   const chatCardRef = useRef<HTMLAnchorElement | null>(null);
 
   const bindHandleDisplayOptions = useLongPress(() => {
-    const chatCardY = chatCardRef.current?.getBoundingClientRect()
+    const chatCardY = chatCardRef.current?.getBoundingClientRect();
 
     router.push(
       `/chats/options/${chat.conversationId}?chatCardY=${chatCardY?.bottom}`
@@ -24,7 +23,6 @@ function ChatCard({ chat }) {
   const conversation = chat.conversation;
   const [message] = conversation.messages.slice(-1);
   const [user] = conversation.participants[0].user;
-
 
   return (
     <Link
@@ -47,33 +45,42 @@ function ChatCard({ chat }) {
   );
 }
 
-function ChatList({ data }) {
+function ChatList({ data, router }) {
   if (!data) return <div>Chat skeleton</div>;
 
   return (
     <div className="flex flex-col gap-y-4">
       {data.map((chat) => (
-        <ChatCard key={chat.conversationId} chat={chat} />
+        <ChatCard key={chat.conversationId} chat={chat} router={router} />
       ))}
     </div>
   );
 }
 
-function SearchBar() {
+function SearchBar({ router }) {
+  function handleClick() {
+    router.push("/coming-soon");
+  }
+
   return (
     <input
       type="text"
       placeholder={`Search`}
+      onClick={handleClick}
       className="h-13 bg-white-trans border-0 rounded-2xl pl-5 focus:outline-none"
     />
   );
 }
 
-function ChatHeader() {
+function ChatHeader({ router }) {
+  function handleClick(){
+    router.push('/coming-soon')
+  }
+  
   return (
     <div className="flex-1 max-h-fit grid grid-cols-[1fr_max-content] items-center pl-10 gap-y-4">
       <Pathname name="Chats" />
-      <MessageCirclePlus size={20} />
+      <MessageCirclePlus size={20} onClick={handleClick} />
     </div>
   );
 }
@@ -84,12 +91,13 @@ export function ChatsSection({
   conversationOptions: React.ReactNode;
 }) {
   const { data } = queryChats();
+  const router = useRouter();
 
   return (
     <div className="flex-1 pt-5 flex flex-col gap-y-4">
-      <ChatHeader />
-      <SearchBar />
-      <ChatList data={data} />
+      <ChatHeader router={router} />
+      <SearchBar router={router} />
+      <ChatList data={data} router={router} />
       {conversationOptions}
     </div>
   );
