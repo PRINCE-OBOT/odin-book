@@ -11,7 +11,6 @@ export async function createUser({
   username,
   password
 }: Omit<SignupInput, "confirmPassword">) {
-  
   const existing = await prisma.user.findFirst({
     where: { OR: [{ username, email }] }
   });
@@ -27,7 +26,7 @@ export async function createUser({
       ...(id && { id }),
       email,
       name,
-      username,
+      username: `@${username}`,
       passwordHash
     }
   });
