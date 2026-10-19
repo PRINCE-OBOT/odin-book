@@ -128,7 +128,7 @@ function MessageCard({ message, data }) {
       <div className="self-center">{`${message.createdAt}`}</div>
       <div
         {...handleDisplayOptions()}
-        className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs`}
+        className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-65`}
       >
         {message.content}
         <div className="absolute -bottom-4 right-0 text-xs text-faint">
@@ -157,9 +157,11 @@ function MessageList({ data }) {
     >
       <ParticipantDetails data={data} />
 
-      {messages.map((message) => (
-        <MessageCard message={message} data={data} key={message.id} />
-      ))}
+      <div className="flex-auto flex flex-col gap-y-4">
+        {messages.map((message) => (
+          <MessageCard message={message} data={data} key={message.id} />
+        ))}
+      </div>
     </div>
   );
 }

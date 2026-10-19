@@ -107,7 +107,13 @@ const profileData = {
   image: null,
   posts: [{ post: "one" }],
   followers: [],
-  _count: { followers: 0, followings: 1 }
+  _count: { followers: 0, followings: 1 },
+  conversationParticipants: [
+    { 
+      userId: "user-id-two",
+      conversationId: "cmv5xttsa00009cvnt6mxviua"
+    }
+  ]
 };
 
 export function queryProfile(username: string, { notificationId, postId }) {

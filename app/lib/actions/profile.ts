@@ -16,6 +16,7 @@ export async function getProfile(_prevState: null, username: string) {
   }
 
   const userId = session.user.id as string;
+  const myUsername = session.user.username;
 
   cacheTag(`profile-${userId}`);
 
@@ -33,6 +34,20 @@ export async function getProfile(_prevState: null, username: string) {
           where: { followingId: userId },
           select: { id: true }
         },
+
+        conversationParticipants: {
+          where: {
+            conversation: {
+              participants: {
+                some: {
+                  user: {
+                    username: myUsername
+                  }
+                }
+              }
+            }
+          }
+        },
         posts: true
       }
     });
@@ -47,7 +62,7 @@ export async function getProfile(_prevState: null, username: string) {
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong while getting user profile");
+    throw new Error(`Something went wrong while getting user profile ${error}`);
   }
 }
 

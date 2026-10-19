@@ -1,14 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Bell,
-  Home,
-  MessageCircle,
-  MessageCirclePlus,
-  Search,
-  SearchIcon
-} from "lucide-react";
+import { Bell, Home, MessageCircle, Search } from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
@@ -21,8 +14,7 @@ import QueryProvider from "./QueryProvider";
 import { ScrollHistory } from "../utils/type";
 import { local, odinBook } from "../utils/helper";
 
-  const queryClient = new QueryClient();
-
+const queryClient = new QueryClient();
 
 const postActionButtonSize = 30;
 
@@ -135,7 +127,7 @@ function FooterContent() {
             <Home size={postActionButtonSize} />
           </Link>
 
-          <Link href="/">
+          <Link href="/coming-soon">
             <Search size={postActionButtonSize} />
           </Link>
 
@@ -183,7 +175,6 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
 );
 
 export function RootContent({ children }: RootContentProps) {
-
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
   const homePage = (["forYou", "following"] as ScrollHistory[])[activeTab];

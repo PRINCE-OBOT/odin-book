@@ -53,6 +53,7 @@ export const notifications: props[] = [
       authorId: "user-id",
       createdAt: new Date("2026-09-25T14:07:39.082Z"),
       author: {
+        id: 'user-id',
         name: "Samuel",
         username: "@samok",
         profileImgUrl: "/hero_page_image.jpg",
@@ -97,7 +98,13 @@ export const notifications: props[] = [
       image: null,
       posts: [{ post: "one" }],
       followers: [],
-      _count: { followers: 0, followings: 1 }
+      _count: { followers: 0, followings: 1 },
+      conversationParticipants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuagmk40000bqvnjga5uw0r"
+        }
+      ]
     },
     to: {
       id: "user-id",
@@ -114,7 +121,13 @@ export const notifications: props[] = [
       image: null,
       followers: [],
       _count: { followers: 0, followings: 1 },
-      posts: [{ post: "one" }]
+      posts: [{ post: "one" }],
+      conversationParticipants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuagmk40000bqvnjga5uw0r"
+        }
+      ]
     }
   },
   {
@@ -162,7 +175,13 @@ export const notifications: props[] = [
         "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
       createdAt: new Date("2026-09-25T14:07:39.195Z"),
       emailVerified: null,
-      image: null
+      image: null,
+      conversationParticipants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuagmk40000bqvnjga5uw0r"
+        }
+      ]
     },
     to: {
       id: "user-id",
@@ -176,7 +195,13 @@ export const notifications: props[] = [
         "$2b$10$koqdkDgGAMlH.bq2DfTlcuB7NpILdHkTK5lsOdgjTZWAtOElBjbUS",
       createdAt: new Date("2026-09-25T14:07:38.893Z"),
       emailVerified: null,
-      image: null
+      image: null,
+      conversationParticipants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuagmk40000bqvnjga5uw0r"
+        }
+      ]
     }
   },
   {
@@ -205,7 +230,13 @@ export const notifications: props[] = [
       image: null,
       posts: [{ post: "one" }],
       followers: [],
-      _count: { followers: 0, followings: 1 }
+      _count: { followers: 0, followings: 1 },
+      conversationParticipants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuagmk40000bqvnjga5uw0r"
+        }
+      ]
     },
     to: {
       id: "user-id",
@@ -219,7 +250,13 @@ export const notifications: props[] = [
         "$2b$10$koqdkDgGAMlH.bq2DfTlcuB7NpILdHkTK5lsOdgjTZWAtOElBjbUS",
       createdAt: new Date("2026-09-25T14:07:38.893Z"),
       emailVerified: null,
-      image: null
+      image: null,
+      conversationParticipants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuagmk40000bqvnjga5uw0r"
+        }
+      ]
     }
   },
   {
@@ -283,7 +320,13 @@ export const notifications: props[] = [
         "$2b$10$Jsov/CBYppuXEX1lfp8M6.39bf.wgBmNLJbu.d5klrdGvvudAuQ3y",
       createdAt: new Date("2026-09-25T14:24:27.175Z"),
       emailVerified: null,
-      image: null
+      image: null,
+      conversationParticipants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuagmk40000bqvnjga5uw0r"
+        }
+      ]
     },
     to: {
       id: "user-id-two",
@@ -297,7 +340,13 @@ export const notifications: props[] = [
         "$2b$10$RATHCmkI6RDCWkwwE0or5.ksosy.RlNC/sVZ6klRYU8Dzv.in33Q2",
       createdAt: new Date("2026-09-25T14:24:27.472Z"),
       emailVerified: null,
-      image: null
+      image: null,
+      conversationParticipants: [
+        {
+          userId: "user-id-two",
+          conversationId: "cmuuagmk40000bqvnjga5uw0r"
+        }
+      ]
     }
   }
 ];

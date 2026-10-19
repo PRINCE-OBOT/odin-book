@@ -1,7 +1,7 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { ButtonCarousel } from "../components/Ui";
 import { PostsCarousel } from "../components/PostsCarousel";
 import {
@@ -18,6 +18,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AuthorProps } from "../utils/type";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
 import { queryKeys } from "../utils/helper";
+import { createConversation } from "../lib/actions/conversation.";
 
 const buttonCarouselData = [
   {
@@ -52,8 +53,10 @@ function Follow({ count, text }: FollowProps) {
   );
 }
 
-function ProfileHeader({ data }: { data: AuthorProps }) {
-  const router = useRouter();
+function ProfileHeader({ data, router }: { data: AuthorProps }) {
+  function handleClick() {
+    router.push("/coming-soon");
+  }
 
   return (
     <div className="pt-2 grid grid-cols-[max-content_1fr_max-content] items-center flex-1">
@@ -67,7 +70,7 @@ function ProfileHeader({ data }: { data: AuthorProps }) {
         <div className="text-faint">{data.posts.length} posts</div>
       </div>
       <div className="pr-2">
-        <Search />
+        <Search onClick={handleClick} />
       </div>
     </div>
   );
@@ -130,17 +133,44 @@ function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
 function MessageAndFollow({
   data,
   isUserMe,
-  handleMutation
+  handleMutation,
+  router
 }: {
   data: AuthorProps;
   isUserMe: boolean;
 }) {
+
   const followQueryKeys = { postsQueryKey: queryKeys.previousPosts };
+
+  const [conversationState, conversationAction, conversationPending] =
+    useActionState(createConversation, null);
+
+  function handleNavigateToConversation() {
+    const conversationParticipants = data.conversationParticipants;
+
+    if (conversationParticipants.length > 0) {
+      router.push(`/chats/${conversationParticipants[0].conversationId}`);
+    } else {
+      startTransition(() =>
+        conversationAction([{ userId: data.id }, { userId: "[put my own id here - Auth().user.id]" }])
+      );
+    }
+  }
+
+  if (conversationState?.success) {
+    const conversationId = conversationState.conversation?.id;
+
+    router.push(`/chats/${conversationId}`);
+  }
+
   return (
     <>
       {!isUserMe && (
         <div className="flex items-center gap-x-2 max-w-[340px] flex-wrap">
-          <button className="flex-1 bg-black text-white px-4 py-2 font-bold rounded-3xl border-1 border-white">
+          <button
+            onClick={handleNavigateToConversation}
+            className="flex-1 bg-black text-white px-4 py-2 font-bold rounded-3xl border-1 border-white"
+          >
             Message
           </button>
           <FollowButton
@@ -186,6 +216,8 @@ export function ProfilePageContent({
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
   const [activeTab, setActiveTab] = useState(0);
 
+  const router = useRouter();
+
   const followMutation = useFollowMutation({
     notificationId,
     username,
@@ -213,7 +245,7 @@ export function ProfilePageContent({
 
   return (
     <div className="flex flex-col gap-y-3">
-      <ProfileHeader data={data} />
+      <ProfileHeader data={data} router={router} />
       <div>
         <ProfileAndCoverImg data={data} isUserMe={isUserMe} />
 
@@ -223,6 +255,7 @@ export function ProfilePageContent({
           data={data}
           isUserMe={isUserMe}
           handleMutation={followMutation}
+          router={router}
         />
       </div>
 

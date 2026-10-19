@@ -14,7 +14,13 @@ export const authorObj = {
   image: null,
   posts: [{ post: "one" }],
   followers: [],
-  _count: { followers: 0, followings: 1 }
+  _count: { followers: 0, followings: 1 },
+  conversationParticipants: [
+    {
+      userId: "user-id-two",
+      conversationId: "cmuuagmk40000bqvnjga5uw0r"
+    }
+  ]
 };
 
 export const obj = {
@@ -48,7 +54,13 @@ export const obj = {
           "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
         createdAt: new Date("2026-09-27T00:51:11.391Z"),
         emailVerified: null,
-        image: null
+        image: null,
+        conversationParticipants: [
+          {
+            userId: "user-id-two",
+            conversationId: "cmuuagmk40000bqvnjga5uw0r"
+          }
+        ]
       }
     },
     {
@@ -73,7 +85,13 @@ export const obj = {
           "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
         createdAt: new Date("2026-09-27T00:51:11.391Z"),
         emailVerified: null,
-        image: null
+        image: null,
+        conversationParticipants: [
+          {
+            userId: "user-id-two",
+            conversationId: "cmuuagmk40000bqvnjga5uw0r"
+          }
+        ]
       }
     },
     {
@@ -98,7 +116,13 @@ export const obj = {
           "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
         createdAt: new Date("2026-09-27T00:51:11.391Z"),
         emailVerified: null,
-        image: null
+        image: null,
+        conversationParticipants: [
+          {
+            userId: "user-id-two",
+            conversationId: "cmuuagmk40000bqvnjga5uw0r"
+          }
+        ]
       }
     },
     {
@@ -126,7 +150,13 @@ export const obj = {
         image: null,
         posts: [{ post: "one" }],
         followers: [],
-        _count: { followers: 0, followings: 1 }
+        _count: { followers: 0, followings: 1 },
+        conversationParticipants: [
+          {
+            userId: "user-id-two",
+            conversationId: "cmuuagmk40000bqvnjga5uw0r"
+          }
+        ]
       }
     }
   ],
@@ -159,7 +189,13 @@ export const obj2 = {
     image: null,
     posts: [{ post: "one" }],
     followers: [],
-    _count: { followers: 0, followings: 1 }
+    _count: { followers: 0, followings: 1 },
+    conversationParticipants: [
+      {
+        userId: "user-id-two",
+        conversationId: "cmuuagmk40000bqvnjga5uw0r"
+      }
+    ]
   },
   createdAt: new Date(),
   authorId: "",
@@ -188,7 +224,13 @@ export const obj2 = {
           "$2b$10$3LROeGpYhZCBzovjOE7Ybeb8LyvaOoZX.n6SZV6pgVjXVvebpGwoO",
         createdAt: new Date("2026-09-27T00:51:11.391Z"),
         emailVerified: null,
-        image: null
+        image: null,
+        conversationParticipants: [
+          {
+            userId: "user-id-two",
+            conversationId: "cmuuagmk40000bqvnjga5uw0r"
+          }
+        ]
       }
     }
   ],

@@ -6,14 +6,18 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 
-export type ConversationState = {};
+export type ConversationState = {
+  success: boolean;
+  error?: AppError;
+  conversation?: { id: string };
+};
 
 interface UserId {
   userId: string;
 }
 
 export async function createConversation(
-  _prevState: null,
+  _prevState: ConversationState | null,
   userIds: UserId[]
 ): Promise<ConversationState> {
   const session = await auth();
@@ -74,6 +78,7 @@ export async function getConversations(_prevState: null) {
                   userId
                 }
               },
+
               include: {
                 user: {
                   select: {
@@ -94,7 +99,7 @@ export async function getConversations(_prevState: null) {
               orderBy: {
                 createdAt: "desc"
               },
-              take: 1
+              take: 10
             }
           }
         }

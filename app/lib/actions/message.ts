@@ -6,10 +6,14 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 
-export type MessageState = { success: boolean; error: AppError };
+export type MessageState = {
+  success: boolean;
+  error?: AppError;
+  message?: { id: string };
+};
 
 interface DataProps {
-  id: string;
+  id?: string;
   conversationId: string;
   content: string;
   senderId: string;
@@ -43,7 +47,7 @@ export async function createMessage(
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong");
+    throw new Error(`Something went wrong ${error}`);
   }
 }
 
@@ -140,4 +144,6 @@ export async function deleteMessage(_prevState: null, messageId: string) {
 >> Add later
 1. Check the list in the ui the both users are just communicating for the first time,
    if so, create a conversation, use the conversation id derived, to create a message
+
+   check if the link contain conversation id, if not create one and push to it
 */
