@@ -13,6 +13,7 @@ import { QueryClient } from "@tanstack/react-query";
 import QueryProvider from "./QueryProvider";
 import { ScrollHistory } from "../utils/type";
 import { local, odinBook } from "../utils/helper";
+import { HomeSidebar, useSidebar } from "./HomeSidebar";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,16 @@ function isShowHeader(pathname: string): boolean {
   );
 }
 
+function ProfileTrigger() {
+  const { openSidebar } = useSidebar();
+
+  return (
+    <button onClick={openSidebar}>
+      <ProfileImg profileImgUrl="/hero_page_image.jpg" />
+    </button>
+  );
+}
+
 function HeaderContent({
   emblaApi,
   activeTab
@@ -68,9 +79,7 @@ function HeaderContent({
         >
           <div className="flex flex-col gap-y-6">
             <div className="flex justify-between gap-y-6 ">
-              {!pathname.match(/chats.*/) && (
-                <ProfileImg profileImgUrl="/hero_page_image.jpg" />
-              )}
+              {!pathname.match(/chats.*/) && <ProfileTrigger />}
 
               {pathname === "/notifications" ? (
                 <Pathname name="Notifications" />
@@ -174,6 +183,10 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
   null
 );
 
+function HomeSidebarContent() {
+  return <div>Home side bar content</div>;
+}
+
 export function RootContent({ children }: RootContentProps) {
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
@@ -197,31 +210,36 @@ export function RootContent({ children }: RootContentProps) {
   return (
     <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef }}>
       <QueryProvider>
-        <AnimatePresence>
-          {show && (
-            <Suspense>
-              <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
-            </Suspense>
-          )}
-        </AnimatePresence>
+        <HomeSidebar
+          activeTab={activeTab}
+          sidebarContent={<HomeSidebarContent />}
+        >
+          <AnimatePresence>
+            {show && (
+              <Suspense>
+                <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
+              </Suspense>
+            )}
+          </AnimatePresence>
 
-        {children}
+          {children}
 
-        <AnimatePresence>
-          {show && (
-            <Suspense>
-              <ComposePostButton />
-            </Suspense>
-          )}
-        </AnimatePresence>
+          <AnimatePresence>
+            {show && (
+              <Suspense>
+                <ComposePostButton />
+              </Suspense>
+            )}
+          </AnimatePresence>
 
-        <AnimatePresence>
-          {show && (
-            <Suspense>
-              <FooterContent />
-            </Suspense>
-          )}
-        </AnimatePresence>
+          <AnimatePresence>
+            {show && (
+              <Suspense>
+                <FooterContent />
+              </Suspense>
+            )}
+          </AnimatePresence>
+        </HomeSidebar>
       </QueryProvider>
     </HomeEmblaContext>
   );

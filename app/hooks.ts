@@ -35,7 +35,28 @@ export function useScrollDisplay({ homePage }: { homePage: string }) {
 }
 
 export function useEmbla(pathname?: string) {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: false,
+    watchDrag: (api, event) => {
+      const clientX =
+        "touches" in event
+          ? (event as TouchEvent).touches[0].clientX
+          : (event as MouseEvent).clientX;
+
+      // We need the current active tab.
+      // If your useEmbla already tracks activeTab, use it.
+      // Otherwise you can read it from the api:
+      const currentIndex = api.selectedScrollSnap(); // 0 = For you
+
+      // If we are on For you and the gesture starts near the left half of the screen,
+      // let the sidebar take it (so it feels natural)
+      if (currentIndex === 0 && clientX < window.innerWidth * 0.6) {
+        return false; // Embla ignores → sidebar handles it
+      }
+
+      return true; // normal Embla behaviours
+    }
+  });
   const [activeTab, setActiveTab] = useState(0);
 
   useEffect(() => {
