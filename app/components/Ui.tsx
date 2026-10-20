@@ -345,3 +345,13 @@ export function CloseBackdrop() {
     ></div>
   );
 }
+
+
+export function Follow({ count, text }: FollowProps) {
+  return (
+    <div className="flex gap-x-2">
+      <div className=" font-bold">{count}</div>
+      <div className="text-faint">{text}</div>
+    </div>
+  );
+}

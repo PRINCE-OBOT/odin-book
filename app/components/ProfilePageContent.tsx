@@ -2,7 +2,7 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { startTransition, useActionState, useEffect, useState } from "react";
-import { ButtonCarousel } from "../components/Ui";
+import { ButtonCarousel, Follow } from "../components/Ui";
 import { PostsCarousel } from "../components/PostsCarousel";
 import {
   ArrowLeft,
@@ -44,14 +44,7 @@ interface FollowProps {
   text: string;
 }
 
-function Follow({ count, text }: FollowProps) {
-  return (
-    <div className="flex gap-x-2">
-      <div className=" font-bold">{count}</div>
-      <div className="text-faint">{text}</div>
-    </div>
-  );
-}
+
 
 function ProfileHeader({ data, router }: { data: AuthorProps }) {
   function handleClick() {

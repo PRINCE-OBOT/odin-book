@@ -13,7 +13,8 @@ import { QueryClient } from "@tanstack/react-query";
 import QueryProvider from "./QueryProvider";
 import { ScrollHistory } from "../utils/type";
 import { local, odinBook } from "../utils/helper";
-import { HomeSidebar, useSidebar } from "./HomeSidebar";
+import { HomeSidebar, useSidebar } from "./useHomeSidebar";
+import { HomeSidebarContent } from "./HomeSidebarContent";
 
 const queryClient = new QueryClient();
 
@@ -183,10 +184,6 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
   null
 );
 
-function HomeSidebarContent() {
-  return <div>Home side bar content</div>;
-}
-
 export function RootContent({ children }: RootContentProps) {
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
@@ -212,7 +209,7 @@ export function RootContent({ children }: RootContentProps) {
       <QueryProvider>
         <HomeSidebar
           activeTab={activeTab}
-          sidebarContent={<HomeSidebarContent />}
+          sidebarContent={<HomeSidebarContent username={"grace123"} />}
         >
           <AnimatePresence>
             {show && (

@@ -97,10 +97,10 @@ const profileData = {
   id: "user-id-two",
   username: "grace123",
   email: "grace@example.com",
-  name: "grace",
+  name: "Grace",
   bio: null,
   coverImgUrl: null,
-  profileImgUrl: null,
+  profileImgUrl: '/hero_page_image.jpg',
   passwordHash: "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
   createdAt: new Date("2026-09-25T14:07:39.195Z"),
   emailVerified: null,
@@ -134,7 +134,7 @@ export function queryProfile(username: string, { notificationId, postId }) {
           queryKeys.currentPosts = [...queryKeys.myPosts];
 
           res(profileData);
-        }, 10000);
+        }, 1000);
       });
     },
 
