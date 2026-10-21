@@ -67,6 +67,7 @@ export function HomeSidebar({
     const onPopState = () => {
       if (isOpenRef.current) closeSidebar();
     };
+    
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [closeSidebar]);

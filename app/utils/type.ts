@@ -52,6 +52,7 @@ export interface Repost {
 
 export interface Bookmark {
   id: string;
+  
 }
 
 export interface PostLike {

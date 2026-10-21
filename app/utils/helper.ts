@@ -25,6 +25,7 @@ export const queryKeys = {
   forYou: ["forYou"] as "forYou"[],
   following: ["following"] as "following"[],
   myPosts: ["my-posts"] as "my-posts"[],
+  bookmarks: ["bookmarks"] as "bookmarks"[],
 
   postDetails: (postId: string) => [postId],
   commentDetails: (commentId: string) => [commentId],
@@ -40,7 +41,7 @@ export const queryKeys = {
   previousPosts: [] as PostsQueryProps[],
   currentPosts: [] as PostsQueryProps[],
   currentPost: [] as string[],
-  currentComment: [] as string[]
+  currentComment: [] as string[],
 };
 
 export const odinBook = {

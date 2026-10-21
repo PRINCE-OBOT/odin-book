@@ -10,11 +10,13 @@ import { useSearchParams } from "next/navigation";
 import { getProfile } from "./lib/actions/profile";
 import { getConversation, getConversations } from "./lib/actions/conversation.";
 import { getMessage, getMessages } from "./lib/actions/message";
+import { getBookmarks } from "./lib/actions/bookmark";
+import { bookmarks } from "./query-mutations/bookmark-mutation";
 
 /* 
 Rules:
-1. Only change `queryKeys.previousPosts` to `[...queryKey.currentPost] amongst the posts sever custom hook
-e.g the above assignment should not be carried out inside queryPost, but in queryForYouPosts
+1.  Only change `queryKeys.previousPosts` to `[...queryKey.currentPost] amongst the post(s) server custom hook
+    e.g the above assignment should not be carried out inside queryPost, but in queryForYouPosts
 */
 
 export function queryForYouPosts() {
@@ -33,13 +35,15 @@ export function queryForYouPosts() {
       return new Promise((res, rej) => {
         setTimeout(() => {
           queryKeys.currentPosts = [...queryKeys.forYou];
+
           res([obj, obj2]);
-        }, 1000);
+        }, 100);
       });
     },
 
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
+
     }
   });
 }
@@ -93,6 +97,28 @@ export function queryPosts() {
   });
 }
 
+export function queryBookmarks() {
+  return useQuery({
+    queryKey: queryKeys.bookmarks,
+
+    queryFn: async () => {
+      // const response = await getBookmarks(null);
+      // if (!response.success) {
+      //   throw new Error(response.error?.message, response.error);
+      // }
+      // return response.bookmarks;
+      
+      return new Promise((res, rej) => {
+        setTimeout(() => {
+          res(bookmarks);
+          console.log("bookmarks", bookmarks);
+        }, 1000);
+      });
+    },
+    placeholderData: () => {}
+  });
+}
+
 const profileData = {
   id: "user-id-two",
   username: "grace123",
@@ -100,7 +126,7 @@ const profileData = {
   name: "Grace",
   bio: null,
   coverImgUrl: null,
-  profileImgUrl: '/hero_page_image.jpg',
+  profileImgUrl: "/hero_page_image.jpg",
   passwordHash: "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
   createdAt: new Date("2026-09-25T14:07:39.195Z"),
   emailVerified: null,
@@ -109,7 +135,7 @@ const profileData = {
   followers: [],
   _count: { followers: 0, followings: 1 },
   conversationParticipants: [
-    { 
+    {
       userId: "user-id-two",
       conversationId: "cmv5xttsa00009cvnt6mxviua"
     }
@@ -131,7 +157,7 @@ export function queryProfile(username: string, { notificationId, postId }) {
 
       return new Promise((res, rej) => {
         setTimeout(() => {
-          queryKeys.currentPosts = [...queryKeys.myPosts];
+          // queryKeys.currentPosts = [...queryKeys.myPosts];
 
           res(profileData);
         }, 1000);

@@ -6,12 +6,17 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 
-export type RepostState = {};
+export type BookmarkState = {
+  success: boolean;
+  error?: AppError;
+  bookmark?: { id: string };
+  bookmarks?: [{}];
+};
 
 export async function createBookmark(
   _prevState: null,
   postId: string
-): Promise<RepostState> {
+): Promise<BookmarkState> {
   const session = await auth();
   if (!session?.user) {
     throw new AppError(`${LOGGED_IN_MSG} to create a bookmark.`);

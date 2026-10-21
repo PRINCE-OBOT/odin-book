@@ -1,4 +1,5 @@
 import { HomeContent } from "./components/HomeContent";
+import { Post } from "./utils/type";
 
 export const authorObj = {
   id: "user-id-two",
@@ -23,7 +24,7 @@ export const authorObj = {
   ]
 };
 
-export const obj = {
+export const obj: Post = {
   id: "0",
   caption: `The rapid growth of cloud computing has transformed the way organizations store, manage, and secure their data\A company must carefully evaluate potential risks such as data breaches,`,
   author: authorObj,

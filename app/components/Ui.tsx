@@ -195,11 +195,17 @@ export function ProfileImg({ profileImgUrl }: ProfileImgProps) {
 interface PostActionButtonProps {
   children: React.ReactNode;
   onClick?: () => void;
+  buttonId: string;
 }
 
-export function PostActionButton({ children, onClick }: PostActionButtonProps) {
+export function PostActionButton({
+  buttonId,
+  children,
+  onClick
+}: PostActionButtonProps) {
   return (
     <button
+      data-testid={buttonId}
       onClick={() => onClick && onClick()}
       className="flex flex-1 items-center gap-x-1 text-post-action"
     >
@@ -277,8 +283,19 @@ export function InputUploader({ ref, name, onChange }: InputUploader) {
   );
 }
 
-export function Pathname({ name }: { name: string }) {
-  return <h1 className="font-bold text-lg">{name}</h1>;
+export function Pathname({
+  name,
+  ProfileTrigger
+}: {
+  name: string;
+  ProfileTrigger?: () => React.ReactNode;
+}) {
+  return (
+    <div className="flex-1 grid grid-cols-[max-content_1fr]">
+      {ProfileTrigger && <ProfileTrigger />}{" "}
+      <h1 className="font-bold text-lg self-center text-center">{name}</h1>
+    </div>
+  );
 }
 
 // Animation
@@ -345,7 +362,6 @@ export function CloseBackdrop() {
     ></div>
   );
 }
-
 
 export function Follow({ count, text }: FollowProps) {
   return (

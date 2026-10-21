@@ -19,7 +19,10 @@ import { useRouter } from "next/navigation";
 
 export function LikeButton({ handleMutation, iconSize, liked, data }) {
   return (
-    <PostActionButton onClick={() => handleMutation.mutate(data.id)}>
+    <PostActionButton
+      buttonId="toggle-like"
+      onClick={() => handleMutation.mutate(data.id)}
+    >
       <AnimateHeartSpring boolean={liked}>
         <Heart
           size={iconSize}
@@ -36,7 +39,10 @@ export function LikeButton({ handleMutation, iconSize, liked, data }) {
 
 function RepostButton({ handleMutation, iconSize, reposted, data }) {
   return (
-    <PostActionButton onClick={() => handleMutation.mutate()}>
+    <PostActionButton
+      buttonId="toggle-repost"
+      onClick={() => handleMutation.mutate()}
+    >
       <Repeat2
         size={iconSize}
         className={`${reposted ? "stroke-repost" : "fill-transparent"}`}
@@ -54,7 +60,7 @@ function CommentButton({ iconSize, data }) {
       href={`/compose/comment?postId=${data.id}`}
       className="flex-1 items-center"
     >
-      <PostActionButton>
+      <PostActionButton buttonId="comment" >
         <MessageCircle size={iconSize} />
         <div>{data._count.comments}</div>
       </PostActionButton>
@@ -64,7 +70,7 @@ function CommentButton({ iconSize, data }) {
 
 function BookmarkButton({ handleMutation, iconSize, bookmarked, data }) {
   return (
-    <PostActionButton onClick={() => handleMutation.mutate()}>
+    <PostActionButton buttonId="toggle-bookmark" onClick={() => handleMutation.mutate(data.id)}>
       <Bookmark
         size={iconSize}
         className={`${bookmarked ? "stroke-pri fill-pri" : "fill-none"}`}

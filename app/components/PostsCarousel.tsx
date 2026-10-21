@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 
 interface PostCardProps {
   post: Post;
-  page: "forYou" | "following";
+  page?: "forYou" | "following";
 }
 
 function PostCardHeader({ post }) {
@@ -64,15 +64,14 @@ function PostCardProfile({ post, router }) {
   );
 }
 
-function PostCard({ post }: PostCardProps) {
+export function PostCard({ post }: PostCardProps) {
   const router = useRouter();
 
-  if (!post) return;
-
-  // Level 1
   const postLikeMutation = usePostLikeMutation(post?.id);
   const repostMutation = useRepostMutation(post?.id);
-  const bookmarkMutation = useBookmarkMutation(post?.id);
+  const bookmarkMutation = useBookmarkMutation();
+
+  if (!post) return;
 
   return (
     <div className="flex flex-1 gap-x-2 p-2">
@@ -107,8 +106,8 @@ function PostList({ category, setIsPending }: PostListProps) {
 
   return (
     <div className="flex-1 flex flex-col gap-y-4">
-      {data?.map((post, index) => (
-        <PostCard key={index} post={post} />
+      {data?.map((post) => (
+        <PostCard key={post.id} post={post} />
       ))}
     </div>
   );

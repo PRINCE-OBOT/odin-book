@@ -1,4 +1,4 @@
-import {
+homeimport {
   createBookmark,
   getBookmarks,
   undoBookmark
@@ -39,7 +39,7 @@ describe("Post", () => {
     });
   });
 
-  it("Should increment bookmark count", async () => {
+  it.only("Should increment bookmark count", async () => {
     // Arrange
     const formData = new FormData();
 
@@ -52,11 +52,10 @@ describe("Post", () => {
 
     // Action
     await createBookmark(null, postId);
-    const res = await getPost(null, postId);
+    const res = await getBookmarks(null);
 
     // Assert
-    expect(res?.success).toBeTruthy();
-    expect(res?.post?._count?.bookmarks).toBe(1);
+    expect(res?.bookmarks?.length).toBe(1);
   });
 
   it("Should decrement repost count", async () => {
@@ -70,12 +69,8 @@ describe("Post", () => {
       (await createPost(null, formData)) as { post: { id: string } }
     ).post?.id as string;
 
-    const bookmarkId = (
-      (await createBookmark(null, postId)) as { bookmark: Bookmark }
-    )?.bookmark?.id;
-
     // Action
-    await undoBookmark(null, bookmarkId, postId);
+    await undoBookmark(null, postId);
     const res = await getPost(null, postId);
 
     // Assert

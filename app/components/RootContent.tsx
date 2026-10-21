@@ -1,14 +1,14 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { Bell, Home, MessageCircle, Search } from "lucide-react";
+import { ArrowLeft, Bell, Home, MessageCircle, Search } from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
 import { createContext, Suspense, useEffect, useState } from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { QueryClient } from "@tanstack/react-query";
 import QueryProvider from "./QueryProvider";
 import { ScrollHistory } from "../utils/type";
@@ -39,7 +39,7 @@ type HomeEmblaContextType = {
   emblaApi: UseEmblaCarouselType[1];
 };
 
-const pathnames = ["/notifications", "/chats", "/search", "/"];
+const pathnames = ["/notifications", "/chats", "/search", "/", "bookmark"];
 
 function isShowHeader(pathname: string): boolean {
   return (
@@ -60,12 +60,44 @@ function ProfileTrigger() {
   );
 }
 
+function H1({ text }: { text: string }) {
+  return <h1 className="font-bold text-lg self-center text-center">{text}</h1>;
+}
+
+function HeaderWrap({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex-1 grid grid-cols-[max-content_1fr] items-center">{children}</div>
+  );
+}
+
+function BookmarkHeader({ router }) {
+  return (
+    <HeaderWrap>
+      <div onClick={() => router.back()}>
+        <ArrowLeft />
+      </div>
+      <H1 text="Bookmark" />
+    </HeaderWrap>
+  );
+}
+
+function NotificationHeader() {
+  return (
+    <HeaderWrap>
+      <ProfileTrigger />
+      <H1 text="Notification" />
+    </HeaderWrap>
+  );
+}
+
 function HeaderContent({
   emblaApi,
   activeTab
 }: Omit<HomeEmblaContextType, "emblaRef">) {
   const pathname = usePathname();
   const show = isShowHeader(pathname);
+
+  const router = useRouter();
 
   return (
     <>
@@ -80,12 +112,14 @@ function HeaderContent({
         >
           <div className="flex flex-col gap-y-6">
             <div className="flex justify-between gap-y-6 ">
-              {!pathname.match(/chats.*/) && <ProfileTrigger />}
+              {pathname === "/" && <ProfileTrigger />}
 
               {pathname === "/notifications" ? (
-                <Pathname name="Notifications" />
+                <NotificationHeader />
               ) : pathname === "/search" ? (
                 <Pathname name="Search" />
+              ) : pathname === "/bookmark" ? (
+                <BookmarkHeader router={router} />
               ) : pathname === "/" ? (
                 <XLogo dim="flex-profile" />
               ) : (
