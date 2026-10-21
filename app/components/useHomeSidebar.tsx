@@ -10,8 +10,7 @@ import {
   ReactNode
 } from "react";
 
-const SIDEBAR_WIDTH = 288; // match your design
-const EDGE_ZONE = 40;
+const SIDEBAR_WIDTH = 300;
 
 type SidebarContextType = {
   isOpen: boolean;
@@ -67,8 +66,10 @@ export function HomeSidebar({
     const onPopState = () => {
       if (isOpenRef.current) closeSidebar();
     };
-    
-    window.addEventListener("popstate", onPopState);
+
+    window.addEventListener("popstate", (e) => {
+      if (!e.state.sidebar) onPopState();
+    });
     return () => window.removeEventListener("popstate", onPopState);
   }, [closeSidebar]);
 

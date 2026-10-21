@@ -1,10 +1,11 @@
 "use client";
 
-import { Bookmark, User } from "lucide-react";
+import { Bookmark, Moon, User } from "lucide-react";
 import { queryProfile } from "../hooks-server";
 import { Follow, ProfileImg } from "./Ui";
 import Link from "next/link";
 import { useSidebar } from "./useHomeSidebar";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 function SidebarHeaderContent({ data }) {
   return (
@@ -58,17 +59,66 @@ function List({ list, username }) {
 export function HomeSidebarContent({ username }: { username: string }) {
   const { data } = queryProfile(username, { notificationId: "", postId: "" });
 
+  const [isOpen, setIsOpen] = useState(false);
+  const isOpenRef = useRef(false);
+
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  const openSidebar = useCallback(() => {
+    if (isOpenRef.current) return;
+    setIsOpen(true);
+    window.history.pushState({ themeSetup: true }, "", window.location.href);
+  }, []);
+
+  const closeSidebar = useCallback(() => {
+    setIsOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (isOpenRef.current) closeSidebar();
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [closeSidebar]);
+
+  const handleClose = () => {
+    if (isOpenRef.current) {
+      window.history.back();
+    }
+  };
+
   if (!data) return <div>Loading profile skeleton</div>;
 
   return (
-    <div className="flex flex-col pl-2">
-      <SidebarHeaderContent data={data} />
+    <>
+      <div className="grid grid-rows-[max-content_max-content_1fr] pl-2 min-h-dvh">
+        <SidebarHeaderContent data={data} />
 
-      <div className="flex flex-col gap-y-6 text-xl py-8">
-        {SidebarLists.map((list) => (
-          <List key={list.id} list={list} username={username}></List>
-        ))}
+        <div className="flex flex-col gap-y-6 text-xl py-8">
+          {SidebarLists.map((list) => (
+            <List key={list.id} list={list} username={username}></List>
+          ))}
+        </div>
+
+        <div className="flex items-end pb-5">
+          <button onClick={openSidebar}>
+            <Moon />
+          </button>
+        </div>
       </div>
-    </div>
+
+      {isOpen && (
+        <div
+          className={`
+            fixed inset-0 z-40 bg-black/50 transition-opacity duration-200
+          `}
+          onClick={handleClose}
+        ></div>
+      )}
+    </>
   );
 }
