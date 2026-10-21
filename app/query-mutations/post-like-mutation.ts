@@ -4,11 +4,11 @@ import { Comment, Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 
 // use this part to control the like and unlike of post
-export function usePostLikeMutation(postId?: string) {
+export function usePostLikeMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (postId: string) => {
       const posts = queryClient.getQueryData<Post[]>(queryKeys.currentPosts);
 
       /* 
@@ -49,7 +49,7 @@ export function usePostLikeMutation(postId?: string) {
       // }
     },
 
-    onMutate: async () => {
+    onMutate: async (postId: string) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
         queryKey: queryKeys.postDetails(postId as string)
@@ -102,7 +102,6 @@ export function usePostLikeMutation(postId?: string) {
         const post = old.post;
 
         if (post.likes.length > 0) {
-          
           return {
             ...old,
             post: {
@@ -111,7 +110,7 @@ export function usePostLikeMutation(postId?: string) {
                 ...post._count,
                 likes: post._count.likes - 1
               },
-              likes: [],
+              likes: []
             }
           };
         } else {
@@ -125,7 +124,6 @@ export function usePostLikeMutation(postId?: string) {
                 likes: post._count.likes + 1
               }
             }
-          
           };
         }
       });
@@ -173,10 +171,7 @@ export function usePostLikeMutation(postId?: string) {
       if (!context) return;
 
       // Roll back detail
-      queryClient.setQueryData(
-        queryKeys.postDetails(postId as string),
-        context.previousPost
-      );
+      queryClient.setQueryData(queryKeys.currentPost, context.previousPost);
 
       queryClient.setQueryData(
         queryKeys.currentComment,
@@ -188,10 +183,10 @@ export function usePostLikeMutation(postId?: string) {
     },
 
     // Runs after success OR failure
-    onSettled: () => {
+    onSettled: (_data, _error, postId) => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
-        queryKey: queryKeys.postDetails(postId as string)
+        queryKey: queryKeys.currentPost
       });
 
       queryClient.invalidateQueries({ queryKey: queryKeys.currentComment });

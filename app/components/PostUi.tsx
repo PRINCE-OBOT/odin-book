@@ -41,7 +41,7 @@ function RepostButton({ handleMutation, iconSize, reposted, data }) {
   return (
     <PostActionButton
       buttonId="toggle-repost"
-      onClick={() => handleMutation.mutate()}
+      onClick={() => handleMutation.mutate(data.id)}
     >
       <Repeat2
         size={iconSize}

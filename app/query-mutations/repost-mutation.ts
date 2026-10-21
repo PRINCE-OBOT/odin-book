@@ -5,7 +5,7 @@ import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { createRepost, undoRepost } from "../lib/actions/repost";
 
 // use this part to control the like and unlike of post
-export function useRepostMutation(postId?: string) {
+export function useRepostMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -37,7 +37,7 @@ export function useRepostMutation(postId?: string) {
       // }
     },
 
-    onMutate: async () => {
+    onMutate: async (postId: string) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
         queryKey: queryKeys.currentPost

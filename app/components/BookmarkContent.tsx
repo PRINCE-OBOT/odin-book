@@ -9,7 +9,7 @@ function PostList() {
   if (!data) return <div>Bookmark Skeleton </div>;
 
   return (
-    <div className="flex-1 flex flex-col gap-y-4 pt-18">
+    <div className="flex-1 flex flex-col pt-18">
       {/* should remove the index as key and bookmark.post.id instead */}
       {data?.map((bookmark, index) => (
         <PostCard key={index} post={bookmark.post} />

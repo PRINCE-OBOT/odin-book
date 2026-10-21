@@ -67,8 +67,8 @@ function PostCardProfile({ post, router }) {
 export function PostCard({ post }: PostCardProps) {
   const router = useRouter();
 
-  const postLikeMutation = usePostLikeMutation(post?.id);
-  const repostMutation = useRepostMutation(post?.id);
+  const postLikeMutation = usePostLikeMutation();
+  const repostMutation = useRepostMutation();
   const bookmarkMutation = useBookmarkMutation();
 
   if (!post) return;
