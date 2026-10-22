@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 :root {
+  --white-trans: rgb(255, 255, 255, 0.1);
+  --black-trans: rgba(7, 1, 1, 0.6);
+  --background: #ffffff;
+  --foreground: #171717;
+  --black: #171717;
+  --white: #ffffff;
+
   --faint: lab(47.61% 0.03 -1.25);
   --faint-lg: lab(47.61% 0.03 -1.25 / 0.353);
   --pri: #00aaff;
@@ -52,17 +59,6 @@
     --foreground: #ffffff;
     --black: #ffffff;
     --white: #171717;
-  }
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --white-trans: rgb(255, 255, 255, 0.1);
-    --black-trans: rgba(7, 1, 1, 0.6);
-    --background: #ffffff;
-    --foreground: #171717;
-    --black: #171717;
-    --white: #ffffff;
   }
 }
 

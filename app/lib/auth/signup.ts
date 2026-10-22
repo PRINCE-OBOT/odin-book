@@ -27,7 +27,8 @@ export async function createUser({
       email,
       name,
       username: `@${username}`,
-      passwordHash
+      passwordHash,
+      profileImgUrl: "/profile_placeholder.svg"
     }
   });
 

@@ -126,7 +126,7 @@ const profileData = {
   name: "Grace",
   bio: null,
   coverImgUrl: null,
-  profileImgUrl: "/hero_page_image.jpg",
+  profileImgUrl: "/profile_placeholder.svg",
   passwordHash: "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
   createdAt: new Date("2026-09-25T14:07:39.195Z"),
   emailVerified: null,
