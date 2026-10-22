@@ -20,13 +20,6 @@ function EditIcon({ Icon }: { Icon: LucideIcon }) {
   );
 }
 
-const fieldInit = {
-  name: "",
-  bio: "",
-  profileImg: "/shoe_belt_trouser.jpg",
-  coverImg: "/hero_page_image.jpg"
-};
-
 const initialData = {
   name: "",
   bio: "",
@@ -37,12 +30,11 @@ const initialData = {
 export function EditProfileContent() {
   const router = useRouter();
 
-  const [field, setField] = useState(fieldInit);
-  const [dataFromDb, setDataFromDb ] = useState(initialData)
+  const [field, setField] = useState({ ...initialData });
+  const [dataFromDb, setDataFromDb] = useState({ ...initialData });
 
   const [editProfileState, editProfileAction, editProfilePending] =
     useActionState(editProfile, null);
-
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
@@ -64,7 +56,7 @@ export function EditProfileContent() {
     <>
       <form
         action={editProfileAction}
-        className="rounded-md bg-black border border-white-trans py-4 px-2"
+        className="rounded-md bg-white border border-white-trans py-4 px-2"
       >
         <div className="grid grid-cols-[auto_1fr_auto] items-center py-4">
           <EditProfileClose />
@@ -78,10 +70,10 @@ export function EditProfileContent() {
             Save
           </button>
         </div>
-        
+
         {/* Cover picture */}
         <div className="relative h-[100px] bg-pri">
-          <div className="absolute inset-0 bg-black/50 flex justify-center items-center gap-x-6">
+          <div className="absolute inset-0 bg-white/50 flex justify-center items-center gap-x-6">
             <EditIcon Icon={Camera} />
           </div>
 
@@ -94,7 +86,7 @@ export function EditProfileContent() {
 
           {/* Profile picture */}
           <div className="absolute bottom-0 translate-y-[50%] left-3 h-[90px] w-[90px] rounded-full bg-white">
-            <div className="absolute inset-0 bg-black/50 flex justify-center items-center rounded-full">
+            <div className="absolute inset-0 bg-white/50 flex justify-center items-center rounded-full">
               <EditIcon Icon={Camera} />
             </div>
 

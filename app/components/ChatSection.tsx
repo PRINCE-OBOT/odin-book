@@ -64,7 +64,7 @@ function TypeMessageSection({ data, setMessage, conversationMutation }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="absolute max-w-80 m-auto bottom-4 right-0 left-0  border border-faint flex justify-center items-center gap-x-2 bg-black rounded-full px-1"
+      className="absolute max-w-80 m-auto bottom-4 right-0 left-0  border border-faint flex justify-center items-center gap-x-2 bg-white rounded-full px-1"
     >
       <input
         type="text"
@@ -206,7 +206,7 @@ export function ChatSection({ conversationId }) {
   if (!data) return;
 
   return (
-    <div className="flex-1 flex flex-col relative max-lg:absolute inset-0 bg-black">
+    <div className="flex-1 flex flex-col relative max-lg:absolute inset-0 bg-white">
       <ChatHeader data={data} />
       <MessageList data={data} />
       <TypeMessageSection

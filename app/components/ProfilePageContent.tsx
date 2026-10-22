@@ -39,13 +39,6 @@ const buttonCarouselData = [
   }
 ];
 
-interface FollowProps {
-  count: number;
-  text: string;
-}
-
-
-
 function ProfileHeader({ data, router }: { data: AuthorProps }) {
   function handleClick() {
     router.push("/coming-soon");
@@ -132,7 +125,6 @@ function MessageAndFollow({
   data: AuthorProps;
   isUserMe: boolean;
 }) {
-
   const followQueryKeys = { postsQueryKey: queryKeys.previousPosts };
 
   const [conversationState, conversationAction, conversationPending] =
@@ -145,7 +137,10 @@ function MessageAndFollow({
       router.push(`/chats/${conversationParticipants[0].conversationId}`);
     } else {
       startTransition(() =>
-        conversationAction([{ userId: data.id }, { userId: "[put my own id here - Auth().user.id]" }])
+        conversationAction([
+          { userId: data.id },
+          { userId: "[put my own id here - Auth().user.id]" }
+        ])
       );
     }
   }
@@ -234,7 +229,7 @@ export function ProfilePageContent({
 
   if (!data) return;
 
-  const isUserMe = data.username === user.username;
+  const isUserMe = username === user.username;
 
   return (
     <div className="flex flex-col gap-y-3">

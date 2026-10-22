@@ -39,7 +39,7 @@ type HomeEmblaContextType = {
   emblaApi: UseEmblaCarouselType[1];
 };
 
-const pathnames = ["/notifications", "/chats", "/search", "/", "bookmark"];
+export const pathnames = ["/notifications", "/chats", "/search", "/", "bookmark"];
 
 function isShowHeader(pathname: string): boolean {
   return (
@@ -188,31 +188,7 @@ function FooterContent() {
   );
 }
 
-function ComposePostButton() {
-  const pathname = usePathname();
-  const show = pathnames
-    .filter((pathname) => pathname !== "/chats")
-    .includes(pathname);
 
-  return (
-    <>
-      {show && (
-        <motion.button
-          animate={{ scale: 1 }}
-          exit={{ scale: 0 }}
-          className="origin-bottom-right rounded-full bg-pri fixed left-[calc(50dvw+calc(var(--mobile)/2))] translate-x-[calc(-100%-20px)] bottom-20 w-[70px] h-[70px]"
-        >
-          <Link
-            href="compose/post"
-            className="absolute inset-0 flex justify-center items-center text-5xl rounded-full text-white"
-          >
-            +
-          </Link>
-        </motion.button>
-      )}
-    </>
-  );
-}
 
 export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
   null
@@ -239,7 +215,7 @@ export function RootContent({ children }: RootContentProps) {
   }, []);
 
   return (
-    <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef }}>
+    <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
       <QueryProvider>
         <HomeSidebar
           activeTab={activeTab}
@@ -255,13 +231,7 @@ export function RootContent({ children }: RootContentProps) {
 
           {children}
 
-          <AnimatePresence>
-            {show && (
-              <Suspense>
-                <ComposePostButton />
-              </Suspense>
-            )}
-          </AnimatePresence>
+   
 
           <AnimatePresence>
             {show && (

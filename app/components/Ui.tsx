@@ -233,7 +233,7 @@ export function CloseModal({ children }: { children: React.ReactNode }) {
         if (e.target === e.currentTarget) router.back();
       }}
 
-      className="absolute inset-0 bg-black/80"
+      className="absolute inset-0 bg-white/80"
     >
       {children}
     </div>
