@@ -56,18 +56,14 @@ function List({ list, username }) {
   );
 }
 
-function ApplyTheme({ id, labelValue, setTheme, themeValue }) {
+function ApplyTheme({ id, text, themeValue }) {
   return (
-    <>
-      <label htmlFor={id} className="font-bold">{labelValue}</label>
-      <div className="relative">
-        {" "}
-        <input id={id} name="theme-setup" type="radio" onFocus={setTheme} className="absolute inset-0 opacity-0" />
-        <Circle
-          className={` ${themeValue === id ? "fill-pri stroke-none" : "fill-white stroke-black"}`}
-        />{" "}
-      </div>
-    </>
+    <div className="font-bold flex justify-between" data-theme={id}>
+      <p className="pointer-events-none">{text}</p>
+      <Circle
+        className={`pointer-events-none ${themeValue === id ? "fill-pri stroke-none" : "fill-white stroke-black"}`}
+      />{" "}
+    </div>
   );
 }
 
@@ -75,6 +71,7 @@ export function HomeSidebarContent({ username }: { username: string }) {
   const { data } = queryProfile(username, { notificationId: "", postId: "" });
 
   const [themeValue, setThemeValue] = useState("device-theme");
+  const [html, setHtml] = useState<HTMLHtmlElement | null>(null);
 
   const [isOpen, setIsOpen] = useState(false);
   const isOpenRef = useRef(false);
@@ -108,33 +105,50 @@ export function HomeSidebarContent({ username }: { username: string }) {
     }
   };
 
-  const getHtml = () => document.querySelector("html");
+  useEffect(() => {
+    setHtml(document.querySelector("html"));
+  }, []);
+
+  function handleApplyTheme(e: React.MouseEvent<HTMLDivElement>) {
+    e.stopPropagation();
+
+    const target = e.target as HTMLElement;
+
+    if (!target.dataset.theme) return;
+
+    switch (target.dataset.theme) {
+      case "off-dark-mode":
+        setLightTheme();
+        break;
+
+      case "on-dark-mode":
+        setDarkTheme();
+        break;
+
+      case "device-theme":
+        setDeviceTheme();
+        break;
+
+      default:
+        "";
+    }
+
+    setThemeValue(target.dataset.theme);
+  }
 
   function setLightTheme() {
-    const html = getHtml();
-
     html?.classList?.remove("dark-theme");
     html?.classList?.add("light-theme");
-
-    setThemeValue("off-dark-mode");
   }
 
   function setDarkTheme() {
-    const html = getHtml();
-
     html?.classList?.add("dark-theme");
     html?.classList?.remove("light-theme");
-
-    setThemeValue("on-dark-mode");
   }
 
   function setDeviceTheme() {
-    const html = getHtml();
-
     html?.classList?.remove("dark-theme");
     html?.classList?.remove("light-theme");
-
-    setThemeValue("device-theme");
   }
 
   if (!data) return <div>Loading profile skeleton</div>;
@@ -160,33 +174,33 @@ export function HomeSidebarContent({ username }: { username: string }) {
       {isOpen && (
         <div
           className={`
-            fixed inset-0 z-40 bg-white/50 text-black transition-opacity duration-200
+            fixed inset-0 z-60 bg-white/50 text-black transition-opacity duration-100 w-dvw
           `}
-          onClick={(handleClose)=>''}
+          onClick={handleClose}
         >
           <div className="flex items-end h-dvh">
-            <div className=" pl-2 pb-2 pt-8 pr-2 rounded-l-xl rounded-r-xl bg-white border-t-2 border-black-trans flex-1">
+            <div
+              onClick={handleApplyTheme}
+              className=" pl-2 pb-2 pt-8 pr-6 rounded-l-xl rounded-r-xl bg-white border-t-2 border-black-trans flex-1"
+            >
               <div className="pb-6">Dark mode</div>
 
-              <div className="grid grid-cols-[1fr_max-content] gap-y-4">
+              <div className="flex flex-col gap-y-6">
                 <ApplyTheme
                   id="off-dark-mode"
-                  labelValue="Off"
-                  setTheme={setLightTheme}
+                  text="Off"
                   themeValue={themeValue}
                 />
 
                 <ApplyTheme
                   id="on-dark-mode"
-                  labelValue="On"
-                  setTheme={setDarkTheme}
+                  text="On"
                   themeValue={themeValue}
                 />
 
                 <ApplyTheme
                   id="device-theme"
-                  labelValue="Use device settings"
-                  setTheme={setDeviceTheme}
+                  text="Use device settings"
                   themeValue={themeValue}
                 />
               </div>

@@ -10,7 +10,7 @@ import {
   ReactNode
 } from "react";
 
-const SIDEBAR_WIDTH = 300;
+const SIDEBAR_WIDTH = 320;
 
 type SidebarContextType = {
   isOpen: boolean;
@@ -165,7 +165,8 @@ export function HomeSidebar({
         <aside
           className="fixed top-0 left-0 z-50 h-full bg-white text-black shadow-xl"
           style={{
-            width: SIDEBAR_WIDTH,
+            width: "100%",
+            maxWidth: SIDEBAR_WIDTH,
             transform: getTransform(),
             transition: isDragging.current ? "none" : "transform 0.28s ease-out"
           }}
