@@ -108,7 +108,7 @@ function HeaderContent({
           transition={{
             bounce: 0.1
           }}
-          className="flex flex-col fixed top-0 left-0 right-0 z-2  mx-auto border-gray-200 py-3 text-white bg-black"
+          className="flex flex-col fixed top-0 left-0 right-0 z-2  mx-auto border-gray-200 py-3 text-black bg-white"
         >
           <div className="flex flex-col gap-y-6">
             <div className="flex justify-between gap-y-6 ">
@@ -204,7 +204,7 @@ function ComposePostButton() {
         >
           <Link
             href="compose/post"
-            className="absolute inset-0 flex justify-center items-center text-5xl rounded-full"
+            className="absolute inset-0 flex justify-center items-center text-5xl rounded-full text-white"
           >
             +
           </Link>

@@ -155,7 +155,7 @@ export function HomeSidebar({
         {/* Overlay */}
         <div
           className={`
-            fixed inset-0 z-40 bg-black/50 transition-opacity duration-200
+            fixed inset-0 z-40 bg-white/50 transition-opacity duration-200
             ${isOpen || dragOffset > 20 ? "opacity-100" : "opacity-0 pointer-events-none"}
           `}
           onClick={handleClose}
@@ -163,7 +163,7 @@ export function HomeSidebar({
 
         {/* Sidebar panel */}
         <aside
-          className="fixed top-0 left-0 z-50 h-full bg-black text-white shadow-xl"
+          className="fixed top-0 left-0 z-50 h-full bg-white text-black shadow-xl"
           style={{
             width: SIDEBAR_WIDTH,
             transform: getTransform(),

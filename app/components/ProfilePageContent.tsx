@@ -162,7 +162,7 @@ function MessageAndFollow({
         <div className="flex items-center gap-x-2 max-w-[340px] flex-wrap">
           <button
             onClick={handleNavigateToConversation}
-            className="flex-1 bg-black text-white px-4 py-2 font-bold rounded-3xl border-1 border-white"
+            className="flex-1 bg-white text-black px-4 py-2 font-bold rounded-3xl border-1 border-black-trans"
           >
             Message
           </button>

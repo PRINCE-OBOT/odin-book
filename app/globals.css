@@ -3,10 +3,6 @@
 :root {
   --faint: lab(47.61% 0.03 -1.25);
   --faint-lg: lab(47.61% 0.03 -1.25 / 0.353);
-  --white-trans: rgb(255, 255, 255, 0.1);
-  --black-trans: rgba(7, 1, 1, 0.6);
-  --background: #ffffff;
-  --foreground: #171717;
   --pri: #00aaff;
   --warning-bg: #eaa899;
   --warning-fg: #f4d108;
@@ -30,6 +26,46 @@
   --slide-size: 100%;
 }
 
+:root.dark-theme {
+  --white-trans: rgba(7, 1, 1, 0.6);
+  --black-trans: rgb(255, 255, 255, 0.1);
+  --background: #171717;
+  --foreground: #ffffff;
+  --black: #ffffff;
+  --white: #171717;
+}
+
+:root.light-theme {
+  --white-trans: rgb(255, 255, 255, 0.1);
+  --black-trans: rgba(7, 1, 1, 0.6);
+  --background: #ffffff;
+  --foreground: #171717;
+  --black: #171717;
+  --white: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --white-trans: rgba(7, 1, 1, 0.6);
+    --black-trans: rgb(255, 255, 255, 0.1);
+    --background: #171717;
+    --foreground: #ffffff;
+    --black: #ffffff;
+    --white: #171717;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --white-trans: rgb(255, 255, 255, 0.1);
+    --black-trans: rgba(7, 1, 1, 0.6);
+    --background: #ffffff;
+    --foreground: #171717;
+    --black: #171717;
+    --white: #ffffff;
+  }
+}
+
 @theme inline {
   --color-pri: var(--pri);
   --color-faint-lg: var(--faint-lg);
@@ -40,6 +76,8 @@
 
   --color-white-trans: var(--white-trans);
   --color-black-trans: var(--black-trans);
+  --color-black: var(--black);
+  --color-white: var(--white);
   --color-success-bg: var(--pri);
   --color-success-fg: var(--black-trans);
   --color-warning-fg: var(--warning-fg);
@@ -71,13 +109,6 @@
 
   &::-webkit-scrollbar {
     display: none; /* Chrome, Safari, Opera */
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
   }
 }
 

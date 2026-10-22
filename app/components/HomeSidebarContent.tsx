@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Moon, User } from "lucide-react";
+import { Bookmark, Circle, LucideCircleCheck, Moon, User } from "lucide-react";
 import { queryProfile } from "../hooks-server";
 import { Follow, ProfileImg } from "./Ui";
 import Link from "next/link";
@@ -56,8 +56,25 @@ function List({ list, username }) {
   );
 }
 
+function ApplyTheme({ id, labelValue, setTheme, themeValue }) {
+  return (
+    <>
+      <label htmlFor={id} className="font-bold">{labelValue}</label>
+      <div className="relative">
+        {" "}
+        <input id={id} name="theme-setup" type="radio" onFocus={setTheme} className="absolute inset-0 opacity-0" />
+        <Circle
+          className={` ${themeValue === id ? "fill-pri stroke-none" : "fill-white stroke-black"}`}
+        />{" "}
+      </div>
+    </>
+  );
+}
+
 export function HomeSidebarContent({ username }: { username: string }) {
   const { data } = queryProfile(username, { notificationId: "", postId: "" });
+
+  const [themeValue, setThemeValue] = useState("device-theme");
 
   const [isOpen, setIsOpen] = useState(false);
   const isOpenRef = useRef(false);
@@ -91,6 +108,35 @@ export function HomeSidebarContent({ username }: { username: string }) {
     }
   };
 
+  const getHtml = () => document.querySelector("html");
+
+  function setLightTheme() {
+    const html = getHtml();
+
+    html?.classList?.remove("dark-theme");
+    html?.classList?.add("light-theme");
+
+    setThemeValue("off-dark-mode");
+  }
+
+  function setDarkTheme() {
+    const html = getHtml();
+
+    html?.classList?.add("dark-theme");
+    html?.classList?.remove("light-theme");
+
+    setThemeValue("on-dark-mode");
+  }
+
+  function setDeviceTheme() {
+    const html = getHtml();
+
+    html?.classList?.remove("dark-theme");
+    html?.classList?.remove("light-theme");
+
+    setThemeValue("device-theme");
+  }
+
   if (!data) return <div>Loading profile skeleton</div>;
 
   return (
@@ -114,10 +160,39 @@ export function HomeSidebarContent({ username }: { username: string }) {
       {isOpen && (
         <div
           className={`
-            fixed inset-0 z-40 bg-black/50 transition-opacity duration-200
+            fixed inset-0 z-40 bg-white/50 text-black transition-opacity duration-200
           `}
-          onClick={handleClose}
-        ></div>
+          onClick={(handleClose)=>''}
+        >
+          <div className="flex items-end h-dvh">
+            <div className=" pl-2 pb-2 pt-8 pr-2 rounded-l-xl rounded-r-xl bg-white border-t-2 border-black-trans flex-1">
+              <div className="pb-6">Dark mode</div>
+
+              <div className="grid grid-cols-[1fr_max-content] gap-y-4">
+                <ApplyTheme
+                  id="off-dark-mode"
+                  labelValue="Off"
+                  setTheme={setLightTheme}
+                  themeValue={themeValue}
+                />
+
+                <ApplyTheme
+                  id="on-dark-mode"
+                  labelValue="On"
+                  setTheme={setDarkTheme}
+                  themeValue={themeValue}
+                />
+
+                <ApplyTheme
+                  id="device-theme"
+                  labelValue="Use device settings"
+                  setTheme={setDeviceTheme}
+                  themeValue={themeValue}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
