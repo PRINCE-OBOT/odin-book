@@ -112,6 +112,9 @@ model Comment {
   postId   String
   post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
 
+  commentMediaUrl String?
+  commentMediaType String?
+
   createdAt DateTime      @default(now())
   
   likes     CommentLike[]

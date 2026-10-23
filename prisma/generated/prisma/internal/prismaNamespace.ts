@@ -1577,6 +1577,8 @@ export const CommentScalarFieldEnum = {
   content: 'content',
   authorId: 'authorId',
   postId: 'postId',
+  commentMediaUrl: 'commentMediaUrl',
+  commentMediaType: 'commentMediaType',
   createdAt: 'createdAt'
 } as const
 

@@ -33,10 +33,13 @@ function ReplyTo({ username }) {
 
 export function ComposeCommentContent() {
   const router = useRouter();
+
   const { handleInputChange, content, textLengthRef, textLengthError } =
     useTextLengthIndicator();
+
   const { handleRemoveMedia, handleFileChange, mediaRef, mediaPreview } =
     useMedia();
+
   const { contentRef } = useContentFocus();
 
   const postId = useSearchParams().get("postId") as string;
@@ -83,6 +86,7 @@ export function ComposeCommentContent() {
         handleFileChange={handleFileChange}
         textLengthRef={textLengthRef}
         textLengthError={textLengthError}
+        inputUploaderName="comment-media"
       />
     </motion.form>
   );

@@ -34,6 +34,7 @@ export const queryKeys = {
   message: (messageId: string) => ["conversation", messageId],
 
   profile: (username: string) => [username],
+  currentProfile: [] as string[],
 
   notifications: ["notifications"],
   chats: ["chats"],
@@ -41,7 +42,7 @@ export const queryKeys = {
   previousPosts: [] as PostsQueryProps[],
   currentPosts: [] as PostsQueryProps[],
   currentPost: [] as string[],
-  currentComment: [] as string[],
+  currentComment: [] as string[]
 };
 
 export const odinBook = {

@@ -10,7 +10,7 @@ export interface AuthorProps {
   id: string;
   createdAt: Date;
   name: string;
-  username: string | null;
+  username: string ;
   email: string;
   bio: string | null;
   coverImgUrl: string;

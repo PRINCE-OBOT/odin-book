@@ -6,6 +6,7 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 import { AppError } from "../error";
+import { uploadToCloudinary } from "../cloudinary";
 
 export type CommentState = {};
 
@@ -25,16 +26,25 @@ export async function createComment(
   }
 
   const content = formData.get("content");
+  const commentMedia = formData.get("comment-media");
   const userId = session.user.id as string;
 
   try {
-    if (!content) throw new AppError(`Comment content is required`);
+    if (!content && !commentMedia) throw new AppError(`Comment content is required`);
+
+      const commentMediaUrl =
+        commentMedia instanceof File && commentMedia.size > 0
+          ? ((await uploadToCloudinary(commentMedia)) as { secure_url: string })
+              .secure_url
+          : null;
 
     const comment = await prisma.comment.create({
       data: {
         authorId: userId,
         postId,
-        content: content as string
+        content: content as string,
+        commentMediaUrl,
+        commentMediaType: (commentMedia as { type: string }).type
       }
     });
 

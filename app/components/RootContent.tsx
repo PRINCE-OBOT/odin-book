@@ -15,6 +15,7 @@ import { ScrollHistory } from "../utils/type";
 import { local, odinBook } from "../utils/helper";
 import { HomeSidebar, useSidebar } from "./useHomeSidebar";
 import { HomeSidebarContent } from "./HomeSidebarContent";
+import { auth } from "@/auth";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const buttonCarouselData = [
 
 interface RootContentProps {
   children: React.ReactNode;
+  username: string
 }
 
 type HomeEmblaContextType = {
@@ -194,7 +196,8 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
   null
 );
 
-export function RootContent({ children }: RootContentProps) {
+export function RootContent({ username, children }: RootContentProps) {
+  
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
   const homePage = (["forYou", "following"] as ScrollHistory[])[activeTab];
@@ -219,7 +222,7 @@ export function RootContent({ children }: RootContentProps) {
       <QueryProvider>
         <HomeSidebar
           activeTab={activeTab}
-          sidebarContent={<HomeSidebarContent username={"grace123"} />}
+          sidebarContent={<HomeSidebarContent username={username} />}
         >
           <AnimatePresence>
             {show && (

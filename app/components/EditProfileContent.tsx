@@ -7,10 +7,12 @@ import {
   InputUploader
 } from "@/app/components/Ui";
 import { Camera, LucideIcon, X } from "lucide-react";
-import React, { useActionState, useState } from "react";
+import React, { useActionState, useEffect, useState } from "react";
 import { editProfile } from "../lib/actions/profile";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
+import { queryProfile } from "../hooks-server";
+import { useProfileMutation } from "../query-mutations/profile-mutation";
 
 function EditIcon({ Icon }: { Icon: LucideIcon }) {
   return (
@@ -20,26 +22,33 @@ function EditIcon({ Icon }: { Icon: LucideIcon }) {
   );
 }
 
-const initialData = {
-  name: "",
-  bio: "",
-  profileImg: "",
-  coverImg: ""
-};
+/* 
+data be used to display info
 
-export function EditProfileContent() {
+ */
+
+export function EditProfileContent({ username }: { username: string }) {
   const router = useRouter();
-
-  const [field, setField] = useState({ ...initialData });
-  const [dataFromDb, setDataFromDb] = useState({ ...initialData });
 
   const [editProfileState, editProfileAction, editProfilePending] =
     useActionState(editProfile, null);
 
+  const { data } = queryProfile(username, { notificationId: "", postId: "" });
+
+  const [initField, setInitField] = useState(data);
+  const [field, setField] = useState(data);
+
+  useEffect(() => {
+    if (!data) return;
+
+    setField({ ...data });
+    setInitField({ ...data });
+  }, [data]);
+
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
 
-    setField((prev) => ({ ...prev, [name]: value }));
+    setField((prev) => (prev ? { ...prev, [name]: value } : prev));
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -49,12 +58,22 @@ export function EditProfileContent() {
     if (!file) return;
 
     const objectUrl = URL.createObjectURL(file);
-    setField((prev) => ({ ...prev, [name]: objectUrl }));
+    setField((prev) => (prev ? { ...prev, [name]: objectUrl } : prev));
+  }
+
+  if (!field) return;
+
+  const isSaveBtnDisabled =
+    JSON.stringify(initField) === JSON.stringify(field) || !field.name;
+
+  function handleSubmit(e: React.SubmitEvent) {
+    if (isSaveBtnDisabled) e.preventDefault();
   }
 
   return (
     <>
       <form
+        onSubmit={handleSubmit}
         action={editProfileAction}
         className="rounded-md bg-white border border-white-trans py-4 px-2"
       >
@@ -63,9 +82,8 @@ export function EditProfileContent() {
 
           <div className="font-bold">Edit Profile</div>
           <button
-            onClick={() => router.back()}
-            disabled={`${dataFromDb}` === `${field}`}
-            className="bg-white text-sm px-3 py-1 rounded-3xl text-black font-bold disabled:bg-pri/50"
+            disabled={isSaveBtnDisabled}
+            className="text-sm px-3 py-1 rounded-3xl text-black font-bold disabled:bg-pri/50 bg-pri"
           >
             Save
           </button>

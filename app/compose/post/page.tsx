@@ -60,6 +60,7 @@ export default function ComposePostPage() {
         handleFileChange={handleFileChange}
         textLengthRef={textLengthRef}
         textLengthError={textLengthError}
+        inputUploaderName="media"
       />
     </motion.form>
   );

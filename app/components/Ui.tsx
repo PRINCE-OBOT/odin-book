@@ -218,7 +218,7 @@ export function EditProfileClose() {
   const router = useRouter();
 
   return (
-    <button className="pl-2 pr-6" onClick={() => router.back()}>
+    <button className="pl-2 pr-6" type="button" onClick={() => router.back()}>
       <X />
     </button>
   );
@@ -257,7 +257,7 @@ export function EditProfileField({
       <input
         type="text"
         name={name}
-        value={value}
+        value={value || ""}
         onChange={onChange}
         className="h-8 outline-none border-b-2 border-faint"
       />

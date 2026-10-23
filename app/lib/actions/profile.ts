@@ -15,8 +15,10 @@ export async function getProfile(_prevState: null, username: string) {
     throw new AppError(`${LOGGED_IN_MSG} to get profile data.`);
   }
 
-  const userId = session.user.id as string;
-  const myUsername = session.user.username;
+  const user = session.user as { id: string; username: string };
+
+  const userId = user.id;
+  const myUsername = user.username;
 
   cacheTag(`profile-${userId}`);
 

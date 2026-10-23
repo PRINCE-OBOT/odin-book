@@ -43,7 +43,6 @@ export function queryForYouPosts() {
 
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
-
     }
   });
 }
@@ -93,7 +92,9 @@ export function queryPosts() {
         }, 1000);
       });
     },
-    placeholderData: () => {}
+    placeholderData: () => {
+      queryKeys.previousPosts = [...queryKeys.currentPosts];
+    }
   });
 }
 
@@ -107,7 +108,7 @@ export function queryBookmarks() {
       //   throw new Error(response.error?.message, response.error);
       // }
       // return response.bookmarks;
-      
+
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(bookmarks);
@@ -121,7 +122,7 @@ export function queryBookmarks() {
 
 const profileData = {
   id: "user-id",
-  username: "grace123",
+  username: "john123",
   email: "grace@example.com",
   name: "Grace",
   bio: null,
@@ -157,17 +158,14 @@ export function queryProfile(username: string, { notificationId, postId }) {
 
       return new Promise((res, rej) => {
         setTimeout(() => {
-          // queryKeys.currentPosts = [...queryKeys.myPosts];
+          queryKeys.currentProfile = [username];
 
           res(profileData);
-        }, 1000);
+        }, 5000);
       });
     },
 
     placeholderData: () => {
-      queryKeys.previousPosts = [...queryKeys.currentPosts];
-
-      // add profile data later
       if (notificationId) {
         const notifications = queryClient.getQueryData<NotificationProps[]>(
           queryKeys.notifications

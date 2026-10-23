@@ -69,7 +69,8 @@ export function ComposeMediaFooter({
   mediaRef,
   handleFileChange,
   textLengthRef,
-  textLengthError
+  textLengthError,
+  inputUploaderName
 }) {
   return (
     <div className="flex justify-between items-center text-pri sticky bottom-0 ">
@@ -77,7 +78,7 @@ export function ComposeMediaFooter({
         <div className="relative max-w-[20px] overflow-x-hidden">
           <InputUploader
             ref={mediaRef}
-            name="media"
+            name={inputUploaderName}
             onChange={handleFileChange}
           />
           <Image size={20} />

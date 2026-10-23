@@ -29,6 +29,8 @@ export type CommentMinAggregateOutputType = {
   content: string | null
   authorId: string | null
   postId: string | null
+  commentMediaUrl: string | null
+  commentMediaType: string | null
   createdAt: Date | null
 }
 
@@ -37,6 +39,8 @@ export type CommentMaxAggregateOutputType = {
   content: string | null
   authorId: string | null
   postId: string | null
+  commentMediaUrl: string | null
+  commentMediaType: string | null
   createdAt: Date | null
 }
 
@@ -45,6 +49,8 @@ export type CommentCountAggregateOutputType = {
   content: number
   authorId: number
   postId: number
+  commentMediaUrl: number
+  commentMediaType: number
   createdAt: number
   _all: number
 }
@@ -55,6 +61,8 @@ export type CommentMinAggregateInputType = {
   content?: true
   authorId?: true
   postId?: true
+  commentMediaUrl?: true
+  commentMediaType?: true
   createdAt?: true
 }
 
@@ -63,6 +71,8 @@ export type CommentMaxAggregateInputType = {
   content?: true
   authorId?: true
   postId?: true
+  commentMediaUrl?: true
+  commentMediaType?: true
   createdAt?: true
 }
 
@@ -71,6 +81,8 @@ export type CommentCountAggregateInputType = {
   content?: true
   authorId?: true
   postId?: true
+  commentMediaUrl?: true
+  commentMediaType?: true
   createdAt?: true
   _all?: true
 }
@@ -152,6 +164,8 @@ export type CommentGroupByOutputType = {
   content: string
   authorId: string
   postId: string
+  commentMediaUrl: string | null
+  commentMediaType: string | null
   createdAt: Date
   _count: CommentCountAggregateOutputType | null
   _min: CommentMinAggregateOutputType | null
@@ -181,6 +195,8 @@ export type CommentWhereInput = {
   content?: Prisma.StringFilter<"Comment"> | string
   authorId?: Prisma.StringFilter<"Comment"> | string
   postId?: Prisma.StringFilter<"Comment"> | string
+  commentMediaUrl?: Prisma.StringNullableFilter<"Comment"> | string | null
+  commentMediaType?: Prisma.StringNullableFilter<"Comment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Comment"> | Date | string
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
@@ -194,6 +210,8 @@ export type CommentOrderByWithRelationInput = {
   content?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  commentMediaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  commentMediaType?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   author?: Prisma.UserOrderByWithRelationInput
   post?: Prisma.PostOrderByWithRelationInput
@@ -210,6 +228,8 @@ export type CommentWhereUniqueInput = Prisma.AtLeast<{
   content?: Prisma.StringFilter<"Comment"> | string
   authorId?: Prisma.StringFilter<"Comment"> | string
   postId?: Prisma.StringFilter<"Comment"> | string
+  commentMediaUrl?: Prisma.StringNullableFilter<"Comment"> | string | null
+  commentMediaType?: Prisma.StringNullableFilter<"Comment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Comment"> | Date | string
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
@@ -223,6 +243,8 @@ export type CommentOrderByWithAggregationInput = {
   content?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  commentMediaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  commentMediaType?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.CommentCountOrderByAggregateInput
   _max?: Prisma.CommentMaxOrderByAggregateInput
@@ -237,12 +259,16 @@ export type CommentScalarWhereWithAggregatesInput = {
   content?: Prisma.StringWithAggregatesFilter<"Comment"> | string
   authorId?: Prisma.StringWithAggregatesFilter<"Comment"> | string
   postId?: Prisma.StringWithAggregatesFilter<"Comment"> | string
+  commentMediaUrl?: Prisma.StringNullableWithAggregatesFilter<"Comment"> | string | null
+  commentMediaType?: Prisma.StringNullableWithAggregatesFilter<"Comment"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Comment"> | Date | string
 }
 
 export type CommentCreateInput = {
   id?: string
   content: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutCommentsInput
   post: Prisma.PostCreateNestedOneWithoutCommentsInput
@@ -256,6 +282,8 @@ export type CommentUncheckedCreateInput = {
   content: string
   authorId: string
   postId: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutCommentInput
@@ -265,6 +293,8 @@ export type CommentUncheckedCreateInput = {
 export type CommentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   post?: Prisma.PostUpdateOneRequiredWithoutCommentsNestedInput
@@ -278,6 +308,8 @@ export type CommentUncheckedUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutCommentNestedInput
@@ -289,12 +321,16 @@ export type CommentCreateManyInput = {
   content: string
   authorId: string
   postId: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
 }
 
 export type CommentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -303,6 +339,8 @@ export type CommentUncheckedUpdateManyInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -326,6 +364,8 @@ export type CommentCountOrderByAggregateInput = {
   content?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  commentMediaUrl?: Prisma.SortOrder
+  commentMediaType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -334,6 +374,8 @@ export type CommentMaxOrderByAggregateInput = {
   content?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  commentMediaUrl?: Prisma.SortOrder
+  commentMediaType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -342,6 +384,8 @@ export type CommentMinOrderByAggregateInput = {
   content?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
+  commentMediaUrl?: Prisma.SortOrder
+  commentMediaType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -483,6 +527,8 @@ export type CommentUpdateOneWithoutNotificationsNestedInput = {
 export type CommentCreateWithoutAuthorInput = {
   id?: string
   content: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   post: Prisma.PostCreateNestedOneWithoutCommentsInput
   likes?: Prisma.CommentLikeCreateNestedManyWithoutCommentInput
@@ -494,6 +540,8 @@ export type CommentUncheckedCreateWithoutAuthorInput = {
   id?: string
   content: string
   postId: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutCommentInput
@@ -534,12 +582,16 @@ export type CommentScalarWhereInput = {
   content?: Prisma.StringFilter<"Comment"> | string
   authorId?: Prisma.StringFilter<"Comment"> | string
   postId?: Prisma.StringFilter<"Comment"> | string
+  commentMediaUrl?: Prisma.StringNullableFilter<"Comment"> | string | null
+  commentMediaType?: Prisma.StringNullableFilter<"Comment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Comment"> | Date | string
 }
 
 export type CommentCreateWithoutPostInput = {
   id?: string
   content: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutCommentsInput
   likes?: Prisma.CommentLikeCreateNestedManyWithoutCommentInput
@@ -551,6 +603,8 @@ export type CommentUncheckedCreateWithoutPostInput = {
   id?: string
   content: string
   authorId: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutCommentInput
@@ -586,6 +640,8 @@ export type CommentUpdateManyWithWhereWithoutPostInput = {
 export type CommentCreateWithoutPostLikesInput = {
   id?: string
   content: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutCommentsInput
   post: Prisma.PostCreateNestedOneWithoutCommentsInput
@@ -598,6 +654,8 @@ export type CommentUncheckedCreateWithoutPostLikesInput = {
   content: string
   authorId: string
   postId: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCommentInput
@@ -622,6 +680,8 @@ export type CommentUpdateToOneWithWhereWithoutPostLikesInput = {
 export type CommentUpdateWithoutPostLikesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   post?: Prisma.PostUpdateOneRequiredWithoutCommentsNestedInput
@@ -634,6 +694,8 @@ export type CommentUncheckedUpdateWithoutPostLikesInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCommentNestedInput
@@ -642,6 +704,8 @@ export type CommentUncheckedUpdateWithoutPostLikesInput = {
 export type CommentCreateWithoutLikesInput = {
   id?: string
   content: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutCommentsInput
   post: Prisma.PostCreateNestedOneWithoutCommentsInput
@@ -654,6 +718,8 @@ export type CommentUncheckedCreateWithoutLikesInput = {
   content: string
   authorId: string
   postId: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutCommentInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCommentInput
@@ -678,6 +744,8 @@ export type CommentUpdateToOneWithWhereWithoutLikesInput = {
 export type CommentUpdateWithoutLikesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   post?: Prisma.PostUpdateOneRequiredWithoutCommentsNestedInput
@@ -690,6 +758,8 @@ export type CommentUncheckedUpdateWithoutLikesInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutCommentNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCommentNestedInput
@@ -698,6 +768,8 @@ export type CommentUncheckedUpdateWithoutLikesInput = {
 export type CommentCreateWithoutNotificationsInput = {
   id?: string
   content: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutCommentsInput
   post: Prisma.PostCreateNestedOneWithoutCommentsInput
@@ -710,6 +782,8 @@ export type CommentUncheckedCreateWithoutNotificationsInput = {
   content: string
   authorId: string
   postId: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
   postLikes?: Prisma.PostLikeUncheckedCreateNestedManyWithoutCommentInput
@@ -734,6 +808,8 @@ export type CommentUpdateToOneWithWhereWithoutNotificationsInput = {
 export type CommentUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   post?: Prisma.PostUpdateOneRequiredWithoutCommentsNestedInput
@@ -746,6 +822,8 @@ export type CommentUncheckedUpdateWithoutNotificationsInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutCommentNestedInput
@@ -755,12 +833,16 @@ export type CommentCreateManyAuthorInput = {
   id?: string
   content: string
   postId: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
 }
 
 export type CommentUpdateWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   post?: Prisma.PostUpdateOneRequiredWithoutCommentsNestedInput
   likes?: Prisma.CommentLikeUpdateManyWithoutCommentNestedInput
@@ -772,6 +854,8 @@ export type CommentUncheckedUpdateWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutCommentNestedInput
@@ -782,6 +866,8 @@ export type CommentUncheckedUpdateManyWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -789,12 +875,16 @@ export type CommentCreateManyPostInput = {
   id?: string
   content: string
   authorId: string
+  commentMediaUrl?: string | null
+  commentMediaType?: string | null
   createdAt?: Date | string
 }
 
 export type CommentUpdateWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   likes?: Prisma.CommentLikeUpdateManyWithoutCommentNestedInput
@@ -806,6 +896,8 @@ export type CommentUncheckedUpdateWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
   postLikes?: Prisma.PostLikeUncheckedUpdateManyWithoutCommentNestedInput
@@ -816,6 +908,8 @@ export type CommentUncheckedUpdateManyWithoutPostInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  commentMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commentMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -873,6 +967,8 @@ export type CommentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   content?: boolean
   authorId?: boolean
   postId?: boolean
+  commentMediaUrl?: boolean
+  commentMediaType?: boolean
   createdAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
@@ -887,6 +983,8 @@ export type CommentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   content?: boolean
   authorId?: boolean
   postId?: boolean
+  commentMediaUrl?: boolean
+  commentMediaType?: boolean
   createdAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
@@ -897,6 +995,8 @@ export type CommentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   content?: boolean
   authorId?: boolean
   postId?: boolean
+  commentMediaUrl?: boolean
+  commentMediaType?: boolean
   createdAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
@@ -907,10 +1007,12 @@ export type CommentSelectScalar = {
   content?: boolean
   authorId?: boolean
   postId?: boolean
+  commentMediaUrl?: boolean
+  commentMediaType?: boolean
   createdAt?: boolean
 }
 
-export type CommentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "authorId" | "postId" | "createdAt", ExtArgs["result"]["comment"]>
+export type CommentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "authorId" | "postId" | "commentMediaUrl" | "commentMediaType" | "createdAt", ExtArgs["result"]["comment"]>
 export type CommentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   post?: boolean | Prisma.PostDefaultArgs<ExtArgs>
@@ -942,6 +1044,8 @@ export type $CommentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     content: string
     authorId: string
     postId: string
+    commentMediaUrl: string | null
+    commentMediaType: string | null
     createdAt: Date
   }, ExtArgs["result"]["comment"]>
   composites: {}
@@ -1375,6 +1479,8 @@ export interface CommentFieldRefs {
   readonly content: Prisma.FieldRef<"Comment", 'String'>
   readonly authorId: Prisma.FieldRef<"Comment", 'String'>
   readonly postId: Prisma.FieldRef<"Comment", 'String'>
+  readonly commentMediaUrl: Prisma.FieldRef<"Comment", 'String'>
+  readonly commentMediaType: Prisma.FieldRef<"Comment", 'String'>
   readonly createdAt: Prisma.FieldRef<"Comment", 'DateTime'>
 }
     
