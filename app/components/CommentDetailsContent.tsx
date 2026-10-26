@@ -59,7 +59,7 @@ function CommentDetail({ comment, commentLikeMutation }) {
         <Names data={comment} />
       </UserDetailsWrap>
 
-      <Content text={comment.content} />
+      <Content text={comment.content} mediaType={comment.mediaType} mediaUrl={comment.mediaUrl} />
 
       <DateData date={comment.createdAt} />
 

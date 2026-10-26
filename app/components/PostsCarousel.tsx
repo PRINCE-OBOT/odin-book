@@ -24,7 +24,7 @@ function PostCardHeader({ post }) {
   }
   return (
     <div className="flex gap-x-2 text-gray-400 ">
-      <div className="text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
+      <div className="text-black font-bold overflow-x-hidden text-ellipsis text-nowrap">
         {post?.author?.name}
       </div>
       <div className="overflow-x-hidden text-ellipsis text-nowrap">
@@ -38,10 +38,10 @@ function PostCardHeader({ post }) {
 
 function PostCardMain({ post }) {
   return (
-    <Link href={`/posts/${post.id}?`}>
+    <Link href={`/posts/${post.id}`}>
       <PostCardHeader post={post} />
 
-      <Content text={post.caption} imgUrl={post.mediaUrl} />
+      <Content text={post.caption} mediaUrl={post.mediaUrl} mediaType={post.mediaType} />
     </Link>
   );
 }

@@ -12,7 +12,6 @@ import { editProfile } from "../lib/actions/profile";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
 import { queryProfile } from "../hooks-server";
-import { useProfileMutation } from "../query-mutations/profile-mutation";
 
 function EditIcon({ Icon }: { Icon: LucideIcon }) {
   return (
@@ -70,6 +69,7 @@ export function EditProfileContent({ username }: { username: string }) {
     if (isSaveBtnDisabled) e.preventDefault();
   }
 
+
   return (
     <>
       <form
@@ -96,7 +96,7 @@ export function EditProfileContent({ username }: { username: string }) {
           </div>
 
           <img
-            src={field.coverImg}
+            src={field.coverImgUrl}
             alt=""
             className="h-full w-full object-cover"
           />
@@ -109,7 +109,7 @@ export function EditProfileContent({ username }: { username: string }) {
             </div>
 
             <img
-              src={field.profileImg}
+              src={field.profileImgUrl}
               alt=""
               className="h-full w-full object-cover rounded-full"
             />

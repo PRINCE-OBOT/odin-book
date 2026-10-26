@@ -248,7 +248,7 @@ export function EditProfileField({
 }: {
   name: string;
   desc: string;
-  value: string;
+  value: string | null;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
   return (

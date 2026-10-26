@@ -60,7 +60,7 @@ function CommentButton({ iconSize, data }) {
       href={`/compose/comment?postId=${data.id}`}
       className="flex-1 items-center"
     >
-      <PostActionButton buttonId="comment" >
+      <PostActionButton buttonId="comment">
         <MessageCircle size={iconSize} />
         <div>{data._count.comments}</div>
       </PostActionButton>
@@ -70,7 +70,10 @@ function CommentButton({ iconSize, data }) {
 
 function BookmarkButton({ handleMutation, iconSize, bookmarked, data }) {
   return (
-    <PostActionButton buttonId="toggle-bookmark" onClick={() => handleMutation.mutate(data.id)}>
+    <PostActionButton
+      buttonId="toggle-bookmark"
+      onClick={() => handleMutation.mutate(data.id)}
+    >
       <Bookmark
         size={iconSize}
         className={`${bookmarked ? "stroke-pri fill-pri" : "fill-none"}`}
@@ -148,17 +151,35 @@ export function Names({ data }) {
   );
 }
 
-export function Content({ text, imgUrl }) {
+function UnsupportedMediaType() {
+  return <div className="text-error">Sorry: Do not support media type</div>;
+}
+
+export function Content({ text, mediaType, mediaUrl }) {
   return (
     <>
       <div className="whitespace-pre-wrap text-md">{text}</div>
 
-      {imgUrl && (
-        <img
-          className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
-          src={imgUrl}
-          alt=""
-        />
+      {mediaType && (
+        <>
+          {mediaType.startWith("image/") ? (
+            <img
+              className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
+              src={mediaUrl}
+              alt=""
+            />
+          ) : mediaType.startWith("video/") ? (
+            <video
+              className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
+              src={mediaUrl}
+              controls
+              loop
+              alt=""
+            />
+          ) : (
+            <UnsupportedMediaType />
+          )}
+        </>
       )}
     </>
   );
