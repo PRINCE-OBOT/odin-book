@@ -40,9 +40,9 @@ export async function handleSignup(
 }
 
 export const googleSignIn = async () => {
-  await signIn("google", { redirectTo: "/home" });
+  await signIn("google", { redirectTo: "/" });
 };
 
 export const githubSignIn = async () => {
-  await signIn("github", { redirectTo: "/home" });
+  await signIn("github", { redirectTo: "/" });
 };

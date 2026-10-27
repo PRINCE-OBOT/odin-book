@@ -30,6 +30,12 @@ export default function ComposePostPage() {
   const isDisabledBtn =
     content.length <= 0 || textLengthError < 0 ? true : false;
 
+  const isSuccess = postState?.success;
+
+  if (isSuccess) {
+    router.back();
+  }
+
   return (
     <motion.form
       action={postAction}
@@ -48,6 +54,7 @@ export default function ComposePostPage() {
         content={content}
         contentRef={contentRef}
         placeholder="What's happening?"
+        textAreaName={'caption'}
       />
 
       <ComposeMediaPreview

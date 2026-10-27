@@ -46,8 +46,13 @@ export function ComposeCommentContent() {
 
   const { data } = queryPost(postId);
 
+  const createCommentBind = createComment.bind(null, {
+    postId,
+    to_id: data?.authorId!
+  });
+
   const [commentState, commentAction, commentPending] = useActionState(
-    createComment,
+    createCommentBind,
     null
   );
 
@@ -74,6 +79,7 @@ export function ComposeCommentContent() {
         content={content}
         contentRef={contentRef}
         placeholder={"Post your reply"}
+        textAreaName={'content'}
       />
 
       <ComposeMediaPreview

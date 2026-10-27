@@ -23,13 +23,13 @@ export function ComposeHeader({ isDisabledBtn, actionText, router }) {
   );
 }
 
-export function ComposeMain({ handleInputChange, content, contentRef, placeholder }) {
+export function ComposeMain({ handleInputChange, content, contentRef, placeholder, textAreaName }) {
   return (
     <div className="flex flex-1">
       <ProfileImg profileImgUrl="/hero_page_image.jpg" />
       <textarea
-        name="content"
-        id="content"
+        name={textAreaName}
+        id={textAreaName}
         placeholder={placeholder}
         className="p-2 flex-1 focus:outline-none resize-none scrollbar-hide"
         value={content}

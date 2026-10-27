@@ -151,35 +151,27 @@ export function Names({ data }) {
   );
 }
 
-function UnsupportedMediaType() {
-  return <div className="text-error">Sorry: Do not support media type</div>;
-}
 
 export function Content({ text, mediaType, mediaUrl }) {
+  
   return (
     <>
       <div className="whitespace-pre-wrap text-md">{text}</div>
-
-      {mediaType && (
-        <>
-          {mediaType.startWith("image/") ? (
-            <img
-              className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
-              src={mediaUrl}
-              alt=""
-            />
-          ) : mediaType.startWith("video/") ? (
-            <video
-              className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
-              src={mediaUrl}
-              controls
-              loop
-              alt=""
-            />
-          ) : (
-            <UnsupportedMediaType />
-          )}
-        </>
+      {mediaType.startsWith("image/") && (
+        <img
+          className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
+          src={mediaUrl}
+          alt=""
+        />
+      )}
+      {mediaType.startsWith("video/") && (
+        <video
+          className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
+          src={mediaUrl}
+          controls
+          loop
+          alt=""
+        />
       )}
     </>
   );

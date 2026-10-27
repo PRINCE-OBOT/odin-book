@@ -81,3 +81,4 @@ export function trim(text: string, MAX_TEXT_LEN: number) {
   if (text.length > MAX_TEXT_LEN) trimText += "...";
   return trimText;
 }
+

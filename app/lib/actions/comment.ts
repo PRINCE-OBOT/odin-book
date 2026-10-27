@@ -16,8 +16,8 @@ interface Data {
 }
 
 export async function createComment(
-  _prevState: null,
   { postId, to_id }: Data,
+  _prevState: CommentState | null,
   formData: FormData
 ): Promise<CommentState> {
   const session = await auth();
@@ -30,13 +30,14 @@ export async function createComment(
   const userId = session.user.id as string;
 
   try {
-    if (!content && !commentMedia) throw new AppError(`Comment content is required`);
+    if (!content && !commentMedia)
+      throw new AppError(`Comment content is required`);
 
-      const commentMediaUrl =
-        commentMedia instanceof File && commentMedia.size > 0
-          ? ((await uploadToCloudinary(commentMedia)) as { secure_url: string })
-              .secure_url
-          : null;
+    const commentMediaUrl =
+      commentMedia instanceof File && commentMedia.size > 0
+        ? ((await uploadToCloudinary(commentMedia)) as { secure_url: string })
+            .secure_url
+        : null;
 
     const comment = await prisma.comment.create({
       data: {

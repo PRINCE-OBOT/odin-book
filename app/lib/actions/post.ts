@@ -6,47 +6,22 @@ import { uploadToCloudinary } from "../cloudinary";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
+import { Session } from "next-auth";
+import { customAuth } from "@/app/utils/helper-server";
+import { Post } from "@/app/utils/type";
 
-export type PostState = {};
+export type PostState = { success: boolean; post?: Post; error?: AppError };
 
 export async function createPost(
   _prevState: null | PostState,
   formData: FormData
 ): Promise<PostState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to create a post.`);
-  }
-
-  const caption = formData.get("caption");
-  const media = formData.get("media");
-
-  if (!caption && !media) {
-    throw new AppError("Caption or Media is required");
-  }
-
   try {
-    const mediaUrl =
-      media instanceof File && media.size > 0
-        ? ((await uploadToCloudinary(media)) as { secure_url: string })
-            .secure_url
-        : null;
+    const session = await customAuth("create post");
 
-    const post = await prisma.post.create({
-      data: {
-        authorId: session.user.id as string,
-        caption: caption as string,
-        mediaUrl,
-        mediaType: (media as { type: string }).type
-      }
-    });
+    const userId = session.user?.id;
 
-    if (!post) {
-      throw new AppError("Failed to create post");
-    }
-
-    updateTag(`posts-${session.user.id}`);
-    updateTag("for-you-post");
+    const post = await postCreation(formData, userId);
 
     return { success: true, post };
   } catch (error) {
@@ -54,64 +29,17 @@ export async function createPost(
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong");
+    throw new Error(`Something went wrong ${error}`);
   }
 }
 
 export async function getPost(_prevState: null, postId: string) {
-  "use cache";
-  cacheTag(`post-${postId}`);
-
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get a post.`);
-  }
-
-  const authorId = session?.user.id;
-
   try {
-    const post = await prisma.post.findUnique({
-      where: {
-        id: postId
-      },
-      include: {
-        _count: {
-          select: {
-            comments: true,
-            likes: true,
-            reposts: true,
-            bookmarks: true
-          }
-        },
-        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-        comments: {
-          select: {
-            id: true,
-            content: true,
-            authorId: true,
-            postId: true,
-            createdAt: true,
-            author: true
-          }
-        },
-        likes: true,
-        reposts: true,
-        bookmarks: true,
-        author: {
-          select: {
-            followers: {
-              where: { followingId: authorId },
-              select: { id: true }
-            }
-          }
-        }
-      }
-    });
+    const session = await customAuth("get single post");
 
-    if (!post) {
-      throw new AppError("Failed to get post");
-    }
+    const userId = session.user?.id;
 
+    const post = singlePost(postId, userId);
     return { success: true, post };
   } catch (error) {
     if (error instanceof AppError) {
@@ -123,61 +51,12 @@ export async function getPost(_prevState: null, postId: string) {
 }
 
 export async function getPosts(_prevState: null) {
-  "use cache";
-
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get posts.`);
-  }
-
-  cacheTag(`posts-${session.user.id}`);
-
-  const authorId = session.user.id;
-
   try {
-    const posts = await prisma.post.findMany({
-      orderBy: {
-        createdAt: "asc"
-      },
-      where: {
-        authorId
-      },
-      include: {
-        _count: {
-          select: {
-            comments: true,
-            likes: true,
-            reposts: true,
-            bookmarks: true
-          }
-        },
-        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-        comments: {
-          where: { authorId },
-          select: { id: true }
-        },
-        likes: {
-          where: { authorId },
-          select: { id: true }
-        },
-        reposts: {
-          where: { authorId },
-          select: { id: true }
-        },
-        bookmarks: {
-          where: { authorId },
-          select: { id: true }
-        },
-        author: {
-          select: {
-            followers: {
-              where: { followingId: authorId },
-              select: { id: true }
-            }
-          }
-        }
-      }
-    });
+    const session = await customAuth("get my posts");
+
+    const userId = session.user?.id;
+
+    const posts = await myPosts(userId!);
 
     return { success: true, posts };
   } catch (error) {
@@ -190,74 +69,12 @@ export async function getPosts(_prevState: null) {
 }
 
 export async function getForYouPosts(_prevState: null) {
-  "use cache";
-
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get for you posts.`);
-  }
-
-  cacheTag(`posts-${session.user.id}`);
-
-  const authorId = session.user.id;
-
   try {
-    const posts = await prisma.post.findMany({
-      orderBy: {
-        createdAt: "asc"
-      },
+    const session = await customAuth("get for you posts");
 
-      include: {
-        caption: true,
-        mediaType: true,
-        mediaUrl: true,
-        _count: {
-          select: {
-            comments: true,
-            likes: true,
-            reposts: true,
-            bookmarks: true
-          }
-        },
-        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-        comments: {
-          where: { authorId },
-          select: { id: true }
-        },
-        likes: {
-          where: { authorId },
-          select: { id: true }
-        },
-        reposts: {
-          where: { authorId },
-          select: { id: true }
-        },
-        bookmarks: {
-          where: { authorId },
-          select: { id: true }
-        },
-        author: {
-          select: {
-            name: true,
-            bio: true,
-            username: true,
-            coverImgUrl: true,
-            createdAt: true,
-            profileImgUrl: true,
-            _count: {
-              select: {
-                followers: true,
-                followings: true
-              }
-            },
-            followers: {
-              where: { followingId: authorId },
-              select: { id: true }
-            }
-          }
-        }
-      }
-    });
+    const userId = session.user?.id;
+
+    const posts = await forYouPosts(userId!);
 
     return { success: true, posts };
   } catch (error) {
@@ -265,73 +82,19 @@ export async function getForYouPosts(_prevState: null) {
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong while getting for you posts");
+    throw new Error(
+      `Something went wrong while getting for you posts ${error}`
+    );
   }
 }
 
 export async function getFollowingPosts(_prevState: null) {
-  "use cache";
-
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get following post.`);
-  }
-
-  // todo- invalidate the below tag when a post action is performed
-  cacheTag("following-post");
-
-  const authorId = session.user.id;
-
   try {
-    const posts = await prisma.post.findMany({
-      where: {
-        author: {
-          followers: {
-            some: {
-              followerId: authorId
-            }
-          }
-        }
-      },
-      orderBy: {
-        createdAt: "asc"
-      },
-      include: {
-        _count: {
-          select: {
-            comments: true,
-            likes: true,
-            reposts: true,
-            bookmarks: true
-          }
-        },
-        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-        comments: {
-          where: { authorId },
-          select: { id: true }
-        },
-        likes: {
-          where: { authorId },
-          select: { id: true }
-        },
-        reposts: {
-          where: { authorId },
-          select: { id: true }
-        },
-        bookmarks: {
-          where: { authorId },
-          select: { id: true }
-        },
-        author: {
-          select: {
-            followers: {
-              where: { followingId: authorId },
-              select: { id: true }
-            }
-          }
-        }
-      }
-    });
+    const session = await customAuth("get following posts");
+
+    const userId = session.user?.id;
+
+    const posts = await followingPosts(userId!);
 
     return { success: true, posts };
   } catch (error) {
@@ -348,43 +111,12 @@ export async function updatePost(
   postId: string,
   formData: FormData
 ): Promise<PostState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError("You must be logged in to update a post.");
-  }
-
-  const caption = formData.get("caption");
-  const media = formData.get("media");
-
-  if (!caption || !media) throw new AppError("Failed to delete bookmark");
-
   try {
-    const mediaUrl =
-      media instanceof File && media.size > 0
-        ? ((await uploadToCloudinary(media)) as { secure_url: string })
-            .secure_url
-        : null;
+    const session = await customAuth("update post");
 
-    const post = await prisma.post.update({
-      where: { id: postId },
-      data: {
-        authorId: session.user.id as string,
-        caption: caption as string,
-        mediaUrl,
-        mediaType: (media as { type: string }).type
-      }
-    });
+    const userId = session.user?.id;
 
-    if (!post) {
-      throw new AppError("Failed to update the post");
-    }
-
-    // render fresh posts from `getPosts`
-    updateTag(`posts-${session.user.id}`);
-
-    // render fresh post from `getPost`
-    updateTag(`post-${postId}`);
-    updateTag("for-you-post");
+    const post = await postUpdate(formData, postId, userId);
 
     return { success: true, post };
   } catch (error) {
@@ -397,24 +129,14 @@ export async function updatePost(
 }
 
 export async function deletePost(_prevState: null, postId: string) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get a delete a post.`);
-  }
-
   try {
-    const post = await prisma.post.delete({
-      where: {
-        id: postId
-      }
-    });
+    const session = await customAuth("delete post");
 
-    if (!post) {
-      throw new AppError("Failed to delete post");
-    }
+    const userId = session.user?.id;
 
-    updateTag(`posts-${session.user.id}`);
-    updateTag("for-you-post");
+    await postDeletion(postId, userId);
+
+    updateTag(`posts-${userId}`);
 
     return { success: true };
   } catch (error) {
@@ -424,4 +146,280 @@ export async function deletePost(_prevState: null, postId: string) {
 
     throw new Error("Something went wrong while deleting post");
   }
+}
+
+async function forYouPosts(userId: string) {
+  "use cache";
+  cacheTag(`posts`);
+
+  return await prisma.post.findMany({
+    orderBy: {
+      createdAt: "desc"
+    },
+    include: {
+      _count: {
+        select: {
+          comments: true,
+          likes: true,
+          reposts: true,
+          bookmarks: true
+        }
+      },
+      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+      comments: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      likes: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      reposts: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      bookmarks: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      author: {
+        select: {
+          name: true,
+          bio: true,
+          username: true,
+          coverImgUrl: true,
+          createdAt: true,
+          profileImgUrl: true,
+          _count: {
+            select: {
+              followers: true,
+              followings: true
+            }
+          },
+          followers: {
+            where: { followingId: userId },
+            select: { id: true }
+          }
+        }
+      }
+    }
+  });
+}
+
+async function followingPosts(userId: string) {
+  "use cache";
+  cacheTag(`posts`);
+
+  return await prisma.post.findMany({
+    where: {
+      author: {
+        followers: {
+          some: {
+            followerId: userId
+          }
+        }
+      }
+    },
+    orderBy: {
+      createdAt: "desc"
+    },
+    include: {
+      _count: {
+        select: {
+          comments: true,
+          likes: true,
+          reposts: true,
+          bookmarks: true
+        }
+      },
+      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+      comments: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      likes: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      reposts: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      bookmarks: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      author: {
+        select: {
+          followers: {
+            where: { followingId: userId },
+            select: { id: true }
+          }
+        }
+      }
+    }
+  });
+}
+
+async function myPosts(userId: string) {
+  "use cache";
+  cacheTag(`posts-${userId}`);
+
+  return await prisma.post.findMany({
+    orderBy: {
+      createdAt: "desc"
+    },
+    where: {
+      authorId: userId
+    },
+    include: {
+      _count: {
+        select: {
+          comments: true,
+          likes: true,
+          reposts: true,
+          bookmarks: true
+        }
+      },
+      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+      comments: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      likes: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      reposts: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      bookmarks: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      author: {
+        select: {
+          name: true,
+          bio: true,
+          username: true,
+          coverImgUrl: true,
+          createdAt: true,
+          profileImgUrl: true,
+          _count: {
+            select: {
+              followers: true,
+              followings: true
+            }
+          },
+          followers: {
+            where: { followingId: userId },
+            select: { id: true }
+          }
+        }
+      }
+    }
+  });
+}
+
+async function postCreation(formData: FormData, userId: string) {
+  const caption = formData.get("caption");
+  const media = formData.get("media");
+
+  if (!caption && !media) {
+    throw new AppError("Caption or Media is required");
+  }
+
+  const mediaUrl =
+    media instanceof File && media.size > 0
+      ? ((await uploadToCloudinary(media)) as { secure_url: string }).secure_url
+      : null;
+
+  updateTag(`posts-${userId}`);
+
+  return await prisma.post.create({
+    data: {
+      authorId: userId,
+      caption: caption as string,
+      mediaUrl,
+      mediaType: (media as { type: string }).type
+    }
+  });
+}
+
+async function singlePost(postId: string, userId: string) {
+  "use cache";
+  cacheTag(`post-${postId}`);
+
+  return await prisma.post.findUnique({
+    where: {
+      id: postId
+    },
+    include: {
+      _count: {
+        select: {
+          comments: true,
+          likes: true,
+          reposts: true,
+          bookmarks: true
+        }
+      },
+      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+      comments: {
+        select: {
+          id: true,
+          content: true,
+          authorId: true,
+          postId: true,
+          createdAt: true,
+          author: true
+        }
+      },
+      likes: true,
+      reposts: true,
+      bookmarks: true,
+      author: {
+        select: {
+          followers: {
+            where: { followingId: userId },
+            select: { id: true }
+          }
+        }
+      }
+    }
+  });
+}
+
+async function postDeletion(postId: string, userId: string) {
+  updateTag(`posts-${userId}`);
+
+  await prisma.post.delete({
+    where: {
+      id: postId
+    }
+  });
+}
+
+async function postUpdate(formData: FormData, postId: string, userId: string) {
+  const caption = formData.get("caption");
+  const media = formData.get("media");
+
+  if (!caption || !media) throw new AppError("Failed to delete bookmark");
+
+  const mediaUrl =
+    media instanceof File && media.size > 0
+      ? ((await uploadToCloudinary(media)) as { secure_url: string }).secure_url
+      : null;
+
+  updateTag(`posts-${userId}`);
+
+  return await prisma.post.update({
+    where: { id: postId },
+    data: {
+      authorId: userId as string,
+      caption: caption as string,
+      mediaUrl,
+      mediaType: (media as { type: string }).type
+    }
+  });
 }

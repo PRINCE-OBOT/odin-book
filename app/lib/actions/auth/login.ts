@@ -3,7 +3,7 @@
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 
-export type LoginState = { error: string; random: string } | null;
+export type LoginState = { error?: string; random: string; success?: string };
 
 export async function handleLogin(
   _prevState: LoginState,
@@ -16,9 +16,9 @@ export async function handleLogin(
     await signIn("credentials", {
       email,
       password,
-      redirectTo: "/home"
+      redirectTo: "/"
     });
-    return null;
+    return { success: 'Login successful', random: crypto.randomUUID() };
   } catch (err) {
     if (err instanceof AuthError) {
       return {

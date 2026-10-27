@@ -71,7 +71,7 @@ export default function LoginView() {
 
   return (
     <>
-      <h1 className="text-wrap text-[clamp(2.5rem,8vw,4rem)] font-bold text-white">
+      <h1 className="text-wrap text-[clamp(2.5rem,8vw,4rem)] font-bold text-black">
         Happening now.
       </h1>
       <div className="flex flex-col flex-1 gap-y-6">
@@ -93,9 +93,9 @@ export default function LoginView() {
 
         <form action={loginGuestAction} className="flex flex-col">
           <AnimatePresence initial={false}>
-            {show.guestLogin ? (
-              <Toast message={loginGuestState?.error} color="warning" />
-            ) : null}
+            {show.guestLogin && (
+              <Toast message={loginGuestState?.error} color="error" />
+            )}
           </AnimatePresence>
 
           <Input
@@ -126,9 +126,16 @@ export default function LoginView() {
 
         <form action={loginAction} className="flex flex-col gap-y-6">
           <AnimatePresence initial={false}>
-            {show.login ? (
-              <Toast message={loginState?.error} color="warning" />
-            ) : null}
+            {!loginPending && (
+              <>
+                {loginState?.error && (
+                  <Toast message={loginState?.error} color="error" />
+                )}
+                {loginState?.success && (
+                  <Toast message={loginState?.success} color="neutral" />
+                )}
+              </>
+            )}
           </AnimatePresence>
 
           <Input

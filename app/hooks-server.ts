@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCurrentPage, queryKeys } from "@/app/utils/helper";
 
-import { getFollowingPosts, getPost, getPosts } from "./lib/actions/post";
+import { getFollowingPosts, getForYouPosts, getPost, getPosts } from "./lib/actions/post";
 import { authorObj, obj, obj2 } from "./page";
 import { AuthorProps, Comment, NotificationProps, Post } from "./utils/type";
 import { getNotifications } from "./lib/actions/notification";
@@ -24,21 +24,21 @@ export function queryForYouPosts() {
     queryKey: queryKeys.forYou,
 
     queryFn: async () => {
-      // const response = await getPosts(null);
+      const response = await getForYouPosts(null);
 
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
 
-      // queryKeys.recentPosts = [...queryKeys.forYou];
-      // return response.posts;
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          queryKeys.currentPosts = [...queryKeys.forYou];
+      queryKeys.currentPosts = [...queryKeys.forYou];
+      
+      return response.posts;
+      // return new Promise((res, rej) => {
+      //   setTimeout(() => {
 
-          res([obj, obj2]);
-        }, 100);
-      });
+      //     res([obj, obj2]);
+      //   }, 100);
+      // });
     },
 
     placeholderData: () => {
@@ -52,7 +52,7 @@ export function queryFollowingPosts() {
     queryKey: queryKeys.following,
 
     queryFn: async () => {
-      //   const response = await getFollowingPosts(null);
+        // const response = await getFollowingPosts(null);
 
       // if (!response.success) {
       //   throw new Error(response.error?.message, response.error);

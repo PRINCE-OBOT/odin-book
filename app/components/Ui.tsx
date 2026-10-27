@@ -21,7 +21,7 @@ export function Button({ Icon, CustomIcon, text, pending }: ButtonProps) {
   return (
     <button
       disabled={pending}
-      className="flex flex-1 items-center justify-center gap-x-2 text-nowrap dark:text-black dark:bg-white p-3 rounded-2xl"
+      className="flex flex-1 items-center justify-center gap-x-2 text-nowrap text-white bg-black p-3 rounded-2xl"
     >
       {Icon && <Icon />}
       {CustomIcon && <CustomIcon dim="flex-[0_0_20px]" />}
@@ -134,14 +134,14 @@ export function FieldError({ message }: { message: string }) {
 
 interface ToastProps {
   message: string | undefined;
-  color: "warning" | "success" | "neutral";
+  color: "error" | "success" | "neutral";
 }
 
 export function Toast({ message, color }: ToastProps) {
   const colorMap = {
-    warning: "text-warning-fg bg-warning-bg",
+    error: "bg-error text-warning",
     success: "text-success-fg bg-success-bg",
-    neutral: "text-black bg-pri dark:text-gray-100"
+    neutral: "text-black bg-pri text-white"
   };
 
   return (

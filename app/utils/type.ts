@@ -29,21 +29,21 @@ export interface AuthorProps {
 export interface Post {
   id: string;
   authorId: string;
-  author: AuthorProps;
-  caption: string;
+  author?: AuthorProps;
+  caption: string | null;
   mediaUrl: string | null;
   mediaType: string | null;
-  comments: Comment[];
-  bookmarks: Bookmark[];
-  likes: PostLike[];
-  _count: {
+  comments?: Comment[];
+  bookmarks?: Bookmark[];
+  likes?: PostLike[];
+  _count?: {
     comments: number;
     likes: number;
     reposts: number;
     bookmarks: number;
   };
   createdAt: Date;
-  reposts: Repost[];
+  reposts?: Repost[];
 }
 
 export interface Repost {

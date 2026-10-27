@@ -41,7 +41,11 @@ function PostCardMain({ post }) {
     <Link href={`/posts/${post.id}`}>
       <PostCardHeader post={post} />
 
-      <Content text={post.caption} mediaUrl={post.mediaUrl} mediaType={post.mediaType} />
+      <Content
+        text={post.caption}
+        mediaUrl={post.mediaUrl}
+        mediaType={post.mediaType}
+      />
     </Link>
   );
 }
