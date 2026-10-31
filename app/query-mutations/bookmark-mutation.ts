@@ -3,7 +3,7 @@ import { queryKeys } from "@/app/utils/helper";
 import { Bookmark, Comment, Post } from "../utils/type";
 import { createRepost, undoRepost } from "../lib/actions/repost";
 import { createBookmark, undoBookmark } from "../lib/actions/bookmark";
-import { authorObj, obj } from "../page";
+import { authorObj, obj } from "../(app)/page";
 
 interface BookmarkProps {
   id: string;
@@ -206,32 +206,39 @@ export function useBookmarkMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (postId: string) => {
-      const posts = queryClient.getQueryData<Post[]>(queryKeys.currentPosts);
+    mutationFn: async ({
+      postId,
+      bookmarked
+    }: {
+      postId: string;
+      bookmarked: boolean;
+    }) => {
+      if (bookmarked) {
+        const response = await undoBookmark(null, postId);
 
-      const post =
-        posts?.find((post) => post.id === postId) ||
-        queryClient.getQueryData<Post>(queryKeys.currentPost);
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
 
-      if (!post) return;
-
-      if (post.bookmarks.length > 0) {
-        bookmarks.push(bookmark);
-        // const response = await createBookmark(null, postId);
-        // if (!response.success) {
-        //   throw new Error(response?.error?.message, response.error);
-        // }
-        // return response;
+        return response;
       } else {
-        // const response = await undoBookmark(null, postId);
-        // if (!response.success) {
-        //   throw new Error(response.error?.message, response.error);
-        // }
-        // return response;
+        const response = await createBookmark(null, postId);
+
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
+
+        return response;
       }
     },
 
-    onMutate: async (postId: string) => {
+    onMutate: async ({
+      postId,
+      bookmarked
+    }: {
+      postId: string;
+      bookmarked: boolean;
+    }) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
         queryKey: queryKeys.currentPost
@@ -259,7 +266,7 @@ export function useBookmarkMutation() {
 
         const post = old.post;
 
-        if (post.bookmarks.length > 0) {
+        if (bookmarked) {
           return {
             ...old,
             post: {
@@ -290,7 +297,7 @@ export function useBookmarkMutation() {
       queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
         if (!old) return old;
 
-        if (old.bookmarks.length > 0) {
+        if (bookmarked) {
           return {
             ...old,
             _count: {
@@ -317,7 +324,7 @@ export function useBookmarkMutation() {
 
         return posts.map((post) => {
           if (post.id === postId) {
-            if (post.bookmarks.length > 0) {
+            if (bookmarked) {
               return {
                 ...post,
                 _count: {

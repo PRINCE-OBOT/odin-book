@@ -1,11 +1,16 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCurrentPage, queryKeys } from "@/app/utils/helper";
 
-import { getFollowingPosts, getForYouPosts, getPost, getPosts } from "./lib/actions/post";
-import { authorObj, obj, obj2 } from "./page";
+import {
+  getFollowingPosts,
+  getForYouPosts,
+  getPost,
+  getPosts
+} from "./lib/actions/post";
+import { authorObj, obj, obj2 } from "./(app)/page";
 import { AuthorProps, Comment, NotificationProps, Post } from "./utils/type";
 import { getNotifications } from "./lib/actions/notification";
-import { notifications } from "./notifications/page";
+import { notifications } from "./(app)/notifications/page";
 import { useSearchParams } from "next/navigation";
 import { getProfile } from "./lib/actions/profile";
 import { getConversation, getConversations } from "./lib/actions/conversation.";
@@ -31,7 +36,7 @@ export function queryForYouPosts() {
       }
 
       queryKeys.currentPosts = [...queryKeys.forYou];
-      
+
       return response.posts;
       // return new Promise((res, rej) => {
       //   setTimeout(() => {
@@ -52,20 +57,14 @@ export function queryFollowingPosts() {
     queryKey: queryKeys.following,
 
     queryFn: async () => {
-        // const response = await getFollowingPosts(null);
+      const response = await getFollowingPosts(null);
 
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
 
-      // queryKeys.recentPosts = ["following"];
-      // return response.posts;
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          queryKeys.currentPosts = [...queryKeys.following];
-          res([obj, obj2]);
-        }, 5000);
-      });
+      queryKeys.currentPosts = [...queryKeys.following];
+      return response.posts;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
@@ -78,19 +77,13 @@ export function queryPosts() {
     queryKey: queryKeys.myPosts,
 
     queryFn: async () => {
-      // const response = await getPosts(null);
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
-      // queryKeys.recentPosts = ["my-posts"];
-      // return response.posts;
+      const response = await getPosts(null);
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
 
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          queryKeys.currentPosts = [...queryKeys.myPosts];
-          res([obj, obj2]);
-        }, 1000);
-      });
+      queryKeys.currentPosts = [...queryKeys.myPosts];
+      return response.posts;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
@@ -112,7 +105,6 @@ export function queryBookmarks() {
       return new Promise((res, rej) => {
         setTimeout(() => {
           res(bookmarks);
-          console.log("bookmarks", bookmarks);
         }, 1000);
       });
     },
@@ -150,19 +142,13 @@ export function queryProfile(username: string, { notificationId, postId }) {
     queryKey: queryKeys.profile(username),
 
     queryFn: async () => {
-      // const response = await getProfile(null, username);
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
-      // return response.user;
+      const response = await getProfile(null, username);
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+      queryKeys.currentProfile = [username];
 
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          queryKeys.currentProfile = [username];
-
-          res(profileData);
-        }, 5000);
-      });
+      return response.user;
     },
 
     placeholderData: () => {

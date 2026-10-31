@@ -150,7 +150,7 @@ export async function deletePost(_prevState: null, postId: string) {
 
 async function forYouPosts(userId: string) {
   "use cache";
-  cacheTag(`posts`);
+  cacheTag(`posts-${userId}`);
 
   return await prisma.post.findMany({
     orderBy: {
@@ -208,7 +208,7 @@ async function forYouPosts(userId: string) {
 
 async function followingPosts(userId: string) {
   "use cache";
-  cacheTag(`posts`);
+  cacheTag(`posts-${userId}`);
 
   return await prisma.post.findMany({
     where: {

@@ -7,11 +7,13 @@ import {
   InputUploader
 } from "@/app/components/Ui";
 import { Camera, LucideIcon, X } from "lucide-react";
-import React, { useActionState, useEffect, useState } from "react";
+import React, { useActionState, useContext, useEffect, useState } from "react";
 import { editProfile } from "../lib/actions/profile";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
 import { queryProfile } from "../hooks-server";
+import { AuthContext, queryKeys } from "../utils/helper";
+import { useQueryClient } from "@tanstack/react-query";
 
 function EditIcon({ Icon }: { Icon: LucideIcon }) {
   return (
@@ -21,12 +23,12 @@ function EditIcon({ Icon }: { Icon: LucideIcon }) {
   );
 }
 
-/* 
-data be used to display info
+export function EditProfileContent() {
+  const { user } = useContext(AuthContext);
+  const queryClient = useQueryClient();
 
- */
+  const username = user.username;
 
-export function EditProfileContent({ username }: { username: string }) {
   const router = useRouter();
 
   const [editProfileState, editProfileAction, editProfilePending] =
@@ -69,7 +71,6 @@ export function EditProfileContent({ username }: { username: string }) {
     if (isSaveBtnDisabled) e.preventDefault();
   }
 
-
   return (
     <>
       <form
@@ -84,6 +85,12 @@ export function EditProfileContent({ username }: { username: string }) {
           <button
             disabled={isSaveBtnDisabled}
             className="text-sm px-3 py-1 rounded-3xl text-black font-bold disabled:bg-pri/50 bg-pri"
+            onClick={() => {
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.profile(username)
+              });
+              router.back();
+            }}
           >
             Save
           </button>

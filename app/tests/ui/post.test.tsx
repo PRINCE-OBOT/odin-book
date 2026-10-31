@@ -1,4 +1,4 @@
-import Post from "@/app/compose/post/page";
+import Post from "@/app/(app)/compose/post/page";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MORE_THAN_FOUR_HUNDRED_CHARACTER } from "./helper";

@@ -6,6 +6,7 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { Repost } from "@/app/utils/type";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
 
 export type RepostState = {
   success: boolean;
@@ -13,74 +14,73 @@ export type RepostState = {
   repost?: Repost | undefined;
 };
 
+async function repostCreation(postId: string, userId: string) {
+  const where = {
+    AND: [
+      {
+        postId,
+        authorId: userId
+      }
+    ]
+  };
+
+  const reposts = await prisma.repost.findMany({ where });
+
+  if (reposts.length !== 0) return;
+
+  await prisma.repost.create({
+    data: {
+      authorId: userId,
+      postId
+    }
+  });
+
+  updateTag(`repost-${userId}`);
+  updateTag(`posts-${userId}`);
+}
+
 export async function createRepost(
   _prevState: null,
   postId: string
 ): Promise<RepostState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to create a repost.`);
-  }
-
-  const userId = session.user.id as string;
-
   try {
-    const where = {
-      AND: [
-        {
-          postId,
-          authorId: userId
-        }
-      ]
-    };
+    const session = await customAuth("create repost");
 
-    const isRepost = await prisma.repost.findMany({ where });
+    const userId = session.user?.id;
 
-    if (isRepost.length !== 0) {
-      throw new AppError("Failed: post has already been reposted");
-    }
+    await repostCreation(postId, userId);
 
-    const repost = await prisma.repost.create({
-      data: {
-        authorId: userId,
-        postId
-      }
-    });
-
-    if (!repost) {
-      throw new AppError("Failed to create a repost");
-    }
-
-    updateTag(`repost-${userId}`);
-
-    return { success: true, repost };
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong while creating a repost");
+    throw new Error(`Something went wrong while creating a repost ${error}`);
   }
 }
 
-export async function getRepost(_prevState: null, repostId: string) {
+async function repostGet(repostId: string, userId: string) {
   "use cache";
-  cacheTag(`repost-${repostId}`);
+  cacheTag(`repost-${userId}`);
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get a repost.`);
-  }
+  return await prisma.repost.findUnique({
+    where: {
+      id: repostId
+    },
+    include: {
+      post: true
+    }
+  });
+}
 
+export async function getRepost(_prevState: null, repostId: string) {
   try {
-    const repost = await prisma.repost.findUnique({
-      where: {
-        id: repostId
-      },
-      include: {
-        post: true
-      }
-    });
+    const session = await customAuth("get repost");
+
+    const userId = session.user?.id;
+
+    const repost = await repostGet(repostId, userId);
 
     return { success: true, repost };
   } catch (error) {
@@ -92,29 +92,30 @@ export async function getRepost(_prevState: null, repostId: string) {
   }
 }
 
-export async function getReposts(_prevState: null) {
+async function repostsGet(userId: string) {
   "use cache";
+  cacheTag(`reposts-${userId}`);
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get reposts.`);
-  }
+  return await prisma.repost.findMany({
+    orderBy: {
+      createdAt: "asc"
+    },
+    where: {
+      authorId: userId
+    },
+    include: {
+      post: true
+    }
+  });
+}
 
-  cacheTag(`repost-${session.user.id}`);
-
+export async function getReposts(_prevState: null) {
   try {
-    const reposts = await prisma.repost.findMany({
-      orderBy: {
-        createdAt: "asc"
-      },
-      where: {
-        authorId: session.user.id
-      },
-      include: {
-        post: true
-      }
-    });
+    const session = await customAuth("get reposts");
 
+    const userId = session.user?.id;
+
+    const reposts = await repostsGet(userId);
     return { success: true, reposts };
   } catch (error) {
     if (error instanceof AppError) {
@@ -125,37 +126,35 @@ export async function getReposts(_prevState: null) {
   }
 }
 
+async function repostUndo(postId: string, userId: string) {
+  const where = {
+    AND: [
+      {
+        postId,
+        authorId: userId
+      }
+    ]
+  };
+
+  const isRepost = await prisma.repost.findMany({ where });
+
+  if (isRepost.length === 0) return;
+
+  const repost = await prisma.repost.deleteMany({ where });
+
+  updateTag(`reposts-${userId}`);
+  updateTag(`repost-${postId}`);
+
+  updateTag(`posts-${userId}`);
+}
+
 export async function undoRepost(_prevState: null, postId: string) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to undo the repost.`);
-  }
-
-  const userId = session.user.id;
-
   try {
-    const where = {
-      AND: [
-        {
-          postId,
-          authorId: userId
-        }
-      ]
-    };
+    const session = await customAuth("undo repost");
 
-    const isRepost = await prisma.repost.findMany({ where });
+    const userId = session.user?.id;
 
-    if (isRepost.length === 0) {
-      throw new AppError("Failed: post to repost does not exist");
-    }
-
-    const repost = await prisma.repost.deleteMany({ where });
-
-    if (!repost) {
-      throw new AppError("Failed to delete repost");
-    }
-
-    updateTag(`reposts-${session.user.id}`);
+    await repostUndo(postId, userId);
 
     return { success: true };
   } catch (error) {

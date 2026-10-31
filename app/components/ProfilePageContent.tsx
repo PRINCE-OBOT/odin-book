@@ -1,7 +1,13 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { startTransition, useActionState, useEffect, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useContext,
+  useEffect,
+  useState
+} from "react";
 import { ButtonCarousel, Follow } from "../components/Ui";
 import { PostsCarousel } from "../components/PostsCarousel";
 import {
@@ -17,7 +23,7 @@ import { queryPosts, queryProfile } from "../hooks-server";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthorProps } from "../utils/type";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
-import { queryKeys } from "../utils/helper";
+import { AuthContext, queryKeys } from "../utils/helper";
 import { createConversation } from "../lib/actions/conversation.";
 
 const buttonCarouselData = [
@@ -52,8 +58,8 @@ function ProfileHeader({ data, router }: { data: AuthorProps }) {
         </div>
       </div>
       <div>
-        <div>{data.name}</div>
-        <div className="text-faint">{data.posts.length} posts</div>
+        <div>{data?.name}</div>
+        <div className="text-faint">{data?._count?.posts} posts</div>
       </div>
       <div className="pr-2">
         <Search onClick={handleClick} />
@@ -64,15 +70,20 @@ function ProfileHeader({ data, router }: { data: AuthorProps }) {
 
 function ProfileAndCoverImg({
   data,
-  isUserMe
+  isUserMe,
+  router
 }: {
   data: AuthorProps;
   isUserMe: boolean;
 }) {
+  function navigateToEditProfile() {
+    router.push("/edit-profile");
+  }
+
   return (
     <div className="relative h-[100px] bg-pri">
       <img
-        src={data.coverImgUrl}
+        src={data?.coverImgUrl}
         alt=""
         className="h-full w-full object-cover"
       />
@@ -81,19 +92,19 @@ function ProfileAndCoverImg({
 
       <div className="absolute bottom-0 translate-y-[80%] left-3 h-[130px] w-[130px] rounded-full bg-white">
         <img
-          src={data.profileImgUrl}
+          src={data?.profileImgUrl}
           alt=""
           className="h-full w-full object-cover rounded-full"
         />
       </div>
 
       {isUserMe && (
-        <Link
-          href="/edit-profile"
+        <button
+          onClick={navigateToEditProfile}
           className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm"
         >
           Edit Profile
-        </Link>
+        </button>
       )}
     </div>
   );
@@ -131,9 +142,9 @@ function MessageAndFollow({
     useActionState(createConversation, null);
 
   function handleNavigateToConversation() {
-    const conversationParticipants = data.conversationParticipants;
+    const conversationParticipants = data?.conversationParticipants;
 
-    if (conversationParticipants.length > 0) {
+    if (conversationParticipants?.length > 0) {
       router.push(`/chats/${conversationParticipants[0].conversationId}`);
     } else {
       startTransition(() =>
@@ -173,45 +184,45 @@ function MessageAndFollow({
   );
 }
 
-function ProfileDetailData({ data, isUserMe }: { data: AuthorProps }) {
+function ProfileDetailData({ data }: { data: AuthorProps }) {
   return (
     <div className="pt-[125px] p-3 flex flex-col gap-y-3">
       <div>
-        <h2 className="font-bold text-2xl">{data.name}</h2>
-        <div className="text-faint">{data.username}</div>
+        <h2 className="font-bold text-2xl">{data?.name}</h2>
+        <div className="text-faint">{data?.username}</div>
       </div>
 
-      <div>{data.bio}</div>
-      <div className="text-faint">{`${data.createdAt}`}</div>
+      <div>{data?.bio}</div>
+      <div className="text-faint">{`${data?.createdAt}`}</div>
       <div className="flex gap-x-6">
-        <Follow count={data._count.followings} text="Following" />
-        <Follow count={data._count.followers} text="Followers" />
+        <Follow count={data?._count?.followings} text="Following" />
+        <Follow count={data?._count?.followers} text="Followers" />
       </div>
     </div>
   );
 }
 
-export function ProfilePageContent({
-  username,
-  user
-}: {
-  username: string;
-  user: { username: string };
-}) {
-  const notificationId = useSearchParams().get("notificationId");
-  const postId = useSearchParams().get("postId");
+export function ProfilePageContent({ username }: { username: string }) {
+  const { user } = useContext(AuthContext);
 
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
   const [activeTab, setActiveTab] = useState(0);
 
   const router = useRouter();
 
+  const notificationId = useSearchParams().get("notificationId");
+  const postId = useSearchParams().get("postId");
+
+  const { isLoading, data } = queryProfile(username, {
+    notificationId,
+    postId
+  });
+
   const followMutation = useFollowMutation({
     notificationId,
     username,
     postId
   });
-  const { data } = queryProfile(username, { notificationId, postId });
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -227,51 +238,52 @@ export function ProfilePageContent({
     };
   }, [emblaApi]);
 
-  if (!data) return;
+  // if (!data || isLoading) return <div>Skeleton profile</div>;
 
   const isUserMe = username === user.username;
 
   return (
-    <div className="flex flex-col gap-y-3">
-      <ProfileHeader data={data} router={router} />
-      <div>
-        <ProfileAndCoverImg data={data} isUserMe={isUserMe} />
+    <>
+      <div className="flex flex-col gap-y-3">
+        <ProfileHeader data={data} router={router} />
+        <div>
+          <ProfileAndCoverImg data={data} isUserMe={isUserMe} router={router} />
 
-        <ProfileDetailData data={data} />
+          <ProfileDetailData data={data} />
 
-        <MessageAndFollow
-          data={data}
-          isUserMe={isUserMe}
-          handleMutation={followMutation}
-          router={router}
+          <MessageAndFollow
+            data={data}
+            isUserMe={isUserMe}
+            handleMutation={followMutation}
+            router={router}
+          />
+        </div>
+
+        <div className="flex gap-x-8 overflow-x-auto">
+          {buttonCarouselData.map(({ text, Icon }, index) => (
+            <ButtonCarousel
+              text={text}
+              tab={index}
+              Icon={Icon}
+              activeTab={activeTab}
+              emblaApi={emblaApi}
+              key={index}
+            />
+          ))}
+        </div>
+
+        <PostsCarousel
+          activeTab={activeTab}
+          postCategory={[
+            { query: queryPosts },
+            // the below page: value will be update their own page, like replies, reposts, likes
+            { query: queryPosts },
+            { query: queryPosts },
+            { query: queryPosts }
+          ]}
+          emblaRef={emblaRef}
         />
       </div>
-
-      <div className="flex gap-x-8 overflow-x-auto">
-        {buttonCarouselData.map(({ text, Icon }, index) => (
-          <ButtonCarousel
-            text={text}
-            tab={index}
-            Icon={Icon}
-            activeTab={activeTab}
-            emblaApi={emblaApi}
-            key={index}
-          />
-        ))}
-      </div>
-
-      {/* work on data been passed through the  */}
-      <PostsCarousel
-        activeTab={activeTab}
-        postCategory={[
-          { query: queryPosts },
-          // the below page: value will be update their own page, like replies, reposts, likes
-          { query: queryPosts },
-          { query: queryPosts },
-          { query: queryPosts }
-        ]}
-        emblaRef={emblaRef}
-      />
-    </div>
+    </>
   );
 }

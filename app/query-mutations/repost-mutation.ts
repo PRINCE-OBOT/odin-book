@@ -2,42 +2,46 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
 import { Comment, Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
-import { createRepost, undoRepost } from "../lib/actions/repost";
+import { createRepost, toggleRepost, undoRepost } from "../lib/actions/repost";
 
 // use this part to control the like and unlike of post
 export function useRepostMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
-      const posts = queryClient.getQueryData<Post[]>(queryKeys.currentPosts);
+    mutationFn: async ({
+      postId,
+      reposted
+    }: {
+      postId: string;
+      reposted: boolean;
+    }) => {
+      if (reposted) {
+        const response = await undoRepost(null, postId);
 
-      // if (!posts) return;
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
 
-      // const post = posts.find((post) => post.id === postId);
+        return response;
+      } else {
+        const response = await createRepost(null, postId);
 
-      // if (!post) return;
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
 
-      // if (post.reposts.length > 0) {
-      //   const response = await undoRepost(null, postId);
-
-      //   if (!response.success) {
-      //     throw new Error(response?.error?.message, response.error);
-      //   }
-
-      //   return response;
-      // } else {
-      //   const response = await createRepost(null, postId);
-
-      //   if (!response.success) {
-      //     throw new Error(response?.error?.message, response.error);
-      //   }
-
-      //   return response;
-      // }
+        return response;
+      }
     },
 
-    onMutate: async (postId: string) => {
+    onMutate: async ({
+      postId,
+      reposted
+    }: {
+      postId: string;
+      reposted: boolean;
+    }) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
         queryKey: queryKeys.currentPost
@@ -64,7 +68,7 @@ export function useRepostMutation() {
       queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
         if (!old) return old;
 
-        if (old.reposts.length > 0) {
+        if (reposted) {
           return {
             ...old,
             _count: {
@@ -90,7 +94,7 @@ export function useRepostMutation() {
 
         const post = old.post;
 
-        if (post.reposts.length > 0) {
+        if (reposted) {
           return {
             ...old,
             post: {
@@ -166,7 +170,7 @@ export function useRepostMutation() {
         queryKeys.currentComment,
         context.previousComment
       );
-
+      console.log("joklo");
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
     },
@@ -179,10 +183,11 @@ export function useRepostMutation() {
       });
 
       // Mark home feed as stale and refetch if active
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.currentPosts
-      });
+      // queryClient.invalidateQueries({
+      //   queryKey: queryKeys.currentPosts
+      // });
 
+      console.log(queryKeys.currentPosts);
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentComment
       });

@@ -5,6 +5,7 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
 
 export type BookmarkState = {
   success: boolean;
@@ -13,32 +14,39 @@ export type BookmarkState = {
   bookmarks?: [{}];
 };
 
+async function bookmarkCreation(postId: string, userId: string) {
+  const isBookmarked = await prisma.bookmark.findMany({
+    where: {
+      authorId: userId,
+      postId
+    }
+  });
+
+  if (isBookmarked.length !== 0) return;
+
+  await prisma.bookmark.create({
+    data: {
+      authorId: userId,
+      postId
+    }
+  });
+
+  updateTag(`bookmarks-${userId}`);
+  updateTag(`posts-${userId}`);
+}
+
 export async function createBookmark(
   _prevState: null,
   postId: string
 ): Promise<BookmarkState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to create a bookmark.`);
-  }
-
-  const authorId = session.user.id as string;
-
   try {
-    const bookmark = await prisma.bookmark.create({
-      data: {
-        authorId,
-        postId
-      }
-    });
+    const session = await customAuth("create bookmark");
 
-    updateTag(`bookmarks-${authorId}`);
+    const userId = session.user?.id;
 
-    if (!bookmark) {
-      throw new AppError(`Failed to create bookmark.`);
-    }
+    await bookmarkCreation(postId, userId);
 
-    return { success: true, bookmark };
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -116,33 +124,33 @@ export async function getBookmarks(_prevState: null) {
   }
 }
 
+async function bookmarkUndo(postId: string, userId: string) {
+  const where = {
+    AND: [
+      {
+        postId,
+        authorId: userId
+      }
+    ]
+  };
+
+  const bookmarks = await prisma.bookmark.findMany({ where });
+
+  if (bookmarks.length === 0) return;
+
+  await prisma.bookmark.deleteMany({ where });
+
+  updateTag(`bookmarks-${userId}`);
+  updateTag(`posts-${userId}`);
+}
+
 export async function undoBookmark(_prevState: null, postId: string) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to undo bookmark.`);
-  }
-
-  const userId = session.user.id;
-
   try {
-    const where = {
-      AND: [
-        {
-          postId,
-          authorId: userId
-        }
-      ]
-    };
+    const session = await customAuth("toggle repost");
 
-    const isRepost = await prisma.bookmark.findMany({ where });
+    const userId = session.user?.id;
 
-    if (isRepost.length === 0) {
-      throw new AppError(`Could not find bookmark to undo.`);
-    }
-
-    await prisma.bookmark.deleteMany({ where });
-
-    updateTag(`bookmarks-${session.user.id}`);
+    await bookmarkUndo(postId, userId);
 
     return { success: true };
   } catch (error) {
@@ -150,6 +158,6 @@ export async function undoBookmark(_prevState: null, postId: string) {
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong");
+    throw new Error(`Something went wrong {${error}`);
   }
 }

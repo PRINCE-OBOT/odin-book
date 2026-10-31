@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import Home, { obj } from "@/app/page";
+import Home, { obj } from "@/app/(app)/page";
 import { PostCard } from "@/app/components/PostsCarousel";
 import { bookmarks } from "@/app/query-mutations/bookmark-mutation";
 

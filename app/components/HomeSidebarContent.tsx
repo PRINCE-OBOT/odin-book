@@ -5,7 +5,8 @@ import { queryProfile } from "../hooks-server";
 import { Follow, ProfileImg } from "./Ui";
 import Link from "next/link";
 import { useSidebar } from "./useHomeSidebar";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { AuthContext } from "../utils/helper";
 
 function SidebarHeaderContent({ data }) {
   return (
@@ -67,8 +68,13 @@ function ApplyTheme({ id, text, themeValue }) {
   );
 }
 
-export function HomeSidebarContent({ username }: { username: string }) {
-  const { data } = queryProfile(username, { notificationId: "", postId: "" });
+export function HomeSidebarContent() {
+  const { user } = useContext(AuthContext);
+
+  const { data } = queryProfile(user.username, {
+    notificationId: "",
+    postId: ""
+  });
 
   const [themeValue, setThemeValue] = useState("device-theme");
   const [html, setHtml] = useState<HTMLHtmlElement | null>(null);
@@ -160,7 +166,7 @@ export function HomeSidebarContent({ username }: { username: string }) {
 
         <div className="flex flex-col gap-y-6 text-xl py-8">
           {SidebarLists.map((list) => (
-            <List key={list.id} list={list} username={username}></List>
+            <List key={list.id} list={list} username={user.username}></List>
           ))}
         </div>
 

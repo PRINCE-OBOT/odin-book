@@ -10,7 +10,7 @@ export function ComingSoonContent() {
   }
 
   return (
-    <div onClick={handleClick} className="absolute inset-0 bg-black/70 flex items-center justify-center">
+    <div onClick={handleClick} className="absolute inset-0 bg-white/70 flex items-center justify-center">
         <div className="font-bold text-pri">Feature Coming Soon...</div>
     </div>
   );

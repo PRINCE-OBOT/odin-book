@@ -8,22 +8,29 @@ declare global {
 
 export interface AuthorProps {
   id: string;
+  profileImgUrl: string | null;
   createdAt: Date;
   name: string;
-  username: string ;
+  username: string | null;
   email: string;
   bio: string | null;
-  coverImgUrl: string;
-  profileImgUrl: string;
+  coverImgUrl: string | null;
   passwordHash: string | null;
   emailVerified: Date | null;
   image: string | null;
-  followers: { id: string }[];
   _count: {
-    followings: number,
-    followers: number
-  }
-  posts: { id: string }[];
+    followers: number;
+    followings: number;
+    posts: number
+  };
+
+  followers: {
+    id: string;
+  }[];
+  conversationParticipants: {
+    userId: string;
+    conversationId: string;
+  }[];
 }
 
 export interface Post {
@@ -52,7 +59,6 @@ export interface Repost {
 
 export interface Bookmark {
   id: string;
-  
 }
 
 export interface PostLike {
@@ -71,7 +77,7 @@ export interface Comment {
   _count: { likes: number };
   author: AuthorProps;
   createdAt: Date;
-  post: Post
+  post: Post;
 }
 
 export interface Follow {
@@ -87,7 +93,7 @@ export interface NotificationProps {
   postId?: string;
   commentId?: string;
   comment?: Comment;
-  post?: Post
+  post?: Post;
 }
 
 export type ScrollHistory = "forYouPost" | "following";

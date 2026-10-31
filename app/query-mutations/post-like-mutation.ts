@@ -1,55 +1,44 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
 import { Comment, Post } from "../utils/type";
-import { createPostLike, undoPostLike } from "../lib/actions/postLike";
+import {
+  createPostLike,
+  togglePostLike,
+  undoPostLike
+} from "../lib/actions/postLike";
 
 // use this part to control the like and unlike of post
 export function usePostLikeMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (postId: string) => {
-      const posts = queryClient.getQueryData<Post[]>(queryKeys.currentPosts);
+    mutationFn: async ({
+      postId,
+      liked
+    }: {
+      postId: string;
+      liked: boolean;
+    }) => {
+      if (liked) {
+        const response = await undoPostLike(null, postId);
 
-      /* 
-      Whether a post is like from the post detail or in the post list card
-      this post list manages how it is been updated in the db
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
 
-      not including post detail, because in some case 
-      the post may not be open thus the query key will not be provided to use to check the condition of the post whether to like or unlike
+        return response;
+      } else {
+        const response = await createPostLike(null, postId);
 
-      but the post list is always available, so it handles it
-      */
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
 
-      // if (!posts) return;
-
-      // const post = posts.find((post) => post.id === postId);
-
-      // if (!post) return;
-
-      // if (post.likes.length > 0) {
-      //   const response = await undoPostLike(null, postId);
-
-      //   if (!response.success) {
-      //     throw new Error(response?.error?.message, response.error);
-      //   }
-
-      //   return response;
-      // } else {
-      //   const response = await createPostLike(null, {
-      //     postId,
-      //     to_id: post.authorId
-      //   });
-
-      //   if (!response.success) {
-      //     throw new Error(response?.error?.message, response.error);
-      //   }
-
-      //   return response;
-      // }
+        return response;
+      }
     },
 
-    onMutate: async (postId: string) => {
+    onMutate: async ({ postId, liked }: { postId: string; liked: boolean }) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
         queryKey: queryKeys.postDetails(postId as string)
@@ -74,7 +63,7 @@ export function usePostLikeMutation() {
         (old) => {
           if (!old) return old;
 
-          if (old.likes.length > 0) {
+          if (liked) {
             return {
               ...old,
               _count: {
@@ -101,7 +90,7 @@ export function usePostLikeMutation() {
 
         const post = old.post;
 
-        if (post.likes.length > 0) {
+        if (liked) {
           return {
             ...old,
             post: {
@@ -134,7 +123,7 @@ export function usePostLikeMutation() {
 
         return posts.map((post) => {
           if (post.id === postId) {
-            if (post.likes.length > 0) {
+            if (liked) {
               return {
                 ...post,
                 _count: {
@@ -183,7 +172,7 @@ export function usePostLikeMutation() {
     },
 
     // Runs after success OR failure
-    onSettled: (_data, _error, postId) => {
+    onSettled: (_data, _error) => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentPost

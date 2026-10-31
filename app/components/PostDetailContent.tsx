@@ -9,7 +9,7 @@ import {
   PostActionButton,
   ProfileImg
 } from "@/app/components/Ui";
-import { obj } from "@/app/page";
+import { obj } from "@/app/(app)/page";
 import { ArrowLeft } from "lucide-react";
 import { createFollow, undoFollow } from "../lib/actions/follow";
 import { useActionState, useEffect, useState } from "react";

@@ -6,6 +6,8 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
+import { Post } from "@/app/utils/type";
 
 export type PostLikeState = { success: boolean; error?: AppError };
 
@@ -14,65 +16,58 @@ interface Data {
   to_id: string;
 }
 
-export async function createPostLike(
-  _prevState: null,
-  { postId, to_id }: Data
-): Promise<PostLikeState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to like a post.`);
+async function postLikeCreation(postId: string, userId: string) {
+  const isPostLike = await prisma.postLike.findMany({
+    where: {
+      authorId: userId,
+      postId
+    }
+  });
+
+  if (isPostLike.length !== 0) return;
+
+  await prisma.postLike.create({
+    data: {
+      authorId: userId,
+      postId
+    }
+  });
+
+  const post = (await prisma.post.findUnique({
+    where: { id: postId }
+  })) as Post;
+
+  if (post.authorId !== userId) {
+    await createNotification({
+      type: "POST_LIKE",
+      from_id: userId,
+      to_id: post.authorId,
+      postId: postId
+    });
   }
 
-  const userId = session.user.id as string;
+  updateTag(`posts-${userId}`);
+  updateTag(`post-${postId}`);
+}
 
+export async function createPostLike(
+  _prevState: null,
+  postId: string
+): Promise<PostLikeState> {
   try {
-    const isPostLike = await prisma.postLike.findMany({
-      where: {
-        authorId: userId
-      }
-    });
+    const session = await customAuth("create repost");
 
-    if (isPostLike.length !== 0) {
-      throw new AppError("Failed: post has already been liked");
-    }
+    const userId = session.user?.id;
 
-    const postLike = await prisma.postLike.create({
-      data: {
-        authorId: userId,
-        postId
-      }
-    });
+    await postLikeCreation(postId, userId);
 
-    if (!postLike) {
-      throw new AppError("Failed to create post like");
-    }
-
-    updateTag(`postLike-${userId}`);
-
-    const res = { success: true, postLike, notification: {} };
-
-    if (postLike && to_id !== userId) {
-      const notification = await createNotification({
-        type: "POST_LIKE",
-        from_id: userId,
-        to_id,
-        postId: postId
-      });
-
-      if (!notification) {
-        throw new AppError("Failed to create notification");
-      }
-
-      res.notification = notification;
-    }
-
-    return res;
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong while creating a post like");
+    throw new Error(`Something went wrong while creating a post like ${error}`);
   }
 }
 
@@ -106,34 +101,35 @@ export async function getPostLikes(_prevState: null) {
   }
 }
 
-export async function undoPostLike(_prevState: null, postLikeId: string) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to undo a postLike.`);
-  }
+async function postLikeUndo(postId: string, userId: string) {
+  const where = {
+    AND: [
+      {
+        postId,
+        authorId: userId
+      }
+    ]
+  };
 
+  const postLikes = await prisma.postLike.findMany({
+    where
+  });
+
+  if (postLikes.length === 0) return;
+
+  const postLike = await prisma.postLike.deleteMany({ where });
+
+  updateTag(`posts-${userId}`);
+  updateTag(`post-${postId}`);
+}
+
+export async function undoPostLike(_prevState: null, postId: string) {
   try {
-    const isPostLike = await prisma.postLike.findMany({
-      where: {
-        id: postLikeId
-      }
-    });
+    const session = await customAuth("toggle repost");
 
-    if (isPostLike.length === 0) {
-      throw new AppError("Failed to undo post like");
-    }
+    const userId = session.user?.id;
 
-    const postLike = await prisma.postLike.delete({
-      where: {
-        id: postLikeId
-      }
-    });
-
-    if (!postLike) {
-      throw new AppError("Failed to undo the post like");
-    }
-
-    updateTag(`postLike-${session.user.id}`);
+    await postLikeUndo(postId, userId);
 
     return { success: true };
   } catch (error) {

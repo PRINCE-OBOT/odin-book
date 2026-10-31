@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { SvgIconProps } from "../utils/type";
 
 import { X, type LucideIcon } from "lucide-react";
-import type { ComponentType, RefObject } from "react";
+import type { ComponentType, Dispatch, RefObject, SetStateAction } from "react";
 import type { EmblaCarouselType } from "embla-carousel";
 import { useRouter } from "next/navigation";
 
@@ -196,18 +196,21 @@ interface PostActionButtonProps {
   children: React.ReactNode;
   onClick?: () => void;
   buttonId: string;
+  isLayoutAnimating: boolean;
 }
 
 export function PostActionButton({
   buttonId,
   children,
-  onClick
+  onClick,
+  isLayoutAnimating
 }: PostActionButtonProps) {
   return (
     <button
       data-testid={buttonId}
       onClick={() => onClick && onClick()}
       className="flex flex-1 items-center gap-x-1 text-post-action"
+      disabled={isLayoutAnimating}
     >
       {children}
     </button>
@@ -312,10 +315,12 @@ export function AnimateCountWrap({ boolean, style, children }) {
 
 export function AnimateCount({
   count,
-  boolean
+  boolean,
+  setIsLayoutAnimating
 }: {
   count: number;
   boolean: boolean;
+  setIsLayoutAnimating: Dispatch<SetStateAction<boolean>>;
 }) {
   return (
     <AnimatePresence mode="popLayout">
@@ -326,6 +331,18 @@ export function AnimateCount({
         exit={{ y: boolean ? -10 : 10, opacity: 0 }}
         transition={{ duration: 0.2 }}
         className={`absolute left-0`}
+        onAnimationStart={(def) => {
+          setIsLayoutAnimating(true);
+          if (def === "animate") {
+            console.log(true, def);
+          }
+        }}
+        onAnimationComplete={(def) => {
+          setIsLayoutAnimating(false);
+          if (def === "animate") {
+            console.log(false, def);
+          }
+        }}
       >
         {count}
       </motion.span>

@@ -1,6 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { createContext } from "react";
+import { AuthorProps } from "./type";
 
 export const LOGGED_IN_MSG = "You must be logged in";
 
@@ -82,3 +84,4 @@ export function trim(text: string, MAX_TEXT_LEN: number) {
   return trimText;
 }
 
+export const AuthContext = createContext<AuthorProps | null>(null);

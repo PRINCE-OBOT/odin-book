@@ -11,11 +11,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { QueryClient } from "@tanstack/react-query";
 import QueryProvider from "./QueryProvider";
-import { ScrollHistory } from "../utils/type";
-import { local, odinBook } from "../utils/helper";
+import { AuthorProps, ScrollHistory } from "../utils/type";
+import { AuthContext, local, odinBook } from "../utils/helper";
 import { HomeSidebar, useSidebar } from "./useHomeSidebar";
 import { HomeSidebarContent } from "./HomeSidebarContent";
-import { auth } from "@/auth";
+
 
 const queryClient = new QueryClient();
 
@@ -32,7 +32,7 @@ const buttonCarouselData = [
 
 interface RootContentProps {
   children: React.ReactNode;
-  username: string
+  username: string;
 }
 
 type HomeEmblaContextType = {
@@ -41,7 +41,13 @@ type HomeEmblaContextType = {
   emblaApi: UseEmblaCarouselType[1];
 };
 
-export const pathnames = ["/notifications", "/chats", "/search", "/", "bookmark"];
+export const pathnames = [
+  "/notifications",
+  "/chats",
+  "/search",
+  "/",
+  "bookmark"
+];
 
 function isShowHeader(pathname: string): boolean {
   return (
@@ -68,7 +74,9 @@ function H1({ text }: { text: string }) {
 
 function HeaderWrap({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex-1 grid grid-cols-[max-content_1fr] items-center">{children}</div>
+    <div className="flex-1 grid grid-cols-[max-content_1fr] items-center">
+      {children}
+    </div>
   );
 }
 
@@ -190,14 +198,11 @@ function FooterContent() {
   );
 }
 
-
-
 export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
   null
 );
 
-export function RootContent({ username, children }: RootContentProps) {
-  
+export function RootContent({ user, children }: RootContentProps) {
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
   const homePage = (["forYou", "following"] as ScrollHistory[])[activeTab];
@@ -218,33 +223,33 @@ export function RootContent({ username, children }: RootContentProps) {
   }, []);
 
   return (
-    <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
-      <QueryProvider>
-        <HomeSidebar
-          activeTab={activeTab}
-          sidebarContent={<HomeSidebarContent username={username} />}
-        >
-          <AnimatePresence>
-            {show && (
-              <Suspense>
-                <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
-              </Suspense>
-            )}
-          </AnimatePresence>
+    <AuthContext value={{ user }}>
+      <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
+        <QueryProvider>
+          <HomeSidebar
+            activeTab={activeTab}
+            sidebarContent={<HomeSidebarContent />}
+          >
+            <AnimatePresence>
+              {show && (
+                <Suspense>
+                  <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
+                </Suspense>
+              )}
+            </AnimatePresence>
 
-          {children}
+            {children}
 
-   
-
-          <AnimatePresence>
-            {show && (
-              <Suspense>
-                <FooterContent />
-              </Suspense>
-            )}
-          </AnimatePresence>
-        </HomeSidebar>
-      </QueryProvider>
-    </HomeEmblaContext>
+            <AnimatePresence>
+              {show && (
+                <Suspense>
+                  <FooterContent />
+                </Suspense>
+              )}
+            </AnimatePresence>
+          </HomeSidebar>
+        </QueryProvider>
+      </HomeEmblaContext>
+    </AuthContext>
   );
 }

@@ -77,6 +77,7 @@ export function PostCard({ post }: PostCardProps) {
 
   if (!post) return;
 
+
   return (
     <div className="flex flex-1 gap-x-2 p-2">
       <PostCardProfile post={post} router={router} />
@@ -101,7 +102,6 @@ interface PostListProps {
 }
 
 function PostList({ category, setIsPending }: PostListProps) {
-  // uncomment the below function to allow them make query to get their respective posts data
   const { isPending, data } = category.query();
 
   useEffect(() => {

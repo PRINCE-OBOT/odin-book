@@ -1,4 +1,4 @@
-"use cache";
+"use server";
 
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { auth } from "@/auth";
@@ -6,59 +6,59 @@ import { cacheTag, updateTag } from "next/cache";
 import { uploadToCloudinary } from "../cloudinary";
 import { prisma } from "../prisma";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
 
 export type EditProfileState = {} | null;
 
-export async function getProfile(_prevState: null, username: string) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get profile data.`);
-  }
-
-  const user = session.user as { id: string; username: string };
-
-  const userId = user.id;
-  const myUsername = user.username;
-
+async function myProfile(username: string, myUsername: string, userId: string) {
+  "use cache";
   cacheTag(`profile-${userId}`);
 
-  try {
-    const user = await prisma.user.findUnique({
-      where: { username },
-      include: {
-        _count: {
-          select: {
-            followings: true,
-            followers: true
-          }
-        },
-        followers: {
-          where: { followingId: userId },
-          select: { id: true }
-        },
+  return await prisma.user.findUnique({
+    where: { username },
+    include: {
+      _count: {
+        select: {
+          followings: true,
+          followers: true,
+          posts: true
+        }
+      },
+      followers: {
+        where: { followingId: userId },
+        select: { id: true }
+      },
 
-        conversationParticipants: {
-          where: {
-            conversation: {
-              participants: {
-                some: {
-                  user: {
-                    username: myUsername
-                  }
+      conversationParticipants: {
+        where: {
+          conversation: {
+            participants: {
+              some: {
+                user: {
+                  username: myUsername
                 }
               }
             }
           }
-        },
-        posts: true
+        }
       }
-    });
-
-    if (!user) {
-      throw new AppError("Failed to get profile data");
     }
+  });
+}
 
-    return { success: true, user };
+export async function getProfile(_prevState: null, username: string) {
+  try {
+    const session = await customAuth("get profile data");
+
+    const user = session.user as { id: string; username: string };
+
+    const userId = user.id;
+    const myUsername = user.username;
+
+    return {
+      success: true,
+      user: await myProfile(username, myUsername, userId)
+    };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };

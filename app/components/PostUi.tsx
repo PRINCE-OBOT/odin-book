@@ -16,12 +16,16 @@ import {
 } from "./Ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export function LikeButton({ handleMutation, iconSize, liked, data }) {
+  const [isLayoutAnimating, setIsLayoutAnimating] = useState(false);
+
   return (
     <PostActionButton
       buttonId="toggle-like"
-      onClick={() => handleMutation.mutate(data.id)}
+      onClick={() => handleMutation.mutate({ postId: data.id, liked })}
+      isLayoutAnimating={isLayoutAnimating}
     >
       <AnimateHeartSpring boolean={liked}>
         <Heart
@@ -31,24 +35,42 @@ export function LikeButton({ handleMutation, iconSize, liked, data }) {
       </AnimateHeartSpring>
 
       <AnimateCountWrap boolean={liked} style="text-like">
-        <AnimateCount count={data._count.likes} boolean={liked} />
+        <AnimateCount
+          count={data._count.likes}
+          boolean={liked}
+          setIsLayoutAnimating={setIsLayoutAnimating}
+        />
       </AnimateCountWrap>
     </PostActionButton>
   );
 }
 
-function RepostButton({ handleMutation, iconSize, reposted, data }) {
+function RepostButton({
+  handleMutation,
+  iconSize,
+  reposted,
+  data
+}: {
+  reposted: boolean;
+}) {
+  const [isLayoutAnimating, setIsLayoutAnimating] = useState(false);
+
   return (
     <PostActionButton
       buttonId="toggle-repost"
-      onClick={() => handleMutation.mutate(data.id)}
+      onClick={() => handleMutation.mutate({ postId: data.id, reposted })}
+      isLayoutAnimating={isLayoutAnimating}
     >
       <Repeat2
         size={iconSize}
         className={`${reposted ? "stroke-repost" : "fill-transparent"}`}
       />
       <AnimateCountWrap boolean={reposted} style="text-repost">
-        <AnimateCount count={data._count.reposts} boolean={reposted} />
+        <AnimateCount
+          count={data._count.reposts}
+          boolean={reposted}
+          setIsLayoutAnimating={setIsLayoutAnimating}
+        />
       </AnimateCountWrap>
     </PostActionButton>
   );
@@ -60,7 +82,7 @@ function CommentButton({ iconSize, data }) {
       href={`/compose/comment?postId=${data.id}`}
       className="flex-1 items-center"
     >
-      <PostActionButton buttonId="comment">
+      <PostActionButton buttonId="comment" isLayoutAnimating={false}>
         <MessageCircle size={iconSize} />
         <div>{data._count.comments}</div>
       </PostActionButton>
@@ -69,17 +91,24 @@ function CommentButton({ iconSize, data }) {
 }
 
 function BookmarkButton({ handleMutation, iconSize, bookmarked, data }) {
+  const [isLayoutAnimating, setIsLayoutAnimating] = useState(false);
+
   return (
     <PostActionButton
       buttonId="toggle-bookmark"
-      onClick={() => handleMutation.mutate(data.id)}
+      onClick={() => handleMutation.mutate({ postId: data.id, bookmarked })}
+      isLayoutAnimating={isLayoutAnimating}
     >
       <Bookmark
         size={iconSize}
         className={`${bookmarked ? "stroke-pri fill-pri" : "fill-none"}`}
       />
       <AnimateCountWrap boolean={bookmarked} style="text-pri">
-        <AnimateCount count={data._count.bookmarks} boolean={bookmarked} />
+        <AnimateCount
+          count={data._count.bookmarks}
+          boolean={bookmarked}
+          setIsLayoutAnimating={setIsLayoutAnimating}
+        />
       </AnimateCountWrap>
     </PostActionButton>
   );
@@ -151,9 +180,7 @@ export function Names({ data }) {
   );
 }
 
-
 export function Content({ text, mediaType, mediaUrl }) {
-  
   return (
     <>
       <div className="whitespace-pre-wrap text-md">{text}</div>
