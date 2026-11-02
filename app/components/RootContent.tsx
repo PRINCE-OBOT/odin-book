@@ -5,7 +5,7 @@ import { ArrowLeft, Bell, Home, MessageCircle, Search } from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
-import { createContext, Suspense, useEffect, useState } from "react";
+import { createContext, Suspense, useActionState, useEffect, useState } from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,9 +15,12 @@ import { AuthorProps, ScrollHistory } from "../utils/type";
 import { AuthContext, local, odinBook } from "../utils/helper";
 import { HomeSidebar, useSidebar } from "./useHomeSidebar";
 import { HomeSidebarContent } from "./HomeSidebarContent";
+import { editProfile } from "../lib/actions/profile";
 
 
 const queryClient = new QueryClient();
+
+export const EditProfileContext = createContext(null)
 
 const postActionButtonSize = 30;
 
@@ -205,6 +208,8 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
 export function RootContent({ user, children }: RootContentProps) {
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
+  const editProfileContext = useActionState(editProfile, null);
+
   const homePage = (["forYou", "following"] as ScrollHistory[])[activeTab];
   useScrollHistory({ homePage });
   const { show } = useScrollDisplay({ homePage });
@@ -225,30 +230,32 @@ export function RootContent({ user, children }: RootContentProps) {
   return (
     <AuthContext value={{ user }}>
       <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
-        <QueryProvider>
-          <HomeSidebar
-            activeTab={activeTab}
-            sidebarContent={<HomeSidebarContent />}
-          >
-            <AnimatePresence>
-              {show && (
-                <Suspense>
-                  <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
-                </Suspense>
-              )}
-            </AnimatePresence>
+        <EditProfileContext value={{ editProfileContext }}>
+          <QueryProvider>
+            <HomeSidebar
+              activeTab={activeTab}
+              sidebarContent={<HomeSidebarContent />}
+            >
+              <AnimatePresence>
+                {show && (
+                  <Suspense>
+                    <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
+                  </Suspense>
+                )}
+              </AnimatePresence>
 
-            {children}
+              {children}
 
-            <AnimatePresence>
-              {show && (
-                <Suspense>
-                  <FooterContent />
-                </Suspense>
-              )}
-            </AnimatePresence>
-          </HomeSidebar>
-        </QueryProvider>
+              <AnimatePresence>
+                {show && (
+                  <Suspense>
+                    <FooterContent />
+                  </Suspense>
+                )}
+              </AnimatePresence>
+            </HomeSidebar>
+          </QueryProvider>
+        </EditProfileContext>
       </HomeEmblaContext>
     </AuthContext>
   );

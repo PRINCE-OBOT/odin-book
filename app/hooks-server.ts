@@ -147,7 +147,7 @@ export function queryProfile(username: string, { notificationId, postId }) {
         throw new Error(response.error?.message, response.error);
       }
       queryKeys.currentProfile = [username];
-
+      console.log(response.user)
       return response.user;
     },
 

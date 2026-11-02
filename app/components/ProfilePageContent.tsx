@@ -25,6 +25,8 @@ import { AuthorProps } from "../utils/type";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
 import { AuthContext, queryKeys } from "../utils/helper";
 import { createConversation } from "../lib/actions/conversation.";
+import { useQueryClient } from "@tanstack/react-query";
+import { EditProfileContext } from "./RootContent";
 
 const buttonCarouselData = [
   {
@@ -205,6 +207,11 @@ function ProfileDetailData({ data }: { data: AuthorProps }) {
 export function ProfilePageContent({ username }: { username: string }) {
   const { user } = useContext(AuthContext);
 
+  const { editProfileContext } = useContext(EditProfileContext);
+  const [editProfileState] = editProfileContext;
+
+  const queryClient = useQueryClient();
+
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false });
   const [activeTab, setActiveTab] = useState(0);
 
@@ -223,6 +230,14 @@ export function ProfilePageContent({ username }: { username: string }) {
     username,
     postId
   });
+
+  useEffect(() => {
+    if (editProfileState?.success) {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.profile(username)
+      });
+    }
+  }, [editProfileState?.success]);
 
   useEffect(() => {
     if (!emblaApi) return;

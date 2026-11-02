@@ -9,9 +9,13 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../utils/helper";
 
 function SidebarHeaderContent({ data }) {
+  const { closeSidebar } = useSidebar();
+
   return (
     <div className="flex flex-col gap-y-4 pt-7 text-sm border-b-2 border-faint-lg pb-4">
-      <ProfileImg profileImgUrl={`${data.profileImgUrl}`} />
+      <Link href={`${data.username}`} onClick={closeSidebar}>
+        <ProfileImg profileImgUrl={`${data.profileImgUrl}`} />
+      </Link>
 
       <div className="flex flex-col">
         <h1 className="text-2xl">{data.name}</h1>
@@ -162,7 +166,7 @@ export function HomeSidebarContent() {
   return (
     <>
       <div className="grid grid-rows-[max-content_max-content_1fr] pl-2 min-h-dvh">
-        <SidebarHeaderContent data={data} />
+        <SidebarHeaderContent data={data} closeSidebar={closeSidebar} />
 
         <div className="flex flex-col gap-y-6 text-xl py-8">
           {SidebarLists.map((list) => (

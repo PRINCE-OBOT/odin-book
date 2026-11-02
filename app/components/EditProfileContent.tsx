@@ -14,6 +14,7 @@ import { AnimatePresence } from "motion/react";
 import { queryProfile } from "../hooks-server";
 import { AuthContext, queryKeys } from "../utils/helper";
 import { useQueryClient } from "@tanstack/react-query";
+import { EditProfileContext } from "./RootContent";
 
 function EditIcon({ Icon }: { Icon: LucideIcon }) {
   return (
@@ -25,14 +26,14 @@ function EditIcon({ Icon }: { Icon: LucideIcon }) {
 
 export function EditProfileContent() {
   const { user } = useContext(AuthContext);
-  const queryClient = useQueryClient();
 
   const username = user.username;
 
   const router = useRouter();
 
+  const {editProfileContext} = useContext(EditProfileContext);
   const [editProfileState, editProfileAction, editProfilePending] =
-    useActionState(editProfile, null);
+    editProfileContext;
 
   const { data } = queryProfile(username, { notificationId: "", postId: "" });
 
@@ -68,7 +69,7 @@ export function EditProfileContent() {
     JSON.stringify(initField) === JSON.stringify(field) || !field.name;
 
   function handleSubmit(e: React.SubmitEvent) {
-    if (isSaveBtnDisabled) e.preventDefault();
+    router.back();
   }
 
   return (
@@ -85,12 +86,6 @@ export function EditProfileContent() {
           <button
             disabled={isSaveBtnDisabled}
             className="text-sm px-3 py-1 rounded-3xl text-black font-bold disabled:bg-pri/50 bg-pri"
-            onClick={() => {
-              queryClient.invalidateQueries({
-                queryKey: queryKeys.profile(username)
-              });
-              router.back();
-            }}
           >
             Save
           </button>

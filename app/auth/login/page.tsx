@@ -67,7 +67,7 @@ export default function LoginView() {
     return () => {
       clearTimeout(timeout);
     };
-  }, [loginGuestState?.random]);
+  }, []);
 
   return (
     <>

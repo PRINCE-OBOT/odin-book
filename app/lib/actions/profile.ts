@@ -2,7 +2,7 @@
 
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { auth } from "@/auth";
-import { cacheTag, updateTag } from "next/cache";
+import { cacheTag, revalidateTag, updateTag } from "next/cache";
 import { uploadToCloudinary } from "../cloudinary";
 import { prisma } from "../prisma";
 import { AppError } from "../error";
@@ -68,52 +68,52 @@ export async function getProfile(_prevState: null, username: string) {
   }
 }
 
-export async function editProfile(
-  _prevState: EditProfileState,
-  formData: FormData
-): Promise<EditProfileState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new Error(`${LOGGED_IN_MSG} to edit profile`);
-  }
-
-  const userId = session.user.id as string;
-
+async function profileEdit(formData: FormData, userId: string) {
   const name = formData.get("name") as string;
   const bio = formData.get("bio") as string;
   const profileImg = formData.get("profileImg");
   const coverImg = formData.get("coverImg");
 
-  try {
-    const profileImgUrl =
-      profileImg instanceof File && profileImg.size > 0
-        ? ((await uploadToCloudinary(profileImg)) as { secure_url: string })
-            .secure_url
-        : null;
+  const profileImgUrl =
+    profileImg instanceof File && profileImg.size > 0
+      ? ((await uploadToCloudinary(profileImg)) as { secure_url: string })
+          .secure_url
+      : null;
 
-    const coverImgUrl =
-      coverImg instanceof File && coverImg.size > 0
-        ? ((await uploadToCloudinary(coverImg)) as { secure_url: string })
-            .secure_url
-        : null;
+  const coverImgUrl =
+    coverImg instanceof File && coverImg.size > 0
+      ? ((await uploadToCloudinary(coverImg)) as { secure_url: string })
+          .secure_url
+      : null;
 
-    const user = await prisma.user.update({
-      where: { id: userId },
-      data: {
-        name,
-        bio,
-        ...(coverImgUrl && { coverImgUrl }),
-        ...(profileImgUrl && { profileImgUrl })
-      }
-    });
-
-    if (!user) {
-      throw new AppError("Failed to update user profile");
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      name,
+      bio,
+      ...(coverImgUrl && { coverImgUrl }),
+      ...(profileImgUrl && { profileImgUrl })
     }
+  });
 
-    updateTag(`profile-${userId}`);
+  updateTag(`profile-${userId}`);
+  updateTag(`posts-${userId}`);
+}
 
-    return { success: true, user };
+export async function editProfile(
+  _prevState: EditProfileState,
+  formData: FormData
+): Promise<EditProfileState> {
+  try {
+    const session = await customAuth("get profile data");
+
+    const user = session.user as { id: string; username: string };
+
+    const userId = user.id;
+
+    await profileEdit(formData, userId);
+
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
