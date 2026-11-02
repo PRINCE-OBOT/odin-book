@@ -18,7 +18,7 @@ const loginDataInit = {
 
 export default function LoginView() {
   const [loginData, setLoginData] = useState(loginDataInit);
-  const [show, setShow] = useState({ login: false, guestLogin: false });
+  const [authUse, setAuthUse] = useState("");
 
   const [googleState, googleAction, googlePending] = useActionState(
     googleSignIn,
@@ -44,30 +44,20 @@ export default function LoginView() {
   }
 
   useEffect(() => {
-    if (!loginState?.error) return;
-    setShow((data) => ({ ...data, login: true }));
-
     const timeout = setTimeout(() => {
-      setShow((data) => ({ ...data, login: false }));
+      setAuthUse("");
     }, TOAST_TIMEOUT);
 
     return () => {
       clearTimeout(timeout);
     };
-  }, [loginState?.random]);
+  }, [authUse]);
 
-  useEffect(() => {
-    if (!loginGuestState?.error) return;
-    setShow((data) => ({ ...data, guestLogin: true }));
+  const showLoginToast =
+    authUse === "login" && !loginPending && loginState?.error;
 
-    const timeout = setTimeout(() => {
-      setShow((data) => ({ ...data, guestLogin: false }));
-    }, TOAST_TIMEOUT);
-
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, []);
+  const showLoginGuestToast =
+    !loginGuestPending && authUse === "guestLogin" && loginState?.error;
 
   return (
     <>
@@ -91,10 +81,14 @@ export default function LoginView() {
           />
         </Form>
 
-        <form action={loginGuestAction} className="flex flex-col">
+        <form
+          onSubmit={() => setAuthUse("guestLogin")}
+          action={loginGuestAction}
+          className="flex flex-col"
+        >
           <AnimatePresence initial={false}>
-            {show.guestLogin && (
-              <Toast message={loginGuestState?.error} color="error" />
+            {showLoginGuestToast && (
+              <Toast message={loginState?.error} color="error" />
             )}
           </AnimatePresence>
 
@@ -110,7 +104,7 @@ export default function LoginView() {
             placeholder="Password"
             name="password"
             type="password"
-            value="123456"
+            value="123456Pp"
             readOnly={true}
             hidden={true}
           />
@@ -124,17 +118,14 @@ export default function LoginView() {
 
         <Separator text="or" />
 
-        <form action={loginAction} className="flex flex-col gap-y-6">
+        <form
+          onSubmit={() => setAuthUse("login")}
+          action={loginAction}
+          className="flex flex-col gap-y-6"
+        >
           <AnimatePresence initial={false}>
-            {!loginPending && (
-              <>
-                {loginState?.error && (
-                  <Toast message={loginState?.error} color="error" />
-                )}
-                {loginState?.success && (
-                  <Toast message={loginState?.success} color="neutral" />
-                )}
-              </>
+            {showLoginToast && (
+              <Toast message={loginState?.error} color="error" />
             )}
           </AnimatePresence>
 
