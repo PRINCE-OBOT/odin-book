@@ -5,7 +5,8 @@ import {
   getFollowingPosts,
   getForYouPosts,
   getPost,
-  getPosts
+  getPosts,
+  getPostsLIkedByMe
 } from "./lib/actions/post";
 import { authorObj, obj, obj2 } from "./(app)/page";
 import { AuthorProps, Comment, NotificationProps, Post } from "./utils/type";
@@ -83,6 +84,25 @@ export function queryPosts() {
       }
 
       queryKeys.currentPosts = [...queryKeys.myPosts];
+      return response.posts;
+    },
+    placeholderData: () => {
+      queryKeys.previousPosts = [...queryKeys.currentPosts];
+    }
+  });
+}
+
+export function queryPostsLikedByMe() {
+  return useQuery({
+    queryKey: queryKeys.postsLikedByMe,
+
+    queryFn: async () => {
+      const response = await getPostsLIkedByMe(null);
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+
+      queryKeys.currentPosts = [...queryKeys.postsLikedByMe];
       return response.posts;
     },
     placeholderData: () => {

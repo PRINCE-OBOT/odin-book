@@ -68,6 +68,88 @@ export async function getPosts(_prevState: null) {
   }
 }
 
+async function postLikedByMe(userId: string) {
+  "use cache";
+  cacheTag(`posts-liked-by-me-${userId}`);
+
+  return await prisma.post.findMany({
+    orderBy: {
+      createdAt: "desc"
+    },
+    where: {
+      likes: {
+        some: {
+          authorId: userId
+        }
+      }
+    },
+    include: {
+      _count: {
+        select: {
+          comments: true,
+          likes: true,
+          reposts: true,
+          bookmarks: true
+        }
+      },
+      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+      comments: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      likes: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      reposts: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      bookmarks: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      author: {
+        select: {
+          name: true,
+          bio: true,
+          username: true,
+          coverImgUrl: true,
+          createdAt: true,
+          profileImgUrl: true,
+          _count: {
+            select: {
+              followers: true,
+              followings: true
+            }
+          },
+          followers: {
+            where: { followingId: userId },
+            select: { id: true }
+          }
+        }
+      }
+    }
+  });
+}
+
+export async function getPostsLIkedByMe(_prevState: null) {
+  try {
+    const session = await customAuth("get posts liked me");
+
+    const userId = session.user?.id;
+
+    const posts = await postLikedByMe(userId!);
+
+    return { success: true, posts };
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting posts");
+  }
+}
 export async function getForYouPosts(_prevState: null) {
   try {
     const session = await customAuth("get for you posts");

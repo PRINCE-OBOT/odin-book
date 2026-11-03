@@ -6,7 +6,8 @@ import { AuthorProps } from "./type";
 
 export const LOGGED_IN_MSG = "You must be logged in";
 
-export type PostsQueryProps = "forYou" | "following" | "my-posts";
+export type PostsQueryProps =
+  "forYou" | "following" | "my-posts" | "posts-liked-by-me";
 export type RecentPostsQueryProps = "forYou" | "following" | "my-posts";
 
 function CurrentConversation() {
@@ -27,6 +28,7 @@ export const queryKeys = {
   forYou: ["forYou"] as "forYou"[],
   following: ["following"] as "following"[],
   myPosts: ["my-posts"] as "my-posts"[],
+  postsLikedByMe: ["posts-liked-by-me"] as "posts-liked-by-me"[],
   bookmarks: ["bookmarks"] as "bookmarks"[],
 
   postDetails: (postId: string) => [postId],

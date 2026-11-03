@@ -51,6 +51,7 @@ async function postLikeCreation(postId: string, userId: string) {
   }
 
   updateTag(`posts-${userId}`);
+  updateTag(`posts-liked-by-me-${userId}`);
   updateTag(`post-${postId}`);
 }
 
@@ -124,6 +125,7 @@ async function postLikeUndo(postId: string, userId: string) {
   const postLike = await prisma.postLike.deleteMany({ where });
 
   updateTag(`posts-${userId}`);
+  updateTag(`posts-liked-by-me-${userId}`);
   updateTag(`post-${postId}`);
 }
 
