@@ -133,7 +133,7 @@ async function postLikedByMe(userId: string) {
   });
 }
 
-export async function getPostsLIkedByMe(_prevState: null) {
+export async function getPostsLikedByMe(_prevState: null) {
   try {
     const session = await customAuth("get posts liked me");
 
@@ -150,6 +150,90 @@ export async function getPostsLIkedByMe(_prevState: null) {
     throw new Error("Something went wrong while getting posts");
   }
 }
+
+async function postRepostedByMe(userId: string) {
+  "use cache";
+  cacheTag(`posts-reposted-by-me-${userId}`);
+
+  return await prisma.post.findMany({
+    orderBy: {
+      createdAt: "desc"
+    },
+    where: {
+      reposts: {
+        some: {
+          authorId: userId
+        }
+      }
+    },
+    include: {
+      _count: {
+        select: {
+          comments: true,
+          likes: true,
+          reposts: true,
+          bookmarks: true
+        }
+      },
+      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+      comments: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      likes: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      reposts: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      bookmarks: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      author: {
+        select: {
+          name: true,
+          bio: true,
+          username: true,
+          coverImgUrl: true,
+          createdAt: true,
+          profileImgUrl: true,
+          _count: {
+            select: {
+              followers: true,
+              followings: true
+            }
+          },
+          followers: {
+            where: { followingId: userId },
+            select: { id: true }
+          }
+        }
+      }
+    }
+  });
+}
+
+export async function getRepostedByMe(_prevState: null) {
+  try {
+    const session = await customAuth("get posts reposted by me");
+
+    const userId = session.user?.id;
+
+    const posts = await postRepostedByMe(userId!);
+
+    return { success: true, posts };
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting posts");
+  }
+}
+
 export async function getForYouPosts(_prevState: null) {
   try {
     const session = await customAuth("get for you posts");

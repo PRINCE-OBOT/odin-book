@@ -35,8 +35,10 @@ async function repostCreation(postId: string, userId: string) {
     }
   });
 
-  updateTag(`repost-${userId}`);
+  updateTag(`reposts-${userId}`);
+  updateTag(`repost-${postId}`);
   updateTag(`posts-${userId}`);
+  updateTag(`posts-reposted-by-me-${userId}`);
 }
 
 export async function createRepost(
@@ -146,6 +148,7 @@ async function repostUndo(postId: string, userId: string) {
   updateTag(`repost-${postId}`);
 
   updateTag(`posts-${userId}`);
+  updateTag(`posts-reposted-by-me-${userId}`);
 }
 
 export async function undoRepost(_prevState: null, postId: string) {

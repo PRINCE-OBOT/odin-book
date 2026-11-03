@@ -6,7 +6,8 @@ import {
   getForYouPosts,
   getPost,
   getPosts,
-  getPostsLIkedByMe
+  getPostsLikedByMe,
+  getRepostedByMe
 } from "./lib/actions/post";
 import { authorObj, obj, obj2 } from "./(app)/page";
 import { AuthorProps, Comment, NotificationProps, Post } from "./utils/type";
@@ -97,12 +98,31 @@ export function queryPostsLikedByMe() {
     queryKey: queryKeys.postsLikedByMe,
 
     queryFn: async () => {
-      const response = await getPostsLIkedByMe(null);
+      const response = await getPostsLikedByMe(null);
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
 
       queryKeys.currentPosts = [...queryKeys.postsLikedByMe];
+      return response.posts;
+    },
+    placeholderData: () => {
+      queryKeys.previousPosts = [...queryKeys.currentPosts];
+    }
+  });
+}
+
+export function queryPostsRepostedByMe() {
+  return useQuery({
+    queryKey: queryKeys.repostedByMe,
+
+    queryFn: async () => {
+      const response = await getRepostedByMe(null);
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+
+      queryKeys.currentPosts = [...queryKeys.repostedByMe];
       return response.posts;
     },
     placeholderData: () => {

@@ -19,7 +19,7 @@ import {
   Search
 } from "lucide-react";
 import Link from "next/link";
-import { queryPosts, queryPostsLikedByMe, queryProfile } from "../hooks-server";
+import { queryPosts, queryPostsLikedByMe, queryPostsRepostedByMe, queryProfile } from "../hooks-server";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthorProps } from "../utils/type";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
@@ -302,7 +302,7 @@ export function ProfilePageContent({ username }: { username: string }) {
             { query: queryPosts },
             // the below page: value will be update their own page, like replies, reposts, likes
             { query: queryPosts },
-            { query: queryPosts },
+            { query: queryPostsRepostedByMe },
             { query: queryPostsLikedByMe }
           ]}
           emblaRef={emblaRef}
