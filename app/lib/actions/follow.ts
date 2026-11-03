@@ -6,53 +6,57 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
 
-export type FollowState = {};
+export type FollowState = { success: boolean; error?: AppError };
 
 interface Data {
-  followingId: string;
+  followerId: string;
+}
+
+async function followCreation(followerId: string, userId: string) {
+  const follows = await prisma.follow.findMany({
+    where: {
+      AND: [
+        {
+          followingId: userId
+        },
+        { followerId }
+      ]
+    }
+  });
+
+  if (follows.length !== 0) return;
+
+  await prisma.follow.create({
+    data: {
+      followerId,
+      followingId: userId
+    }
+  });
+
+  await createNotification({
+    type: "FOLLOW",
+    from_id: userId,
+    to_id: followerId
+  });
+
+  updateTag(`profile-${userId}`);
+  updateTag(`followings-${userId}`);
 }
 
 export async function createFollow(
   _prevState: null | FollowState,
-  { followingId }: Data
+  { followerId }: Data
 ): Promise<FollowState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to follow a user.`);
-  }
-
-  const userId = session.user.id as string;
-
   try {
-    const follow = await prisma.follow.create({
-      data: {
-        followerId: userId,
-        followingId
-      }
-    });
+    const session = await customAuth("create follow");
 
-    updateTag(`follow-${userId}`);
+    const userId = session.user?.id;
 
-    const res = { success: true, follow, notification: {} };
+    await followCreation(followerId, userId);
 
-    if (!follow) {
-      throw new AppError("Failed to follow");
-    }
-
-    const notification = await createNotification({
-      type: "FOLLOW",
-      from_id: userId,
-      to_id: followingId
-    });
-
-    if (!notification) {
-      throw new AppError("Failed to create notification");
-    }
-
-    res.notification = notification;
-
-    return res;
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -62,23 +66,24 @@ export async function createFollow(
   }
 }
 
-export async function getFollowers(_prevState: null) {
+async function followersGet(userId: string) {
   "use cache";
+  cacheTag(`followers-${userId}`);
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get followers.`);
-  }
+  return await prisma.follow.findMany({
+    where: {
+      followingId: userId
+    }
+  });
+}
 
-  const followingId = session.user.id as string;
-  cacheTag(`follow-${followingId}`);
-
+export async function getFollowers(_prevState: null) {
   try {
-    const followers = await prisma.follow.findMany({
-      where: {
-        followingId
-      }
-    });
+    const session = await customAuth("get followers");
+
+    const userId = session.user?.id;
+
+    const followers = await followersGet(userId);
 
     return { success: true, followers };
   } catch (error) {
@@ -90,23 +95,24 @@ export async function getFollowers(_prevState: null) {
   }
 }
 
-export async function getFollowings(_prevState: null) {
+async function followingsGet(userId: string) {
   "use cache";
+  cacheTag(`followings-${userId}`);
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get following.`);
-  }
+  return await prisma.follow.findMany({
+    where: {
+      followerId: userId
+    }
+  });
+}
 
-  const followerId = session.user.id as string;
-  cacheTag(`follow-${followerId}`);
-
+export async function getFollowings(_prevState: null) {
   try {
-    const followings = await prisma.follow.findMany({
-      where: {
-        followerId
-      }
-    });
+    const session = await customAuth("create post like");
+
+    const userId = session.user?.id;
+
+    const followings = await followingsGet(userId);
 
     return { success: true, followings };
   } catch (error) {
@@ -118,30 +124,47 @@ export async function getFollowings(_prevState: null) {
   }
 }
 
+async function followUndo(followerId: string, userId: string) {
+  const where = {
+    AND: [
+      {
+        followingId: userId
+      },
+      { followerId }
+    ]
+  };
+
+  const follows = await prisma.follow.findMany({
+    where
+  });
+
+  if (follows.length === 0) return;
+
+  await prisma.follow.deleteMany({
+    where: {
+      AND: [
+        {
+          followingId: userId
+        },
+        { followerId }
+      ]
+    }
+  });
+
+  updateTag(`followings-${userId}`);
+  updateTag(`profile-${userId}`);
+}
+
 export async function undoFollow(
   _prevState: null | FollowState,
-  followId: string
+  followerId: string
 ) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to delete a comment.`);
-  }
-
-  const userId = session.user.id as string;
-  cacheTag(`follow-${userId}`);
-
   try {
-    const follow = await prisma.follow.delete({
-      where: {
-        id: followId
-      }
-    });
+    const session = await customAuth("create post like");
 
-    if (!follow) {
-      throw new AppError("Failed to undo follow");
-    }
+    const userId = session.user?.id;
 
-    updateTag(`follow-${userId}`);
+    await followUndo(followerId, userId);
 
     return { success: true };
   } catch (error) {

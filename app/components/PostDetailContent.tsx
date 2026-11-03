@@ -12,7 +12,7 @@ import {
 import { obj } from "@/app/(app)/page";
 import { ArrowLeft } from "lucide-react";
 import { createFollow, undoFollow } from "../lib/actions/follow";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useContext, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { queryPost } from "../hooks-server";
 import Link from "next/link";
@@ -30,7 +30,7 @@ import {
   PostUserDetails
 } from "./PostUi";
 import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
-import { queryKeys } from "../utils/helper";
+import { AuthContext, queryKeys } from "../utils/helper";
 
 function CommentCard({ data, comment, commentLikeMutation }) {
   const liked = comment.likes.length > 0;
@@ -89,7 +89,8 @@ function CommentList({ data, commentLikeMutation }) {
 }
 
 export function PostDetailContent({ postId }: { postId: string }) {
-  // Level 2
+  const { user } = useContext(AuthContext);
+  
   const postLikeMutation = usePostLikeMutation(postId);
   const repostMutation = useRepostMutation(postId);
   const bookmarkMutation = useBookmarkMutation(postId);

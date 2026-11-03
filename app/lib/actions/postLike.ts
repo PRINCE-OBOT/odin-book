@@ -19,8 +19,12 @@ interface Data {
 async function postLikeCreation(postId: string, userId: string) {
   const isPostLike = await prisma.postLike.findMany({
     where: {
-      authorId: userId,
-      postId
+      AND: [
+        {
+          authorId: userId,
+          postId
+        }
+      ]
     }
   });
 
@@ -55,7 +59,7 @@ export async function createPostLike(
   postId: string
 ): Promise<PostLikeState> {
   try {
-    const session = await customAuth("create repost");
+    const session = await customAuth("create post like");
 
     const userId = session.user?.id;
 

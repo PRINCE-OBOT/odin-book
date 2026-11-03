@@ -10,7 +10,17 @@ import { customAuth } from "@/app/utils/helper-server";
 
 export type EditProfileState = {} | null;
 
-async function myProfile(username: string, myUsername: string, userId: string) {
+async function myProfile({
+  username,
+  myUsername,
+  userId,
+  
+}: {
+  username: string;
+  myUsername: string;
+  userId: string;
+  
+}) {
   "use cache";
   cacheTag(`profile-${userId}`);
 
@@ -46,7 +56,10 @@ async function myProfile(username: string, myUsername: string, userId: string) {
   });
 }
 
-export async function getProfile(_prevState: null, username: string) {
+export async function getProfile(
+  _prevState: null,
+  username: string,
+) {
   try {
     const session = await customAuth("get profile data");
 
@@ -57,7 +70,7 @@ export async function getProfile(_prevState: null, username: string) {
 
     return {
       success: true,
-      user: await myProfile(username, myUsername, userId)
+      user: await myProfile({ username, myUsername, userId })
     };
   } catch (error) {
     if (error instanceof AppError) {

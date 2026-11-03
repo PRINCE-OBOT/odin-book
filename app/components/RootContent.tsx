@@ -5,7 +5,13 @@ import { ArrowLeft, Bell, Home, MessageCircle, Search } from "lucide-react";
 import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
-import { createContext, Suspense, useActionState, useEffect, useState } from "react";
+import {
+  createContext,
+  Suspense,
+  useActionState,
+  useEffect,
+  useState
+} from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -17,10 +23,9 @@ import { HomeSidebar, useSidebar } from "./useHomeSidebar";
 import { HomeSidebarContent } from "./HomeSidebarContent";
 import { editProfile } from "../lib/actions/profile";
 
-
 const queryClient = new QueryClient();
 
-export const EditProfileContext = createContext(null)
+export const EditProfileContext = createContext(null);
 
 const postActionButtonSize = 30;
 
@@ -124,7 +129,7 @@ function HeaderContent({
           className="flex flex-col fixed top-0 left-0 right-0 z-2  mx-auto border-gray-200 py-3 text-black bg-white"
         >
           <div className="flex flex-col gap-y-6">
-            <div className="flex justify-between gap-y-6 ">
+            <div className="flex justify-between gap-y-6 px-2">
               {pathname === "/" && <ProfileTrigger />}
 
               {pathname === "/notifications" ? (
@@ -134,7 +139,9 @@ function HeaderContent({
               ) : pathname === "/bookmark" ? (
                 <BookmarkHeader router={router} />
               ) : pathname === "/" ? (
-                <XLogo dim="flex-profile" />
+                <Link href="/">
+                  <XLogo dim="flex-profile" />
+                </Link>
               ) : (
                 ""
               )}

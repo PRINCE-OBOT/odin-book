@@ -34,7 +34,7 @@ export async function handleSignup(
   await signIn("credentials", {
     email: parsed.data.email,
     password: parsed.data.password,
-    redirectTo: "/home"
+    redirectTo: "/"
   });
   return null;
 }

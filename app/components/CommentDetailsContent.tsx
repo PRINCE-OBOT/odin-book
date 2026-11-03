@@ -14,12 +14,14 @@ import {
 import { Period, ProfileImg } from "./Ui";
 import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 import { useLockScroll } from "../hooks";
-import { queryKeys } from "../utils/helper";
+import { AuthContext, queryKeys } from "../utils/helper";
 import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
 import useEmblaCarousel from "embla-carousel-react";
+import { User } from "lucide-react";
+import { useContext } from "react";
 
 function DateData({ date }) {
   return (
@@ -59,7 +61,11 @@ function CommentDetail({ comment, commentLikeMutation }) {
         <Names data={comment} />
       </UserDetailsWrap>
 
-      <Content text={comment.content} mediaType={comment.mediaType} mediaUrl={comment.mediaUrl} />
+      <Content
+        text={comment.content}
+        mediaType={comment.mediaType}
+        mediaUrl={comment.mediaUrl}
+      />
 
       <DateData date={comment.createdAt} />
 
@@ -138,6 +144,7 @@ function PostDetailContent({
 
 export function CommentDetailContent({ commentId }: { commentId: string }) {
   useLockScroll();
+  const { user } = useContext(AuthContext);
 
   const [emblaRef] = useEmblaCarousel({
     axis: "y",
@@ -150,7 +157,7 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
   const postLikeMutation = usePostLikeMutation();
   const repostMutation = useRepostMutation();
   const bookmarkMutation = useBookmarkMutation();
-  const followMutation = useFollowMutation({});
+  const followMutation = useFollowMutation({ });
   const commentLikeMutation = useCommentLikeMutation();
 
   // This check is needed when posts or notifications is not in cached so placeholder returns null

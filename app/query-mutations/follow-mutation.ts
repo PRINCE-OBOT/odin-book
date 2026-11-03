@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PostsQueryProps, queryKeys } from "@/app/utils/helper";
 import { AuthorProps, Comment, Post } from "../utils/type";
+import { createFollow, undoFollow } from "../lib/actions/follow";
 
 export function useFollowMutation({
   notificationId,
@@ -14,43 +15,32 @@ export function useFollowMutation({
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ postsQueryKey }) => {
-      // const posts = queryClient.getQueryData<Post[]>(postsQueryKey);
-      // haven't work on the follow mutation in server of the section
-      /* 
-      Whether a post is like from the post detail or in the post list card
-      this post list manages how it is been updated in the db
+    mutationFn: async ({ followed, followerId }) => {
+      if (followed) {
+        const response = await undoFollow(null, followerId);
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
+        return response;
+      } else {
+        const response = await createFollow(null, {
+          followerId
+        });
 
-      not including post detail, because in some case 
-      the post may not be open thus the query key will not be provided to use to check the condition of the post whether to like or unlike
+        if (!response.success) {
+          throw new Error(response?.error?.message, response.error);
+        }
 
-      but the post list is always available, so it handles it
-      */
-      // if (!posts) return;
-      // const post = posts.find((post) => post.id === postId);
-      // if (!post) return;
-      // if (post.likes.length > 0) {
-      //   const response = await undoPostLike(null, postId);
-      //   if (!response.success) {
-      //     throw new Error(response?.error?.message, response.error);
-      //   }
-      //   return response;
-      // } else {
-      //   const response = await createPostLike(null, {
-      //     postId,
-      //     to_id: post.authorId
-      //   });
-      //   if (!response.success) {
-      //     throw new Error(response?.error?.message, response.error);
-      //   }
-      //   return response;
-      // }
+        return response;
+      }
     },
 
     onMutate: async ({
-      postsQueryKey
+      postsQueryKey,
+      followed
     }: {
       postsQueryKey: PostsQueryProps[];
+      followed: boolean;
     }) => {
       if (notificationId) {
         await queryClient.cancelQueries({
@@ -92,7 +82,7 @@ export function useFollowMutation({
 
         return posts.map((post) => {
           if (post.id === postId) {
-            if (post?.author?.followers.length > 0) {
+            if (followed) {
               return {
                 ...post,
                 author: {
@@ -120,17 +110,13 @@ export function useFollowMutation({
         (notifications) => {
           if (!notifications) return notifications;
 
-          const notification = notifications?.find(
-            (notification) => notification.id === notificationId
-          );
-
           return notifications.map((notification) => {
             if (notification.id === notificationId) {
               const from = notification.from;
               const to = notification.to;
 
               if (from.username === username) {
-                if (from.followers.length > 0)
+                if (followed)
                   return {
                     ...notification,
                     from: {
@@ -148,7 +134,7 @@ export function useFollowMutation({
                   };
                 }
               } else {
-                if (to.followers.length > 0) {
+                if (followed) {
                   return {
                     ...notification,
                     to: {
@@ -177,7 +163,7 @@ export function useFollowMutation({
         (old) => {
           if (!old) return old;
 
-          if (old?.followers.length > 0) {
+          if (followed) {
             const newFollower = {
               ...old,
               followers: []
@@ -200,7 +186,7 @@ export function useFollowMutation({
 
         const post = comment.post;
 
-        if (post?.author?.followers.length > 0) {
+        if (followed) {
           return {
             ...comment,
             post: {
@@ -228,7 +214,7 @@ export function useFollowMutation({
       queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
         if (!old) return old;
 
-        if (old?.author?.followers.length > 0) {
+        if (followed) {
           return {
             ...old,
             author: {

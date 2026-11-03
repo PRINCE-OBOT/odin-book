@@ -119,8 +119,14 @@ function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
     <>
       {!isUserMe && (
         <button
-          onClick={() => handleMutation.mutate(queryKeys)}
-          className={`${followed ? "bg-black text-white" : "bg-white text-black"} flex-1 px-4 py-2 font-bold rounded-3xl border-1 border-white`}
+          onClick={() =>
+            handleMutation.mutate({
+              postsQueryKey: queryKeys,
+              followed,
+              followerId: data.id
+            })
+          }
+          className={`${followed ? "bg-black text-white" : "bg-white text-black"} flex-1 px-4 py-2 font-bold rounded-3xl border border-black-trans`}
         >
           {followed ? "Following" : "Follow"}
         </button>
@@ -188,7 +194,7 @@ function MessageAndFollow({
 
 function ProfileDetailData({ data }: { data: AuthorProps }) {
   return (
-    <div className="pt-[125px] p-3 flex flex-col gap-y-3">
+    <div className="pt-31.25 p-3 flex flex-col gap-y-3">
       <div>
         <h2 className="font-bold text-2xl">{data?.name}</h2>
         <div className="text-faint">{data?.username}</div>
@@ -222,7 +228,7 @@ export function ProfilePageContent({ username }: { username: string }) {
 
   const { isLoading, data } = queryProfile(username, {
     notificationId,
-    postId
+    postId,
   });
 
   const followMutation = useFollowMutation({
@@ -235,6 +241,9 @@ export function ProfilePageContent({ username }: { username: string }) {
     if (editProfileState?.success) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.profile(username)
+      });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.currentPosts
       });
     }
   }, [editProfileState?.success]);
@@ -253,9 +262,9 @@ export function ProfilePageContent({ username }: { username: string }) {
     };
   }, [emblaApi]);
 
-  // if (!data || isLoading) return <div>Skeleton profile</div>;
-
   const isUserMe = username === user.username;
+
+  if (!data) return <div>Loading profile skeleton</div>;
 
   return (
     <>

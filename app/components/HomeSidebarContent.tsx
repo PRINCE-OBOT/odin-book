@@ -166,7 +166,7 @@ export function HomeSidebarContent() {
   return (
     <>
       <div className="grid grid-rows-[max-content_max-content_1fr] pl-2 min-h-dvh">
-        <SidebarHeaderContent data={data} closeSidebar={closeSidebar} />
+        <SidebarHeaderContent data={data}/>
 
         <div className="flex flex-col gap-y-6 text-xl py-8">
           {SidebarLists.map((list) => (
