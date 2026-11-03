@@ -22,6 +22,7 @@ import { AuthContext, local, odinBook } from "../utils/helper";
 import { HomeSidebar, useSidebar } from "./useHomeSidebar";
 import { HomeSidebarContent } from "./HomeSidebarContent";
 import { editProfile } from "../lib/actions/profile";
+import { queryProfile } from "../hooks-server";
 
 const queryClient = new QueryClient();
 
@@ -66,12 +67,14 @@ function isShowHeader(pathname: string): boolean {
   );
 }
 
-function ProfileTrigger() {
+function ProfileTrigger({ data }) {
   const { openSidebar } = useSidebar();
+
+  const profileImgUrl = data?.profileImgUrl
 
   return (
     <button onClick={openSidebar}>
-      <ProfileImg profileImgUrl="/hero_page_image.jpg" />
+      {profileImgUrl && <ProfileImg profileImgUrl={`${profileImgUrl}`} />}
     </button>
   );
 }
@@ -110,7 +113,8 @@ function NotificationHeader() {
 
 function HeaderContent({
   emblaApi,
-  activeTab
+  activeTab,
+  data
 }: Omit<HomeEmblaContextType, "emblaRef">) {
   const pathname = usePathname();
   const show = isShowHeader(pathname);
@@ -130,7 +134,7 @@ function HeaderContent({
         >
           <div className="flex flex-col gap-y-6">
             <div className="flex justify-between gap-y-6 px-2">
-              {pathname === "/" && <ProfileTrigger />}
+              {pathname === "/" && <ProfileTrigger data={data} />}
 
               {pathname === "/notifications" ? (
                 <NotificationHeader />
@@ -215,6 +219,11 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
 export function RootContent({ user, children }: RootContentProps) {
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
+  const { data } = queryProfile(user.username, {
+    notificationId: "",
+    postId: ""
+  });
+
   const editProfileContext = useActionState(editProfile, null);
 
   const homePage = (["forYou", "following"] as ScrollHistory[])[activeTab];
@@ -238,15 +247,14 @@ export function RootContent({ user, children }: RootContentProps) {
     <AuthContext value={{ user }}>
       <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
         <EditProfileContext value={{ editProfileContext }}>
-          <QueryProvider>
             <HomeSidebar
               activeTab={activeTab}
-              sidebarContent={<HomeSidebarContent />}
+              sidebarContent={<HomeSidebarContent data={data}/>}
             >
               <AnimatePresence>
                 {show && (
                   <Suspense>
-                    <HeaderContent activeTab={activeTab} emblaApi={emblaApi} />
+                    <HeaderContent data={data} activeTab={activeTab} emblaApi={emblaApi} />
                   </Suspense>
                 )}
               </AnimatePresence>
@@ -261,7 +269,6 @@ export function RootContent({ user, children }: RootContentProps) {
                 )}
               </AnimatePresence>
             </HomeSidebar>
-          </QueryProvider>
         </EditProfileContext>
       </HomeEmblaContext>
     </AuthContext>

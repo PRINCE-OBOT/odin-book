@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { RootContent } from "../components/RootContent";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
+import QueryProvider from "../components/QueryProvider";
 
 async function RootContentWrap({ children }: { children: React.ReactNode }) {
   const session = (await auth()) as Session;
@@ -20,11 +21,13 @@ export default function AppLayout({
 }) {
   return (
     <Suspense>
-      <RootContentWrap>
-        {children}
-        {editProfile}
-        {comingSoon}
-      </RootContentWrap>
+      <QueryProvider>
+        <RootContentWrap>
+          {children}
+          {editProfile}
+          {comingSoon}
+        </RootContentWrap>
+      </QueryProvider>
     </Suspense>
   );
 }

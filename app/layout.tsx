@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { RootContent } from "./components/RootContent";
 import React, { ReactNode, Suspense } from "react";
 import { auth } from "@/auth";
 import { Session } from "next-auth";

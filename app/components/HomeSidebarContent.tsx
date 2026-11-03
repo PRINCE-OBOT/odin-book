@@ -72,13 +72,8 @@ function ApplyTheme({ id, text, themeValue }) {
   );
 }
 
-export function HomeSidebarContent() {
+export function HomeSidebarContent({ data }) {
   const { user } = useContext(AuthContext);
-
-  const { data } = queryProfile(user.username, {
-    notificationId: "",
-    postId: ""
-  });
 
   const [themeValue, setThemeValue] = useState("device-theme");
   const [html, setHtml] = useState<HTMLHtmlElement | null>(null);
@@ -166,7 +161,7 @@ export function HomeSidebarContent() {
   return (
     <>
       <div className="grid grid-rows-[max-content_max-content_1fr] pl-2 min-h-dvh">
-        <SidebarHeaderContent data={data}/>
+        <SidebarHeaderContent data={data} />
 
         <div className="flex flex-col gap-y-6 text-xl py-8">
           {SidebarLists.map((list) => (
