@@ -14,7 +14,15 @@ export type RepostState = {
   repost?: Repost | undefined;
 };
 
-async function repostCreation(postId: string, userId: string) {
+async function repostCreation({
+  postId,
+  userId,
+  profileId
+}: {
+  postId: string;
+  userId: string;
+  profileId: string;
+}) {
   const where = {
     AND: [
       {
@@ -38,19 +46,26 @@ async function repostCreation(postId: string, userId: string) {
   updateTag(`reposts-${userId}`);
   updateTag(`repost-${postId}`);
   updateTag(`posts-${userId}`);
+
+  updateTag(`posts-liked-by-me-${profileId}`);
+  updateTag(`posts-reposted-by-me-${profileId}`);
+  updateTag(`posts-replied-by-me-${profileId}`);
+
+  if (profileId === userId) return;
+
   updateTag(`posts-reposted-by-me-${userId}`);
 }
 
 export async function createRepost(
   _prevState: null,
-  postId: string
+  { postId, profileId }: { postId: string; profileId: string }
 ): Promise<RepostState> {
   try {
     const session = await customAuth("create repost");
 
     const userId = session.user?.id;
 
-    await repostCreation(postId, userId);
+    await repostCreation({ postId, userId, profileId });
 
     return { success: true };
   } catch (error) {
@@ -128,7 +143,15 @@ export async function getReposts(_prevState: null) {
   }
 }
 
-async function repostUndo(postId: string, userId: string) {
+async function repostUndo({
+  postId,
+  userId,
+  profileId
+}: {
+  postId: string;
+  userId: string;
+  profileId: string;
+}) {
   const where = {
     AND: [
       {
@@ -146,18 +169,27 @@ async function repostUndo(postId: string, userId: string) {
 
   updateTag(`reposts-${userId}`);
   updateTag(`repost-${postId}`);
-
   updateTag(`posts-${userId}`);
+
+  updateTag(`posts-liked-by-me-${profileId}`);
+  updateTag(`posts-reposted-by-me-${profileId}`);
+  updateTag(`posts-replied-by-me-${profileId}`);
+
+  if (profileId === userId) return;
+
   updateTag(`posts-reposted-by-me-${userId}`);
 }
 
-export async function undoRepost(_prevState: null, postId: string) {
+export async function undoRepost(
+  _prevState: null,
+  { postId, profileId }: { postId: string; profileId: string }
+) {
   try {
     const session = await customAuth("undo repost");
 
     const userId = session.user?.id;
 
-    await repostUndo(postId, userId);
+    await repostUndo({ postId, userId, profileId });
 
     return { success: true };
   } catch (error) {

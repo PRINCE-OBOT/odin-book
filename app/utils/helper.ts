@@ -11,7 +11,8 @@ export type PostsQueryProps =
   | "following"
   | "my-posts"
   | "posts-liked-by-me"
-  | "posts-reposted-by-me";
+  | "posts-reposted-by-me"
+  | "posts-replied-by-me";
 export type RecentPostsQueryProps = "forYou" | "following" | "my-posts";
 
 function CurrentConversation() {
@@ -32,9 +33,11 @@ export const queryKeys = {
   forYou: ["forYou"] as "forYou"[],
   following: ["following"] as "following"[],
   myPosts: ["my-posts"] as "my-posts"[],
+  bookmarks: ["bookmarks"] as "bookmarks"[],
+
   postsLikedByMe: ["posts-liked-by-me"] as "posts-liked-by-me"[],
   repostedByMe: ["posts-reposted-by-me"] as "posts-reposted-by-me"[],
-  bookmarks: ["bookmarks"] as "bookmarks"[],
+  repliedByMe: ["posts-replied-by-me"] as "posts-replied-by-me"[],
 
   postDetails: (postId: string) => [postId],
   commentDetails: (commentId: string) => [commentId],

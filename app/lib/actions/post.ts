@@ -68,9 +68,9 @@ export async function getPosts(_prevState: null) {
   }
 }
 
-async function postLikedByMe(userId: string) {
+async function postLikedByMe(userId: string, profileId: string) {
   "use cache";
-  cacheTag(`posts-liked-by-me-${userId}`);
+  cacheTag(`posts-liked-by-me-${profileId}`);
 
   return await prisma.post.findMany({
     orderBy: {
@@ -79,7 +79,7 @@ async function postLikedByMe(userId: string) {
     where: {
       likes: {
         some: {
-          authorId: userId
+          authorId: profileId
         }
       }
     },
@@ -133,13 +133,13 @@ async function postLikedByMe(userId: string) {
   });
 }
 
-export async function getPostsLikedByMe(_prevState: null) {
+export async function getPostsLikedByMe(_prevState: null, profileId: string) {
   try {
     const session = await customAuth("get posts liked me");
 
     const userId = session.user?.id;
 
-    const posts = await postLikedByMe(userId!);
+    const posts = await postLikedByMe(userId!, profileId);
 
     return { success: true, posts };
   } catch (error) {
@@ -151,9 +151,9 @@ export async function getPostsLikedByMe(_prevState: null) {
   }
 }
 
-async function postRepostedByMe(userId: string) {
+async function postRepostedByMe(userId: string, profileId: string) {
   "use cache";
-  cacheTag(`posts-reposted-by-me-${userId}`);
+  cacheTag(`posts-reposted-by-me-${profileId}`);
 
   return await prisma.post.findMany({
     orderBy: {
@@ -162,7 +162,7 @@ async function postRepostedByMe(userId: string) {
     where: {
       reposts: {
         some: {
-          authorId: userId
+          authorId: profileId
         }
       }
     },
@@ -216,13 +216,99 @@ async function postRepostedByMe(userId: string) {
   });
 }
 
-export async function getRepostedByMe(_prevState: null) {
+export async function getPostsRepostedByMe(
+  _prevState: null,
+  profileId: string
+) {
   try {
     const session = await customAuth("get posts reposted by me");
 
     const userId = session.user?.id;
 
-    const posts = await postRepostedByMe(userId!);
+    const posts = await postRepostedByMe(userId!, profileId);
+
+    return { success: true, posts };
+  } catch (error) {
+    if (error instanceof AppError) {
+      return { success: false, error };
+    }
+
+    throw new Error("Something went wrong while getting posts");
+  }
+}
+
+async function postRepliedByMe(userId: string, profileId: string) {
+  "use cache";
+  cacheTag(`posts-replied-by-me-${profileId}`);
+
+  return await prisma.post.findMany({
+    orderBy: {
+      createdAt: "desc"
+    },
+    where: {
+      comments: {
+        some: {
+          authorId: profileId
+        }
+      }
+    },
+    include: {
+      _count: {
+        select: {
+          comments: true,
+          likes: true,
+          reposts: true,
+          bookmarks: true
+        }
+      },
+      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+      comments: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      likes: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      reposts: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      bookmarks: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      author: {
+        select: {
+          name: true,
+          bio: true,
+          username: true,
+          coverImgUrl: true,
+          createdAt: true,
+          profileImgUrl: true,
+          _count: {
+            select: {
+              followers: true,
+              followings: true
+            }
+          },
+          followers: {
+            where: { followingId: userId },
+            select: { id: true }
+          }
+        }
+      }
+    }
+  });
+}
+
+export async function getPostsRepliedByMe(_prevState: null, profileId: string) {
+  try {
+    const session = await customAuth("get posts reposted by me");
+
+    const userId = session.user?.id;
+
+    const posts = await postRepliedByMe(userId!, profileId);
 
     return { success: true, posts };
   } catch (error) {

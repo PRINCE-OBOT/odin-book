@@ -107,6 +107,7 @@ export interface SvgIconProps {
 export interface PostsCarouselProps {
   postCategory: { fn: () => {}; page: string; data: PostProps[] }[];
   emblaRef: EmblaViewportRefType;
+  profileId: string;
 }
 
 export type ViewChangeProps = (currentView: string) => void;

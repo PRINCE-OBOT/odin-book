@@ -7,7 +7,8 @@ import {
   getPost,
   getPosts,
   getPostsLikedByMe,
-  getRepostedByMe
+  getPostsRepliedByMe,
+  getPostsRepostedByMe
 } from "./lib/actions/post";
 import { authorObj, obj, obj2 } from "./(app)/page";
 import { AuthorProps, Comment, NotificationProps, Post } from "./utils/type";
@@ -93,12 +94,12 @@ export function queryPosts() {
   });
 }
 
-export function queryPostsLikedByMe() {
+export function queryPostsLikedByMe({ profileId }: { profileId : string}) {
   return useQuery({
     queryKey: queryKeys.postsLikedByMe,
 
     queryFn: async () => {
-      const response = await getPostsLikedByMe(null);
+      const response = await getPostsLikedByMe(null, profileId);
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
@@ -112,17 +113,36 @@ export function queryPostsLikedByMe() {
   });
 }
 
-export function queryPostsRepostedByMe() {
+export function queryPostsRepostedByMe({ profileId }: { profileId: string }) {
   return useQuery({
     queryKey: queryKeys.repostedByMe,
 
     queryFn: async () => {
-      const response = await getRepostedByMe(null);
+      const response = await getPostsRepostedByMe(null, profileId);
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
 
       queryKeys.currentPosts = [...queryKeys.repostedByMe];
+      return response.posts;
+    },
+    placeholderData: () => {
+      queryKeys.previousPosts = [...queryKeys.currentPosts];
+    }
+  });
+}
+
+export function queryPostsRepliedByMe({ profileId }: { profileId: string }) {
+  return useQuery({
+    queryKey: queryKeys.repliedByMe,
+
+    queryFn: async () => {
+      const response = await getPostsRepliedByMe(null, profileId);
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+
+      queryKeys.currentPosts = [...queryKeys.repliedByMe];
       return response.posts;
     },
     placeholderData: () => {
@@ -152,33 +172,8 @@ export function queryBookmarks() {
   });
 }
 
-const profileData = {
-  id: "user-id",
-  username: "john123",
-  email: "grace@example.com",
-  name: "Grace",
-  bio: null,
-  coverImgUrl: null,
-  profileImgUrl: "/profile_placeholder.svg",
-  passwordHash: "$2b$10$0Wxn8sdZqDRrxXxmdizbS.tYYqXYjdJNj3irTcEQfj/fIqBML.o16",
-  createdAt: new Date("2026-09-25T14:07:39.195Z"),
-  emailVerified: null,
-  image: null,
-  posts: [{ post: "one" }],
-  followers: [],
-  _count: { followers: 0, followings: 1 },
-  conversationParticipants: [
-    {
-      userId: "user-id-two",
-      conversationId: "cmv5xttsa00009cvnt6mxviua"
-    }
-  ]
-};
 
-export function queryProfile(
-  username: string,
-  { notificationId, postId }
-) {
+export function queryProfile(username: string, { notificationId, postId }) {
   const queryClient = useQueryClient();
 
   return useQuery<AuthorProps, Error>({
@@ -612,3 +607,5 @@ export function queryMessage({ messageId }: { messageId: string }) {
     }
   });
 }
+
+

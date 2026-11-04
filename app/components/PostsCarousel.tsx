@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 
 interface PostCardProps {
   post: Post;
+  profileId: string;
   page?: "forYou" | "following";
 }
 
@@ -68,15 +69,14 @@ function PostCardProfile({ post, router }) {
   );
 }
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({ post, profileId }: PostCardProps) {
   const router = useRouter();
 
-  const postLikeMutation = usePostLikeMutation();
-  const repostMutation = useRepostMutation();
-  const bookmarkMutation = useBookmarkMutation();
+  const postLikeMutation = usePostLikeMutation({ profileId });
+  const repostMutation = useRepostMutation({ profileId });
+  const bookmarkMutation = useBookmarkMutation({ profileId });
 
   if (!post) return;
-
 
   return (
     <div className="flex flex-1 gap-x-2 p-2">
@@ -101,8 +101,8 @@ interface PostListProps {
   category: { page: string; fn: () => { data: {} } };
 }
 
-function PostList({ category, setIsPending }: PostListProps) {
-  const { isPending, data } = category.query();
+function PostList({ category, setIsPending, profileId }: PostListProps) {
+  const { isPending, data } = category.query({ profileId });
 
   useEffect(() => {
     setIsPending(isPending);
@@ -111,13 +111,13 @@ function PostList({ category, setIsPending }: PostListProps) {
   return (
     <div className="flex-1 flex flex-col gap-y-4">
       {data?.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard key={post.id} post={post} profileId={profileId} />
       ))}
     </div>
   );
 }
 
-function PostListManager({ category, index, activeTab }) {
+function PostListManager({ category, index, activeTab, profileId }) {
   const [isPending, setIsPending] = useState(true);
 
   return (
@@ -125,10 +125,18 @@ function PostListManager({ category, index, activeTab }) {
       {activeTab === index ? (
         <>
           {isPending && <div>Skeleton</div>}
-          <PostList category={category} setIsPending={setIsPending} />
+          <PostList
+            category={category}
+            setIsPending={setIsPending}
+            profileId={profileId}
+          />
         </>
       ) : !isPending ? (
-        <PostList category={category} setIsPending={setIsPending} />
+        <PostList
+          category={category}
+          setIsPending={setIsPending}
+          profileId={profileId}
+        />
       ) : (
         <div>Skeleton</div>
       )}
@@ -137,6 +145,7 @@ function PostListManager({ category, index, activeTab }) {
 }
 
 export function PostsCarousel({
+  profileId,
   postCategory,
   activeTab,
   emblaRef
@@ -149,6 +158,7 @@ export function PostsCarousel({
             {postCategory.map((category, index) => (
               <div className="embla__slide" key={index}>
                 <PostListManager
+                  profileId={profileId}
                   category={category}
                   activeTab={activeTab}
                   index={index}

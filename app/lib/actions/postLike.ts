@@ -16,7 +16,15 @@ interface Data {
   to_id: string;
 }
 
-async function postLikeCreation(postId: string, userId: string) {
+async function postLikeCreation({
+  postId,
+  userId,
+  profileId
+}: {
+  postId: string;
+  userId: string;
+  profileId: string;
+}) {
   const isPostLike = await prisma.postLike.findMany({
     where: {
       AND: [
@@ -51,20 +59,27 @@ async function postLikeCreation(postId: string, userId: string) {
   }
 
   updateTag(`posts-${userId}`);
-  updateTag(`posts-liked-by-me-${userId}`);
   updateTag(`post-${postId}`);
+
+  updateTag(`posts-liked-by-me-${profileId}`);
+  updateTag(`posts-reposted-by-me-${profileId}`);
+  updateTag(`posts-replied-by-me-${profileId}`);
+
+  if (profileId === userId) return;
+
+  updateTag(`posts-liked-by-me-${userId}`);
 }
 
 export async function createPostLike(
   _prevState: null,
-  postId: string
+  { postId, profileId }: { postId: string; profileId: string }
 ): Promise<PostLikeState> {
   try {
     const session = await customAuth("create post like");
 
     const userId = session.user?.id;
 
-    await postLikeCreation(postId, userId);
+    await postLikeCreation({ postId, userId, profileId });
 
     return { success: true };
   } catch (error) {
@@ -106,7 +121,15 @@ export async function getPostLikes(_prevState: null) {
   }
 }
 
-async function postLikeUndo(postId: string, userId: string) {
+async function postLikeUndo({
+  postId,
+  userId,
+  profileId
+}: {
+  postId: string;
+  userId: string;
+  profileId: string;
+}) {
   const where = {
     AND: [
       {
@@ -125,17 +148,27 @@ async function postLikeUndo(postId: string, userId: string) {
   const postLike = await prisma.postLike.deleteMany({ where });
 
   updateTag(`posts-${userId}`);
-  updateTag(`posts-liked-by-me-${userId}`);
   updateTag(`post-${postId}`);
+
+  updateTag(`posts-liked-by-me-${profileId}`);
+  updateTag(`posts-reposted-by-me-${profileId}`);
+  updateTag(`posts-replied-by-me-${profileId}`);
+
+  if (profileId === userId) return;
+
+  updateTag(`posts-liked-by-me-${userId}`);
 }
 
-export async function undoPostLike(_prevState: null, postId: string) {
+export async function undoPostLike(
+  _prevState: null,
+  { postId, profileId }: { postId: string; profileId: string }
+) {
   try {
     const session = await customAuth("toggle repost");
 
     const userId = session.user?.id;
 
-    await postLikeUndo(postId, userId);
+    await postLikeUndo({ postId, userId, profileId });
 
     return { success: true };
   } catch (error) {

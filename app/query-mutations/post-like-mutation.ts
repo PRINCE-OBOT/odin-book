@@ -8,7 +8,7 @@ import {
 } from "../lib/actions/postLike";
 
 // use this part to control the like and unlike of post
-export function usePostLikeMutation() {
+export function usePostLikeMutation({ profileId }: { profileId: string }) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -20,7 +20,7 @@ export function usePostLikeMutation() {
       liked: boolean;
     }) => {
       if (liked) {
-        const response = await undoPostLike(null, postId);
+        const response = await undoPostLike(null, { postId, profileId });
 
         if (!response.success) {
           throw new Error(response?.error?.message, response.error);
@@ -28,7 +28,7 @@ export function usePostLikeMutation() {
 
         return response;
       } else {
-        const response = await createPostLike(null, postId);
+        const response = await createPostLike(null, { postId, profileId });
 
         if (!response.success) {
           throw new Error(response?.error?.message, response.error);

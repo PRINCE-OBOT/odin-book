@@ -5,7 +5,7 @@ import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { createRepost, toggleRepost, undoRepost } from "../lib/actions/repost";
 
 // use this part to control the like and unlike of post
-export function useRepostMutation() {
+export function useRepostMutation({ profileId }: { profileId: string }) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -17,7 +17,7 @@ export function useRepostMutation() {
       reposted: boolean;
     }) => {
       if (reposted) {
-        const response = await undoRepost(null, postId);
+        const response = await undoRepost(null, { postId, profileId });
 
         if (!response.success) {
           throw new Error(response?.error?.message, response.error);
@@ -25,7 +25,7 @@ export function useRepostMutation() {
 
         return response;
       } else {
-        const response = await createRepost(null, postId);
+        const response = await createRepost(null, { postId, profileId });
 
         if (!response.success) {
           throw new Error(response?.error?.message, response.error);
