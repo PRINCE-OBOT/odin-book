@@ -70,7 +70,7 @@ function isShowHeader(pathname: string): boolean {
 function ProfileTrigger({ data }) {
   const { openSidebar } = useSidebar();
 
-  const profileImgUrl = data?.profileImgUrl
+  const profileImgUrl = data?.profileImgUrl;
 
   return (
     <button onClick={openSidebar}>
@@ -225,6 +225,7 @@ export function RootContent({ user, children }: RootContentProps) {
   });
 
   const editProfileContext = useActionState(editProfile, null);
+  const [showEditToast, setShowEditToast] = useState("");
 
   const homePage = (["forYou", "following"] as ScrollHistory[])[activeTab];
   useScrollHistory({ homePage });
@@ -246,29 +247,35 @@ export function RootContent({ user, children }: RootContentProps) {
   return (
     <AuthContext value={{ user }}>
       <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
-        <EditProfileContext value={{ editProfileContext }}>
-            <HomeSidebar
-              activeTab={activeTab}
-              sidebarContent={<HomeSidebarContent data={data}/>}
-            >
-              <AnimatePresence>
-                {show && (
-                  <Suspense>
-                    <HeaderContent data={data} activeTab={activeTab} emblaApi={emblaApi} />
-                  </Suspense>
-                )}
-              </AnimatePresence>
+        <EditProfileContext
+          value={{ editProfileContext, setShowEditToast, showEditToast }}
+        >
+          <HomeSidebar
+            activeTab={activeTab}
+            sidebarContent={<HomeSidebarContent data={data} />}
+          >
+            <AnimatePresence>
+              {show && (
+                <Suspense>
+                  <HeaderContent
+                    data={data}
+                    activeTab={activeTab}
+                    emblaApi={emblaApi}
+                  />
+                </Suspense>
+              )}
+            </AnimatePresence>
 
-              {children}
+            {children}
 
-              <AnimatePresence>
-                {show && (
-                  <Suspense>
-                    <FooterContent />
-                  </Suspense>
-                )}
-              </AnimatePresence>
-            </HomeSidebar>
+            <AnimatePresence>
+              {show && (
+                <Suspense>
+                  <FooterContent />
+                </Suspense>
+              )}
+            </AnimatePresence>
+          </HomeSidebar>
         </EditProfileContext>
       </HomeEmblaContext>
     </AuthContext>

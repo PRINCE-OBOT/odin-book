@@ -8,7 +8,7 @@ import {
   useEffect,
   useState
 } from "react";
-import { ButtonCarousel, Follow } from "../components/Ui";
+import { ButtonCarousel, Follow, Toast } from "../components/Ui";
 import { PostsCarousel } from "../components/PostsCarousel";
 import {
   ArrowLeft,
@@ -32,6 +32,8 @@ import { AuthContext, queryKeys } from "../utils/helper";
 import { createConversation } from "../lib/actions/conversation.";
 import { useQueryClient } from "@tanstack/react-query";
 import { EditProfileContext } from "./RootContent";
+import { AnimatePresence } from "motion/react";
+import { TOAST_TIMEOUT } from "../auth/login/page";
 
 const buttonCarouselData = [
   {
@@ -218,8 +220,10 @@ function ProfileDetailData({ data }: { data: AuthorProps }) {
 export function ProfilePageContent({ username }: { username: string }) {
   const { user } = useContext(AuthContext);
 
-  const { editProfileContext } = useContext(EditProfileContext);
-  const [editProfileState] = editProfileContext;
+  const { editProfileContext, showEditToast, setShowEditToast } =
+    useContext(EditProfileContext);
+
+  const [editProfileState, _, editProfilePending] = editProfileContext;
 
   const queryClient = useQueryClient();
 
@@ -251,7 +255,7 @@ export function ProfilePageContent({ username }: { username: string }) {
         queryKey: queryKeys.currentPosts
       });
     }
-  }, [editProfileState?.success]);
+  }, [showEditToast]);
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -267,12 +271,44 @@ export function ProfilePageContent({ username }: { username: string }) {
     };
   }, [emblaApi]);
 
+  useEffect(() => {
+    if (!showEditToast) return;
+
+    const timeout = setTimeout(() => {
+      setShowEditToast("");
+    }, TOAST_TIMEOUT);
+
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [showEditToast]);
+
   const isUserMe = username === user.username;
+
+  const showToast = !editProfilePending && showEditToast;
 
   if (!data) return <div>Loading profile skeleton</div>;
 
   return (
     <>
+      <AnimatePresence initial={false}>
+        {editProfilePending ? (
+          <Toast message="Editing Profile" color="neutral" />
+        ) : (
+          ""
+        )}
+        {showToast && (
+          <Toast
+            message={
+              editProfileState?.success
+                ? "Successfully edited profile"
+                : "Failed editing profile"
+            }
+            color={editProfileState?.success ? "success" : "error"}
+          />
+        )}
+      </AnimatePresence>
+
       <div className="flex flex-col gap-y-3">
         <ProfileHeader data={data} router={router} />
         <div>

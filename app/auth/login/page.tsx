@@ -9,7 +9,7 @@ import { handleLogin } from "@/app/lib/actions/auth/login";
 import Link from "next/link";
 import { AnimatePresence } from "motion/react";
 
-const TOAST_TIMEOUT = 3000;
+export const TOAST_TIMEOUT = 3000;
 
 const loginDataInit = {
   email: "",

@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
-import { cacheTag, updateTag } from "next/cache";
+import { cacheTag, revalidateTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { Repost } from "@/app/utils/type";
 import { AppError } from "../error";
@@ -53,7 +53,7 @@ async function repostCreation({
 
   if (profileId === userId) return;
 
-  updateTag(`posts-reposted-by-me-${userId}`);
+  revalidateTag(`posts-reposted-by-me-${userId}`, 'max');
 }
 
 export async function createRepost(

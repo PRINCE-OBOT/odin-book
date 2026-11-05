@@ -31,7 +31,9 @@ export function EditProfileContent() {
 
   const router = useRouter();
 
-  const {editProfileContext} = useContext(EditProfileContext);
+  const { editProfileContext, setShowEditToast } =
+    useContext(EditProfileContext);
+    
   const [editProfileState, editProfileAction, editProfilePending] =
     editProfileContext;
 
@@ -69,6 +71,8 @@ export function EditProfileContent() {
     JSON.stringify(initField) === JSON.stringify(field) || !field.name;
 
   function handleSubmit(e: React.SubmitEvent) {
+    setShowEditToast("show-profile-edit-toast");
+
     router.back();
   }
 
@@ -134,12 +138,19 @@ export function EditProfileContent() {
           />
         </div>
       </form>
-
-      <AnimatePresence initial={false}>
-        {(editProfileState as { success: boolean })?.success ? (
-          <Toast message="Successfully edited profile" color="success" />
-        ) : null}
-      </AnimatePresence>
     </>
   );
 }
+
+/* 
+dislay editing profile 
+
+profile checks
+if edit successful 
+close the modal 
+and update it to profile updated successfuly
+
+else if error, upadte to could not update profile successfuly
+
+close modal after 30 second
+ */

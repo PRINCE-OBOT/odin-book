@@ -141,12 +141,12 @@ export function Toast({ message, color }: ToastProps) {
   const colorMap = {
     error: "bg-error text-warning",
     success: "text-success-fg bg-success-bg",
-    neutral: "text-black bg-pri text-white"
+    neutral: "bg-pri text-white"
   };
 
   return (
     <motion.div
-      className={`${colorMap[color]} px-3 py-2 fixed top-10 right-0 rounded-tl-lg rounded-bl-lg`}
+      className={`${colorMap[color]} px-2 py-1 text-sm fixed top-10 z-100 right-0 rounded-tl-lg rounded-bl-lg`}
       initial={{ translateX: "100%" }}
       animate={{ translateX: 0 }}
       exit={{ translateX: "100%" }}

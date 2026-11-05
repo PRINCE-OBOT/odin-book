@@ -15,7 +15,7 @@
   --warning-fg: #f4d108;
   --error: #ee3001;
   --warning: yellow;
-  --success-bg: #94cd93;
+  --success-bg: #71fc6e;
   --success-fg: #0d5d01;
 
   --like: #ff3401;
@@ -74,8 +74,8 @@
   --color-black-trans: var(--black-trans);
   --color-black: var(--black);
   --color-white: var(--white);
-  --color-success-bg: var(--pri);
-  --color-success-fg: var(--black-trans);
+  --color-success-bg: var(--success-bg);;
+  --color-success-fg: var(--success-fg);
   --color-warning-fg: var(--warning-fg);
   --color-warning-bg: var(--warning-bg);
   --color-error: var(--error);
