@@ -17,9 +17,12 @@ import {
   useTextLengthIndicator
 } from "@/app/compose-hook";
 import { ServerActionContext } from "@/app/components/RootContent";
+import { AuthContext } from "@/app/utils/helper";
 
 export default function ComposePostPage() {
   const router = useRouter();
+
+  const { user } = useContext(AuthContext);
 
   const formRef = useRef<HTMLFormElement | null>(null);
 
@@ -81,6 +84,7 @@ export default function ComposePostPage() {
         contentRef={contentRef}
         placeholder="What's happening?"
         textAreaName={"caption"}
+        user={user}
       />
 
       <ComposeMediaPreview

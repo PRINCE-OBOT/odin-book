@@ -278,7 +278,7 @@ export function RootContent({ user, children }: RootContentProps) {
   }, [showComposeCommentToast, composeCommentPending]);
 
   return (
-    <AuthContext value={{ user }}>
+    <AuthContext value={{ user: data }}>
       <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
         <ServerActionContext
           value={{
