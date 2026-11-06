@@ -14,7 +14,7 @@ import { AnimatePresence } from "motion/react";
 import { queryProfile } from "../hooks-server";
 import { AuthContext, queryKeys } from "../utils/helper";
 import { useQueryClient } from "@tanstack/react-query";
-import { EditProfileContext } from "./RootContent";
+import { ServerActionContext } from "./RootContent";
 
 function EditIcon({ Icon }: { Icon: LucideIcon }) {
   return (
@@ -31,11 +31,11 @@ export function EditProfileContent() {
 
   const router = useRouter();
 
-  const { editProfileContext, setShowEditToast } =
-    useContext(EditProfileContext);
-    
+  const { editProfileActionState, setShowEditToast } =
+    useContext(ServerActionContext);
+
   const [editProfileState, editProfileAction, editProfilePending] =
-    editProfileContext;
+    editProfileActionState;
 
   const { data } = queryProfile(username, { notificationId: "", postId: "" });
 

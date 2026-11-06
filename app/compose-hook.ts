@@ -33,7 +33,13 @@ export function useTextLengthIndicator() {
     setTextLengthError(curTextLengthError);
   }
 
-  return { handleInputChange, content, textLengthRef, textLengthError };
+  return {
+    handleInputChange,
+    content,
+    textLengthRef,
+    textLengthError,
+    setTextLengthError
+  };
 }
 
 export function useMedia() {
@@ -57,7 +63,12 @@ export function useMedia() {
     }
   }
 
-  return { handleRemoveMedia, handleFileChange, mediaRef, mediaPreview };
+  return {
+    handleRemoveMedia,
+    handleFileChange,
+    mediaRef,
+    mediaPreview,
+  };
 }
 
 export function useContentFocus() {

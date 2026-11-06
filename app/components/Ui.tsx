@@ -135,22 +135,23 @@ export function FieldError({ message }: { message: string }) {
 interface ToastProps {
   message: string | undefined;
   color: "error" | "success" | "neutral";
+  id: string
 }
 
-export function Toast({ message, color }: ToastProps) {
+export function Toast({ id, message, color }: ToastProps) {
   const colorMap = {
     error: "bg-error text-warning",
     success: "text-success-fg bg-success-bg",
-    neutral: "bg-pri text-white"
+    neutral: "bg-pri text-black"
   };
 
   return (
     <motion.div
-      className={`${colorMap[color]} px-2 py-1 text-sm fixed top-10 z-100 right-0 rounded-tl-lg rounded-bl-lg`}
+      className={`${colorMap[color]} px-4 py-2 text-sm fixed top-10 z-100 right-0 rounded-tl-lg rounded-bl-lg`}
       initial={{ translateX: "100%" }}
       animate={{ translateX: 0 }}
       exit={{ translateX: "100%" }}
-      key="toast"
+      key={`${id}-toast`}
     >
       {message}
     </motion.div>

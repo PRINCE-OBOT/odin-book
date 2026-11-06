@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 
-import { useActionState } from "react";
+import { useActionState, useContext, useRef } from "react";
 import { createPost } from "../../../lib/actions/post";
 import { useRouter } from "next/navigation";
 import {
@@ -16,29 +16,51 @@ import {
   useMedia,
   useTextLengthIndicator
 } from "@/app/compose-hook";
+import { ServerActionContext } from "@/app/components/RootContent";
 
 export default function ComposePostPage() {
   const router = useRouter();
-  const { handleInputChange, content, textLengthRef, textLengthError } =
-    useTextLengthIndicator();
+
+  const formRef = useRef<HTMLFormElement | null>(null);
+
+  const {
+    handleInputChange,
+    content,
+    textLengthRef,
+    textLengthError,
+    setTextLengthError
+  } = useTextLengthIndicator();
+
   const { handleRemoveMedia, handleFileChange, mediaRef, mediaPreview } =
     useMedia();
   const { contentRef } = useContentFocus();
 
-  const [postState, postAction, postPending] = useActionState(createPost, null);
+  const { composePostActionState, setShowComposePostToast } =
+    useContext(ServerActionContext);
+
+  const [postState, postAction, postPending] = composePostActionState;
 
   const isDisabledBtn =
     content.length <= 0 || textLengthError < 0 ? true : false;
 
-  const isSuccess = postState?.success;
+  function handleSubmit(e: React.SubmitEvent) {
+    formRef?.current?.reset();
 
-  if (isSuccess) {
+    setTextLengthError(0);
+
+    handleRemoveMedia();
+
+    setShowComposePostToast("show-compose-post-toast");
+
     router.back();
   }
 
   return (
     <motion.form
+      ref={formRef}
       action={postAction}
+      onSubmit={handleSubmit}
+
       initial={{ scale: 0.9 }}
       animate={{ scale: 1 }}
       className="absolute inset-0 flex flex-col gap-y-3 py-2 px-2"

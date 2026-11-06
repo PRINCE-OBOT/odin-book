@@ -4,10 +4,16 @@ import { AnimatePresence, motion } from "motion/react";
 import { queryFollowingPosts, queryForYouPosts } from "../hooks-server";
 
 import { PostsCarousel } from "./PostsCarousel";
-import { HomeEmblaContext, pathnames } from "./RootContent";
-import { Suspense, useContext } from "react";
+import {
+  HomeEmblaContext,
+  pathnames,
+  ServerActionContext
+} from "./RootContent";
+import { Suspense, useContext, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { TOAST_TIMEOUT } from "../auth/login/page";
+import { Toast } from "./Ui";
 
 function ComposePostButton() {
   const pathname = usePathname();
@@ -40,8 +46,31 @@ function ComposePostButton() {
 
 export function HomeContent() {
   const homeEmblaContext = useContext(HomeEmblaContext);
+
+  const {
+    composePostActionState,
+    showComposePostToast,
+    setShowComposePostToast
+  } = useContext(ServerActionContext);
+
+  const [composePostState, _, composePostPending] = composePostActionState;
+
+  useEffect(() => {
+    if (!showComposePostToast) return;
+
+    const timeout = setTimeout(() => {
+      setShowComposePostToast("");
+    }, TOAST_TIMEOUT);
+
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [showComposePostToast]);
+
   if (!homeEmblaContext) return;
   const { emblaRef, activeTab, show } = homeEmblaContext;
+
+  const showToast = !composePostPending && showComposePostToast;
 
   return (
     <div className="flex flex-col h-dvh bg-background pt-30">
@@ -59,6 +88,26 @@ export function HomeContent() {
           <Suspense>
             <ComposePostButton />
           </Suspense>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {composePostPending && (
+          <Toast
+            id="compose-post-pending"
+            message="Posting..."
+            color="neutral"
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {showToast && (
+          <Toast
+            id="compose-post"
+            message={composePostState?.success ? "Posted" : "Failed to post"}
+            color={composePostState?.success ? "success" : "error"}
+          />
         )}
       </AnimatePresence>
     </div>

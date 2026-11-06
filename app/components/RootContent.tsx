@@ -23,10 +23,11 @@ import { HomeSidebar, useSidebar } from "./useHomeSidebar";
 import { HomeSidebarContent } from "./HomeSidebarContent";
 import { editProfile } from "../lib/actions/profile";
 import { queryProfile } from "../hooks-server";
+import { createPost } from "../lib/actions/post";
 
 const queryClient = new QueryClient();
 
-export const EditProfileContext = createContext(null);
+export const ServerActionContext = createContext(null);
 
 const postActionButtonSize = 30;
 
@@ -224,7 +225,10 @@ export function RootContent({ user, children }: RootContentProps) {
     postId: ""
   });
 
-  const editProfileContext = useActionState(editProfile, null);
+  const composePostActionState = useActionState(createPost, null);
+  const [showComposePostToast, setShowComposePostToast] = useState("");
+
+  const editProfileActionState = useActionState(editProfile, null);
   const [showEditToast, setShowEditToast] = useState("");
 
   const homePage = (["forYou", "following"] as ScrollHistory[])[activeTab];
@@ -247,8 +251,15 @@ export function RootContent({ user, children }: RootContentProps) {
   return (
     <AuthContext value={{ user }}>
       <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
-        <EditProfileContext
-          value={{ editProfileContext, setShowEditToast, showEditToast }}
+        <ServerActionContext
+          value={{
+            editProfileActionState,
+            setShowEditToast,
+            showEditToast,
+            composePostActionState,
+            showComposePostToast,
+            setShowComposePostToast
+          }}
         >
           <HomeSidebar
             activeTab={activeTab}
@@ -276,7 +287,7 @@ export function RootContent({ user, children }: RootContentProps) {
               )}
             </AnimatePresence>
           </HomeSidebar>
-        </EditProfileContext>
+        </ServerActionContext>
       </HomeEmblaContext>
     </AuthContext>
   );

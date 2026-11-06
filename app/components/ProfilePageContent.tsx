@@ -31,7 +31,7 @@ import { useFollowMutation } from "../query-mutations/follow-mutation";
 import { AuthContext, queryKeys } from "../utils/helper";
 import { createConversation } from "../lib/actions/conversation.";
 import { useQueryClient } from "@tanstack/react-query";
-import { EditProfileContext } from "./RootContent";
+import { ServerActionContext } from "./RootContent";
 import { AnimatePresence } from "motion/react";
 import { TOAST_TIMEOUT } from "../auth/login/page";
 
@@ -220,10 +220,10 @@ function ProfileDetailData({ data }: { data: AuthorProps }) {
 export function ProfilePageContent({ username }: { username: string }) {
   const { user } = useContext(AuthContext);
 
-  const { editProfileContext, showEditToast, setShowEditToast } =
-    useContext(EditProfileContext);
+  const { editProfileActionState, showEditToast, setShowEditToast } =
+    useContext(ServerActionContext);
 
-  const [editProfileState, _, editProfilePending] = editProfileContext;
+  const [editProfileState, _, editProfilePending] = editProfileActionState;
 
   const queryClient = useQueryClient();
 
@@ -271,8 +271,10 @@ export function ProfilePageContent({ username }: { username: string }) {
     };
   }, [emblaApi]);
 
+  const showToast = !editProfilePending && showEditToast;
+
   useEffect(() => {
-    if (!showEditToast) return;
+    if (!showToast) return;
 
     const timeout = setTimeout(() => {
       setShowEditToast("");
@@ -281,24 +283,27 @@ export function ProfilePageContent({ username }: { username: string }) {
     return () => {
       clearTimeout(timeout);
     };
-  }, [showEditToast]);
+  }, [showEditToast, editProfilePending]);
 
   const isUserMe = username === user.username;
-
-  const showToast = !editProfilePending && showEditToast;
 
   if (!data) return <div>Loading profile skeleton</div>;
 
   return (
     <>
-      <AnimatePresence initial={false}>
+      <AnimatePresence>
         {editProfilePending ? (
-          <Toast message="Editing Profile" color="neutral" />
+          <Toast
+            id="edit-profile-pending"
+            message="Editing Profile..."
+            color="neutral"
+          />
         ) : (
           ""
         )}
         {showToast && (
           <Toast
+            id="edit-profile"
             message={
               editProfileState?.success
                 ? "Successfully edited profile"
