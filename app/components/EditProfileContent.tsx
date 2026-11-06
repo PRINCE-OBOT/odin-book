@@ -34,8 +34,7 @@ export function EditProfileContent() {
   const { editProfileActionState, setShowEditToast } =
     useContext(ServerActionContext);
 
-  const [editProfileState, editProfileAction, editProfilePending] =
-    editProfileActionState;
+  const [_, editProfileAction, __] = editProfileActionState;
 
   const { data } = queryProfile(username, { notificationId: "", postId: "" });
 

@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowLeft, Bell, Home, MessageCircle, Search } from "lucide-react";
-import { ButtonCarousel, Pathname, ProfileImg } from "./Ui";
+import { ButtonCarousel, Pathname, ProfileImg, Toast } from "./Ui";
 import { XLogo } from "./SvgIcon";
 import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
 import {
@@ -14,7 +14,7 @@ import {
 } from "react";
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { QueryClient } from "@tanstack/react-query";
 import QueryProvider from "./QueryProvider";
 import { AuthorProps, ScrollHistory } from "../utils/type";
@@ -24,6 +24,8 @@ import { HomeSidebarContent } from "./HomeSidebarContent";
 import { editProfile } from "../lib/actions/profile";
 import { queryProfile } from "../hooks-server";
 import { createPost } from "../lib/actions/post";
+import { createComment } from "../lib/actions/comment";
+import { TOAST_TIMEOUT } from "../auth/login/page";
 
 const queryClient = new QueryClient();
 
@@ -225,6 +227,19 @@ export function RootContent({ user, children }: RootContentProps) {
     postId: ""
   });
 
+  const postId = useSearchParams().get("postId") as string;
+
+  const createCommentBind = createComment.bind(null, {
+    postId,
+    profileId: data?.id
+  });
+
+  const composeCommentActionState = useActionState(createCommentBind, null);
+  const [showComposeCommentToast, setShowComposeCommentToast] = useState("");
+
+  const [composeCommentState, _, composeCommentPending] =
+    composeCommentActionState;
+
   const composePostActionState = useActionState(createPost, null);
   const [showComposePostToast, setShowComposePostToast] = useState("");
 
@@ -248,6 +263,20 @@ export function RootContent({ user, children }: RootContentProps) {
     return () => window.removeEventListener("unload", handleUnload);
   }, []);
 
+  const showCommentToast = !composeCommentPending && showComposeCommentToast;
+
+  useEffect(() => {
+    if (!showCommentToast) return;
+
+    const timeout = setTimeout(() => {
+      setShowComposeCommentToast("");
+    }, TOAST_TIMEOUT);
+
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [showComposeCommentToast, composeCommentPending]);
+
   return (
     <AuthContext value={{ user }}>
       <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
@@ -258,7 +287,10 @@ export function RootContent({ user, children }: RootContentProps) {
             showEditToast,
             composePostActionState,
             showComposePostToast,
-            setShowComposePostToast
+            setShowComposePostToast,
+            composeCommentActionState,
+            showComposeCommentToast,
+            setShowComposeCommentToast
           }}
         >
           <HomeSidebar
@@ -274,6 +306,27 @@ export function RootContent({ user, children }: RootContentProps) {
                     emblaApi={emblaApi}
                   />
                 </Suspense>
+              )}
+            </AnimatePresence>
+
+            <AnimatePresence initial={false}>
+              {composeCommentPending && (
+                <Toast
+                  id="compose-comment-pending"
+                  message="Commenting..."
+                  color="neutral"
+                />
+              )}
+              {showCommentToast && (
+                <Toast
+                  id="compose-comment"
+                  message={
+                    composeCommentState?.success
+                      ? "Commented"
+                      : "Failed to comment"
+                  }
+                  color={composeCommentState?.success ? "neutral" : "error"}
+                />
               )}
             </AnimatePresence>
 

@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 
-import { useActionState, useContext, useRef } from "react";
+import { useActionState, useContext, useEffect, useRef } from "react";
 import { createPost } from "../../../lib/actions/post";
 import { useRouter } from "next/navigation";
 import {
@@ -26,6 +26,7 @@ export default function ComposePostPage() {
   const {
     handleInputChange,
     content,
+    setContent,
     textLengthRef,
     textLengthError,
     setTextLengthError
@@ -43,13 +44,16 @@ export default function ComposePostPage() {
   const isDisabledBtn =
     content.length <= 0 || textLengthError < 0 ? true : false;
 
-  function handleSubmit(e: React.SubmitEvent) {
+  useEffect(() => {
+    if (!formRef) return;
+
     formRef?.current?.reset();
-
     setTextLengthError(0);
-
     handleRemoveMedia();
+    setContent("");
+  }, [formRef]);
 
+  function handleSubmit(e: React.SubmitEvent) {
     setShowComposePostToast("show-compose-post-toast");
 
     router.back();

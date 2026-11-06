@@ -309,7 +309,7 @@ export function ProfilePageContent({ username }: { username: string }) {
                 ? "Successfully edited profile"
                 : "Failed editing profile"
             }
-            color={editProfileState?.success ? "success" : "error"}
+            color={editProfileState?.success ? "neutral" : "error"}
           />
         )}
       </AnimatePresence>

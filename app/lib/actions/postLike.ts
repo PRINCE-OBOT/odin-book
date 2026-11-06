@@ -68,6 +68,8 @@ async function postLikeCreation({
   if (profileId === userId) return;
 
   revalidateTag(`posts-liked-by-me-${userId}`, "max");
+  revalidateTag(`posts-reposted-by-me-${userId}`, "max");
+  revalidateTag(`posts-replied-by-me-${userId}`, "max");
 }
 
 export async function createPostLike(
@@ -156,7 +158,9 @@ async function postLikeUndo({
 
   if (profileId === userId) return;
 
-  updateTag(`posts-liked-by-me-${userId}`);
+  revalidateTag(`posts-liked-by-me-${userId}`, "max");
+  revalidateTag(`posts-reposted-by-me-${userId}`, "max");
+  revalidateTag(`posts-replied-by-me-${userId}`, "max");
 }
 
 export async function undoPostLike(

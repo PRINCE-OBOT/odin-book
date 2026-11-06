@@ -36,9 +36,11 @@ export function useTextLengthIndicator() {
   return {
     handleInputChange,
     content,
+    setContent,
     textLengthRef,
     textLengthError,
-    setTextLengthError
+    setTextLengthError,
+
   };
 }
 

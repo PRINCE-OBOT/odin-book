@@ -21,9 +21,9 @@ export async function createPost(
 
     const userId = session.user?.id;
 
-    const post = await postCreation(formData, userId);
+    await postCreation(formData, userId);
 
-    return { success: true, post };
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -587,9 +587,7 @@ async function postCreation(formData: FormData, userId: string) {
       ? ((await uploadToCloudinary(media)) as { secure_url: string }).secure_url
       : null;
 
-  updateTag(`posts-${userId}`);
-
-  return await prisma.post.create({
+  await prisma.post.create({
     data: {
       authorId: userId,
       caption: caption as string,
@@ -597,6 +595,8 @@ async function postCreation(formData: FormData, userId: string) {
       mediaType: (media as { type: string }).type
     }
   });
+
+  updateTag(`posts-${userId}`);
 }
 
 async function singlePost(postId: string, userId: string) {
@@ -663,9 +663,7 @@ async function postUpdate(formData: FormData, postId: string, userId: string) {
       ? ((await uploadToCloudinary(media)) as { secure_url: string }).secure_url
       : null;
 
-  updateTag(`posts-${userId}`);
-
-  return await prisma.post.update({
+  await prisma.post.update({
     where: { id: postId },
     data: {
       authorId: userId as string,
@@ -674,4 +672,6 @@ async function postUpdate(formData: FormData, postId: string, userId: string) {
       mediaType: (media as { type: string }).type
     }
   });
+
+  updateTag(`posts-${userId}`);
 }

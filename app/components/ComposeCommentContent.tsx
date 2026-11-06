@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 
-import { useActionState } from "react";
+import { useActionState, useContext, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ComposeHeader,
@@ -18,6 +18,7 @@ import {
 import { queryPost } from "@/app/hooks-server";
 import { createComment } from "../lib/actions/comment";
 import Link from "next/link";
+import { ServerActionContext } from "./RootContent";
 
 function ReplyTo({ username }) {
   return (
@@ -34,8 +35,16 @@ function ReplyTo({ username }) {
 export function ComposeCommentContent() {
   const router = useRouter();
 
-  const { handleInputChange, content, textLengthRef, textLengthError } =
-    useTextLengthIndicator();
+  const commentFormRef = useRef<HTMLFormElement | null>(null);
+
+  const {
+    handleInputChange,
+    content,
+    setContent,
+    textLengthRef,
+    textLengthError,
+    setTextLengthError
+  } = useTextLengthIndicator();
 
   const { handleRemoveMedia, handleFileChange, mediaRef, mediaPreview } =
     useMedia();
@@ -46,21 +55,33 @@ export function ComposeCommentContent() {
 
   const { data } = queryPost(postId);
 
-  const createCommentBind = createComment.bind(null, {
-    postId,
-    to_id: data?.authorId!
-  });
+  const { composeCommentActionState, setShowComposeCommentToast } =
+    useContext(ServerActionContext);
 
-  const [commentState, commentAction, commentPending] = useActionState(
-    createCommentBind,
-    null
-  );
+  const [_, commentAction, __] = composeCommentActionState;
 
   const isDisabledBtn =
     content.length <= 0 || textLengthError < 0 ? true : false;
 
+  useEffect(() => {
+    if (!commentFormRef) return;
+
+    commentFormRef?.current?.reset();
+    setTextLengthError(0);
+    handleRemoveMedia();
+    setContent("");
+  }, [commentFormRef]);
+
+  function handleSubmit(e: React.SubmitEvent) {
+    setShowComposeCommentToast("show-compose-post-toast");
+
+    router.back();
+  }
+
   return (
     <motion.form
+      onSubmit={handleSubmit}
+      ref={commentFormRef}
       action={commentAction}
       initial={{ scale: 0.9 }}
       animate={{ scale: 1 }}
@@ -79,7 +100,7 @@ export function ComposeCommentContent() {
         content={content}
         contentRef={contentRef}
         placeholder={"Post your reply"}
-        textAreaName={'content'}
+        textAreaName={"content"}
       />
 
       <ComposeMediaPreview
