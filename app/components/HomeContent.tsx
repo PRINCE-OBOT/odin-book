@@ -55,8 +55,10 @@ export function HomeContent() {
 
   const [composePostState, _, composePostPending] = composePostActionState;
 
+  const showToast = !composePostPending && showComposePostToast;
+
   useEffect(() => {
-    if (!showComposePostToast) return;
+    if (!showToast) return;
 
     const timeout = setTimeout(() => {
       setShowComposePostToast("");
@@ -65,12 +67,10 @@ export function HomeContent() {
     return () => {
       clearTimeout(timeout);
     };
-  }, [showComposePostToast]);
+  }, [showComposePostToast, composePostPending]);
 
   if (!homeEmblaContext) return;
   const { emblaRef, activeTab, show } = homeEmblaContext;
-
-  const showToast = !composePostPending && showComposePostToast;
 
   return (
     <div className="flex flex-col h-dvh bg-background pt-30">
@@ -99,9 +99,6 @@ export function HomeContent() {
             color="neutral"
           />
         )}
-      </AnimatePresence>
-
-      <AnimatePresence initial={false}>
         {showToast && (
           <Toast
             id="compose-post"
