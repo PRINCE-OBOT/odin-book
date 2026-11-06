@@ -42,6 +42,25 @@ const buttonCarouselData = [
   }
 ];
 
+const footerNavLists = [
+  {
+    href: "/",
+    Icon: Home
+  },
+  {
+    href: "/coming-soon",
+    Icon: Search
+  },
+  {
+    href: "/notifications",
+    Icon: Bell
+  },
+  {
+    href: "/chats",
+    Icon: MessageCircle
+  }
+];
+
 interface RootContentProps {
   children: React.ReactNode;
   username: string;
@@ -147,7 +166,7 @@ function HeaderContent({
                 <BookmarkHeader router={router} />
               ) : pathname === "/" ? (
                 <Link href="/">
-                  <XLogo dim="flex-profile" />
+                  <XLogo dim="flex-profile min-h-ssm" />
                 </Link>
               ) : (
                 ""
@@ -177,25 +196,6 @@ function HeaderContent({
     </>
   );
 }
-
-const footerNavLists = [
-  {
-    href: "/",
-    Icon: Home
-  },
-  {
-    href: "/coming-soon",
-    Icon: Search
-  },
-  {
-    href: "/notifications",
-    Icon: Bell
-  },
-  {
-    href: "/chats",
-    Icon: MessageCircle
-  }
-];
 
 function FooterContent() {
   const pathname = usePathname();
