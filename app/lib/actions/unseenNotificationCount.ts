@@ -5,6 +5,7 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
 
 export type UnseenNotificationState = {};
 
@@ -19,6 +20,7 @@ export type UnseenNotificationState = {};
 // it reset the unseenNotificationCount count to 0
 // and return  the zero to update the ui notification count
 
+// DELETE THIS SERVER FUNCTION
 export async function incrementUnseenNotificationCount({
   userId
 }: {
@@ -64,27 +66,29 @@ export async function incrementUnseenNotificationCount({
   }
 }
 
-export async function getUnseenNotificationCount(): Promise<UnseenNotificationState> {
+async function unseenNotificationCountGet({ userId }: { userId: string }) {
   "use cache";
+  cacheTag(`unseen-notification-count-${userId}`);
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get unseen notification.`);
-  }
+  return (
+    (await prisma.unseenNotificationCount.findUnique({
+      where: {
+        userId
+      }
+    })) || { count: 0 }
+  );
+}
 
-  const userId = session.user.id as string;
-
-  cacheTag(`UnseenNotification-${userId}`);
-
+export async function getUnseenNotificationCount(): Promise<UnseenNotificationState> {
   try {
-    const unseenNotificationCount =
-      (await prisma.unseenNotificationCount.findUnique({
-        where: {
-          userId
-        }
-      })) || { count: 0 };
+    const session = await customAuth("get unseen notification count");
 
-    return { success: true, unseenNotificationCount };
+    const userId = session.user?.id;
+
+    return {
+      success: true,
+      unseenNotificationCount: await unseenNotificationCountGet({ userId })
+    };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -94,32 +98,32 @@ export async function getUnseenNotificationCount(): Promise<UnseenNotificationSt
   }
 }
 
+async function unseenNotificationCountReset({ userId }: { userId: string }) {
+  await prisma.unseenNotificationCount.upsert({
+    where: {
+      userId
+    },
+    update: {
+      count: 0
+    },
+    create: {
+      userId,
+      count: 0
+    }
+  });
+
+  updateTag(`unseen-notification-count-${userId}`);
+}
+
 export async function resetUnseenNotificationCount(): Promise<UnseenNotificationState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to reset unseen notification.`);
-  }
-
-  const userId = session.user?.id as string;
-
   try {
-    const unseenNotificationCount = await prisma.unseenNotificationCount.upsert(
-      {
-        where: {
-          userId
-        },
-        update: {
-          count: 0
-        },
-        create: {
-          userId,
-          count: 0
-        }
-      }
-    );
+    const session = await customAuth("reset notification count");
 
-    updateTag(`UnseenNotification-${userId}`);
-    return { success: true, unseenNotificationCount };
+    const userId = session.user?.id;
+
+    await unseenNotificationCountReset({ userId });
+
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };

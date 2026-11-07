@@ -5,8 +5,9 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { incrementUnseenNotificationCount } from "./unseenNotificationCount";
-import { NotificationProps } from "@/app/utils/type";
+import { NotificationProps, PostLike } from "@/app/utils/type";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
 
 export type NotificationState = {};
 
@@ -20,55 +21,59 @@ export type NotificationState = {};
 // when the user finally click on the notification bell,
 // it reset the unseenNotification count to 0
 // and return  the zero to update the ui notification count
+async function notificationCreation({
+  userId,
+  data
+}: {
+  userId: string;
+  data: NotificationProps;
+}) {
+  await prisma.notification.create({
+    data
+  });
+
+  await prisma.unseenNotificationCount.upsert({
+    where: {
+      userId
+    },
+    update: {
+      count: {
+        increment: 1
+      }
+    },
+    create: {
+      userId,
+      count: 1
+    }
+  });
+
+  updateTag(`notifications-${data.to_id}`);
+  updateTag(`unseen-notification-count-${data.to_id}`);
+}
 
 export async function createNotification(
   data: NotificationProps
 ): Promise<NotificationState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to create notification.`);
-  }
-
   try {
-    const notification = await prisma.notification.create({
-      data
-    });
+    const session = await customAuth("create notification");
 
-    // if updateTag does not run here due to not called directly from a server function, lift it up the function
-    updateTag(`notifications-${data.to_id}`);
+    const userId = session.user?.id;
 
-    const incrementSucceed = (
-      (await incrementUnseenNotificationCount({ userId: data.to_id })) as {
-        success: boolean;
-      }
-    ).success;
+    await notificationCreation({ userId, data });
 
-    if (!incrementSucceed) {
-      throw new AppError("Failed to increment unseen notification count");
-    }
-    // implement web socket updating of the UI of notification count after successful creating of notification count here
-
-    return notification;
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong");
+    throw new Error(`Something went wrong ${error}`);
   }
 }
 
-export async function getNotifications(_prevState: null) {
+async function notificationGets({ userId }: { userId: string }) {
   "use cache";
-
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get notifications.`);
-  }
-
-  const to_id = session.user.id;
-
-  cacheTag(`notifications-${to_id}`);
+  cacheTag(`notifications-${userId}`);
 
   const profile = {
     select: {
@@ -85,57 +90,63 @@ export async function getNotifications(_prevState: null) {
         }
       },
       followers: {
-        where: { followingId: to_id },
+        where: { followingId: userId },
         select: { id: true }
       }
     }
   };
 
-  try {
-    const notifications = await prisma.notification.findMany({
-      orderBy: {
-        createdAt: "asc"
-      },
-      where: {
-        to_id
-      },
-      include: {
-        post: {
-          select: {
-            id: true,
-            caption: true,
-            mediaUrl: true,
-            authorId: true,
-            createdAt: true,
-            author: {
-              select: {
-                name: true,
-                username: true,
-                profileImgUrl: true,
-                followers: {
-                  where: { followingId: to_id },
-                  select: { id: true }
-                }
+  return await prisma.notification.findMany({
+    orderBy: {
+      createdAt: "asc"
+    },
+    where: {
+      to_id: userId
+    },
+    include: {
+      post: {
+        select: {
+          id: true,
+          caption: true,
+          mediaUrl: true,
+          authorId: true,
+          createdAt: true,
+          author: {
+            select: {
+              name: true,
+              username: true,
+              profileImgUrl: true,
+              followers: {
+                where: { followingId: userId },
+                select: { id: true }
               }
             }
           }
-        },
-        comment: {
-          select: {
-            id: true,
-            authorId: true,
-            content: true,
-            createdAt: true,
-            postId: true,
-            author: true
-          }
-        },
-        from: profile,
-        to: profile
-      }
-    });
+        }
+      },
+      comment: {
+        select: {
+          id: true,
+          authorId: true,
+          content: true,
+          createdAt: true,
+          postId: true,
+          author: true
+        }
+      },
+      from: profile,
+      to: profile
+    }
+  });
+}
 
-    return { success: true, notifications };
+export async function getNotifications(_prevState: null) {
+  try {
+    const session = await customAuth("create notification");
+
+    const userId = session.user?.id;
+
+    return { success: true, notifications: await notificationGets({ userId }) };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };

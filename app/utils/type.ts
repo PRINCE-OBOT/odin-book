@@ -21,7 +21,7 @@ export interface AuthorProps {
   _count: {
     followers: number;
     followings: number;
-    posts: number
+    posts: number;
   };
 
   followers: {
@@ -92,8 +92,8 @@ export interface NotificationProps {
   type: "POST_LIKE" | "COMMENT_LIKE" | "COMMENT" | "FOLLOW";
   postId?: string;
   commentId?: string;
-  comment?: Comment;
-  post?: Post;
+  opened?: boolean;
+  createdAt?: Date;
 }
 
 export type ScrollHistory = "forYouPost" | "following";
