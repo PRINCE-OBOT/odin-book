@@ -41,6 +41,8 @@ async function followCreation(followerId: string, userId: string) {
     to_id: followerId
   });
 
+  console.log(followerId, userId);
+
   updateTag(`profile-${userId}`);
   updateTag(`followings-${userId}`);
 }

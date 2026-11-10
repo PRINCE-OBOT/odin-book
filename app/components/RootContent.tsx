@@ -22,10 +22,12 @@ import { AuthContext, local, odinBook } from "../utils/helper";
 import { HomeSidebar, useSidebar } from "./useHomeSidebar";
 import { HomeSidebarContent } from "./HomeSidebarContent";
 import { editProfile } from "../lib/actions/profile";
-import { queryProfile } from "../hooks-server";
+import { queryProfile, queryUnseenNotificationCount } from "../hooks-server";
 import { createPost } from "../lib/actions/post";
 import { createComment } from "../lib/actions/comment";
 import { TOAST_TIMEOUT } from "../auth/login/page";
+import { useUnseenNotificationCountMutation } from "../query-mutations/unseen-notification-count-mutation";
+import { socket } from "../lib/socket-io-client";
 
 const queryClient = new QueryClient();
 
@@ -197,7 +199,19 @@ function HeaderContent({
   );
 }
 
-function FooterContent() {
+function UnseenNotificationCount({ unseenNotificationCount }) {
+  return (
+    <>
+      {unseenNotificationCount !== 0 && (
+        <div className="absolute top-[-10] right-[-10] text-black rounded-full w-5 h-5 bg-pri flex items-center justify-center text-sm p-2">
+          {unseenNotificationCount?.count}
+        </div>
+      )}
+    </>
+  );
+}
+
+function FooterContent({ unseenNotificationCount }) {
   const pathname = usePathname();
   const show =
     pathname === "/" ||
@@ -217,11 +231,16 @@ function FooterContent() {
             const isActive = pathname === href;
 
             return (
-              <Link href={href} key={href}>
+              <Link href={href} key={href} className="relative">
                 <Icon
                   size={postActionButtonSize}
                   className={`${isActive ? "fill-black" : "fill-white"}`}
                 />
+                {href === "/notifications" && (
+                  <UnseenNotificationCount
+                    unseenNotificationCount={unseenNotificationCount}
+                  />
+                )}
               </Link>
             );
           })}
@@ -237,6 +256,24 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
 
 export function RootContent({ user, children }: RootContentProps) {
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
+
+  const { data: unseenNotificationCount } = queryUnseenNotificationCount();
+
+  const unseenNotificationCountMutation = useUnseenNotificationCountMutation();
+
+  function onUnseenNotificationCountIncrement(action: "increment") {
+    unseenNotificationCountMutation.mutate({ action });
+  }
+
+  useEffect(() => {
+    if (!unseenNotificationCount) return;
+
+    socket.on(user.id, onUnseenNotificationCountIncrement);
+
+    return () => {
+      socket.off(user.id, onUnseenNotificationCountIncrement);
+    };
+  }, [unseenNotificationCount]);
 
   const { data } = queryProfile(user.username, {
     notificationId: "",
@@ -351,7 +388,9 @@ export function RootContent({ user, children }: RootContentProps) {
             <AnimatePresence>
               {show && (
                 <Suspense>
-                  <FooterContent />
+                  <FooterContent
+                    unseenNotificationCount={unseenNotificationCount}
+                  />
                 </Suspense>
               )}
             </AnimatePresence>

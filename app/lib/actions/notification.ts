@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
-import { cacheTag, updateTag } from "next/cache";
+import { cacheTag, revalidateTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { incrementUnseenNotificationCount } from "./unseenNotificationCount";
 import { NotificationProps, PostLike } from "@/app/utils/type";
@@ -34,7 +34,7 @@ async function notificationCreation({
 
   await prisma.unseenNotificationCount.upsert({
     where: {
-      userId
+      userId: data.to_id
     },
     update: {
       count: {
@@ -42,13 +42,13 @@ async function notificationCreation({
       }
     },
     create: {
-      userId,
+      userId: data.to_id,
       count: 1
     }
   });
 
-  updateTag(`notifications-${data.to_id}`);
   updateTag(`unseen-notification-count-${data.to_id}`);
+  revalidateTag(`notifications-${data.to_id}`, "max");
 }
 
 export async function createNotification(
@@ -98,7 +98,7 @@ async function notificationGets({ userId }: { userId: string }) {
 
   return await prisma.notification.findMany({
     orderBy: {
-      createdAt: "asc"
+      createdAt: "desc"
     },
     where: {
       to_id: userId
@@ -142,7 +142,7 @@ async function notificationGets({ userId }: { userId: string }) {
 
 export async function getNotifications(_prevState: null) {
   try {
-    const session = await customAuth("create notification");
+    const session = await customAuth("get notifications");
 
     const userId = session.user?.id;
 

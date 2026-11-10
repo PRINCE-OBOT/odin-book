@@ -20,6 +20,7 @@ import { getConversation, getConversations } from "./lib/actions/conversation.";
 import { getMessage, getMessages } from "./lib/actions/message";
 import { getBookmarks } from "./lib/actions/bookmark";
 import { bookmarks } from "./query-mutations/bookmark-mutation";
+import { getUnseenNotificationCount } from "./lib/actions/unseenNotificationCount";
 
 /* 
 Rules:
@@ -94,7 +95,7 @@ export function queryPosts() {
   });
 }
 
-export function queryPostsLikedByMe({ profileId }: { profileId : string}) {
+export function queryPostsLikedByMe({ profileId }: { profileId: string }) {
   return useQuery({
     queryKey: queryKeys.postsLikedByMe,
 
@@ -171,7 +172,6 @@ export function queryBookmarks() {
     placeholderData: () => {}
   });
 }
-
 
 export function queryProfile(username: string, { notificationId, postId }) {
   const queryClient = useQueryClient();
@@ -340,18 +340,27 @@ export function queryNotifications() {
     queryKey: queryKeys.notifications,
 
     queryFn: async () => {
-      // const response = await getNotifications(null);
+      const response = await getNotifications(null);
 
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
-      // return response.notifications;
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+      return response.notifications;
+    }
+  });
+}
 
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          res(notifications);
-        }, 300);
-      });
+export function queryUnseenNotificationCount() {
+  return useQuery({
+    queryKey: queryKeys.unseenNotificationCount,
+
+    queryFn: async () => {
+      const response = await getUnseenNotificationCount();
+
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+      return response.unseenNotificationCount;
     }
   });
 }
@@ -607,5 +616,3 @@ export function queryMessage({ messageId }: { messageId: string }) {
     }
   });
 }
-
-

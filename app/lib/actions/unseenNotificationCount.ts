@@ -7,7 +7,11 @@ import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
 
-export type UnseenNotificationState = {};
+export type UnseenNotificationState = {
+  success: boolean;
+  error?: AppError;
+  unseenNotificationCount?: number;
+};
 
 // next feat: notification count
 

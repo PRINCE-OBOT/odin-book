@@ -34,6 +34,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ServerActionContext } from "./RootContent";
 import { AnimatePresence } from "motion/react";
 import { TOAST_TIMEOUT } from "../auth/login/page";
+import { socket } from "../lib/socket-io-client";
+import { useUnseenNotificationCountMutation } from "../query-mutations/unseen-notification-count-mutation";
 
 const buttonCarouselData = [
   {
@@ -245,6 +247,35 @@ export function ProfilePageContent({ username }: { username: string }) {
     username,
     postId
   });
+
+  const unseenNotificationCountMutation = useUnseenNotificationCountMutation();
+
+  function onUnseenNotificationCountIncrement({
+    action
+  }: {
+    action: "increment";
+  }) {
+    unseenNotificationCountMutation.mutate({ action });
+  }
+
+  useEffect(() => {
+    socket.on(user.id, onUnseenNotificationCountIncrement);
+
+    return () => {
+      socket.off(user.id, onUnseenNotificationCountIncrement);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (followMutation.isSuccess) {
+      socket.emit("unseen-notification-count", {
+        profileId: data?.id,
+        action: "increment"
+      });
+
+      followMutation.reset();
+    }
+  }, [followMutation.isSuccess]);
 
   useEffect(() => {
     if (editProfileState?.success) {

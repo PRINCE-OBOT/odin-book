@@ -18,6 +18,13 @@ app.prepare().then(() => {
     socket.on("conversation", (conversation) => {
       socket.broadcast.emit(conversation.conversationId, conversation.message);
     });
+
+    socket.on("unseen-notification-count", (unseenNotificationCountObj) => {
+      socket.broadcast.emit(
+        unseenNotificationCountObj.profileId,
+        unseenNotificationCountObj.action
+      );
+    });
     // ...
   });
 

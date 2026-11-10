@@ -49,6 +49,9 @@ export const queryKeys = {
   currentProfile: [] as string[],
 
   notifications: ["notifications"],
+  unseenNotificationCount: [
+    "unseenNotificationCount"
+  ] as "unseenNotificationCount"[],
   chats: ["chats"],
 
   previousPosts: [] as PostsQueryProps[],
