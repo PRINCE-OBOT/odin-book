@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 import { Content, PostCardFooter } from "./PostUi";
 import { useRouter } from "next/navigation";
+import { socket } from "../lib/socket-io-client";
 
 interface PostCardProps {
   post: Post;
@@ -75,6 +76,17 @@ export function PostCard({ post, profileId }: PostCardProps) {
   const postLikeMutation = usePostLikeMutation({ profileId });
   const repostMutation = useRepostMutation({ profileId });
   const bookmarkMutation = useBookmarkMutation({ profileId });
+
+  useEffect(() => {
+    if (postLikeMutation.isSuccess) {
+      socket.emit("unseen-notification-count", {
+        profileId: post?.authorId,
+        action: "increment"
+      });
+
+      postLikeMutation.reset();
+    }
+  }, [postLikeMutation.isSuccess]);
 
   if (!post) return;
 

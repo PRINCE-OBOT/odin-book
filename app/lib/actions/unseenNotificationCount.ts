@@ -74,6 +74,8 @@ async function unseenNotificationCountGet({ userId }: { userId: string }) {
   "use cache";
   cacheTag(`unseen-notification-count-${userId}`);
 
+  updateTag(`notifications-${userId}`)
+
   return (
     (await prisma.unseenNotificationCount.findUnique({
       where: {

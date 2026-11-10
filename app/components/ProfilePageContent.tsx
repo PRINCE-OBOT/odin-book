@@ -248,24 +248,6 @@ export function ProfilePageContent({ username }: { username: string }) {
     postId
   });
 
-  const unseenNotificationCountMutation = useUnseenNotificationCountMutation();
-
-  function onUnseenNotificationCountIncrement({
-    action
-  }: {
-    action: "increment";
-  }) {
-    unseenNotificationCountMutation.mutate({ action });
-  }
-
-  useEffect(() => {
-    socket.on(user.id, onUnseenNotificationCountIncrement);
-
-    return () => {
-      socket.off(user.id, onUnseenNotificationCountIncrement);
-    };
-  }, []);
-
   useEffect(() => {
     if (followMutation.isSuccess) {
       socket.emit("unseen-notification-count", {
