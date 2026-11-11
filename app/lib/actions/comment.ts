@@ -10,7 +10,7 @@ import { uploadToCloudinary } from "../cloudinary";
 import { customAuth } from "@/app/utils/helper-server";
 import { Post } from "@/app/utils/type";
 
-export type CommentState = {};
+export type CommentState = { success: boolean, post?: Post };
 
 interface Data {
   postId: string;
@@ -67,15 +67,17 @@ async function commentCreation({
   updateTag(`posts-liked-by-me-${profileId}`);
   updateTag(`posts-reposted-by-me-${profileId}`);
   updateTag(`posts-replied-by-me-${profileId}`);
-  
-  revalidateTag(`posts-${userId}`, 'max');
-  revalidateTag(`post-${postId}`, 'max');
 
-  if (profileId === userId) return;
+  revalidateTag(`posts-${userId}`, "max");
+  revalidateTag(`post-${postId}`, "max");
 
-  revalidateTag(`posts-liked-by-me-${userId}`, "max");
-  revalidateTag(`posts-reposted-by-me-${userId}`, "max");
-  revalidateTag(`posts-replied-by-me-${userId}`, "max");
+  if (profileId !== userId) {
+    revalidateTag(`posts-liked-by-me-${userId}`, "max");
+    revalidateTag(`posts-reposted-by-me-${userId}`, "max");
+    revalidateTag(`posts-replied-by-me-${userId}`, "max");
+  }
+
+  return { post };
 }
 
 export async function createComment(
@@ -88,12 +90,17 @@ export async function createComment(
 
     const userId = session.user?.id;
 
-    await commentCreation({ postId, userId, profileId, formData });
+    const { post } = await commentCreation({
+      postId,
+      userId,
+      profileId,
+      formData
+    });
 
-    return { success: true };
+    return { success: true, post };
   } catch (error) {
     if (error instanceof AppError) {
-      return { success: false, error };
+      return { success: false };
     }
 
     throw new Error("Something went wrong");

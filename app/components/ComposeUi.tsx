@@ -31,10 +31,9 @@ export function ComposeMain({
   textAreaName,
   user
 }) {
-  console.log(user);
   return (
     <div className="flex flex-1">
-      <ProfileImg profileImgUrl={user?.profileImgUrl || ""} />
+      <ProfileImg profileImgUrl={user?.profileImgUrl} />
       <textarea
         name={textAreaName}
         id={textAreaName}

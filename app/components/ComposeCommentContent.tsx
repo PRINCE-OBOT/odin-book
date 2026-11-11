@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 
-import { useActionState, useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ComposeHeader,
@@ -16,9 +16,9 @@ import {
   useTextLengthIndicator
 } from "@/app/compose-hook";
 import { queryPost } from "@/app/hooks-server";
-import { createComment } from "../lib/actions/comment";
 import Link from "next/link";
 import { ServerActionContext } from "./RootContent";
+import { AuthContext } from "../utils/helper";
 
 function ReplyTo({ username }) {
   return (
@@ -33,6 +33,8 @@ function ReplyTo({ username }) {
 }
 
 export function ComposeCommentContent() {
+  const { user } = useContext(AuthContext);
+
   const router = useRouter();
 
   const commentFormRef = useRef<HTMLFormElement | null>(null);
@@ -101,6 +103,7 @@ export function ComposeCommentContent() {
         contentRef={contentRef}
         placeholder={"Post your reply"}
         textAreaName={"content"}
+        user={user}
       />
 
       <ComposeMediaPreview
