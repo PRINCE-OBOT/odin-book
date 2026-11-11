@@ -201,23 +201,28 @@ function HeaderContent({
 
 function UnseenNotificationCount({ unseenNotificationCount }) {
   return (
-    <>
-      {unseenNotificationCount !== 0 && (
-        <div className="absolute top-[-10] right-[-10] text-black rounded-full w-5 h-5 bg-pri flex items-center justify-center text-sm p-2">
-          {unseenNotificationCount?.count}
-        </div>
-      )}
-    </>
+    <div className="absolute top-[-10] right-[-10] text-black rounded-full w-5 h-5 bg-pri flex items-center justify-center text-sm p-2">
+      {unseenNotificationCount?.count}
+    </div>
   );
 }
 
-function FooterContent({ unseenNotificationCount }) {
+function FooterContent({
+  unseenNotificationCount,
+  unseenNotificationCountMutation
+}) {
   const pathname = usePathname();
   const show =
     pathname === "/" ||
     pathnames
       .filter((path) => path !== "/")
       .some((path) => new RegExp(`^${path}$`).test(pathname));
+
+  useEffect(() => {
+    if (pathname !== "/notifications") return;
+
+    unseenNotificationCountMutation.mutate({ action: "reset" });
+  }, [pathname]);
 
   return (
     <>
@@ -236,11 +241,12 @@ function FooterContent({ unseenNotificationCount }) {
                   size={postActionButtonSize}
                   className={`${isActive ? "fill-black" : "fill-white"}`}
                 />
-                {href === "/notifications" && (
-                  <UnseenNotificationCount
-                    unseenNotificationCount={unseenNotificationCount}
-                  />
-                )}
+                {href === "/notifications" &&
+                  unseenNotificationCount?.count !== 0 && (
+                    <UnseenNotificationCount
+                      unseenNotificationCount={unseenNotificationCount}
+                    />
+                  )}
               </Link>
             );
           })}
@@ -390,6 +396,9 @@ export function RootContent({ user, children }: RootContentProps) {
                 <Suspense>
                   <FooterContent
                     unseenNotificationCount={unseenNotificationCount}
+                    unseenNotificationCountMutation={
+                      unseenNotificationCountMutation
+                    }
                   />
                 </Suspense>
               )}

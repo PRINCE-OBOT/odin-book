@@ -6,7 +6,8 @@ import Link from "next/link";
 import { Period } from "../components/Ui";
 import { useRouter } from "next/navigation";
 import { queryNotifications } from "../hooks-server";
-import { trim } from "../utils/helper";
+import { queryKeys, trim } from "../utils/helper";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface PostProps {
   caption: string;

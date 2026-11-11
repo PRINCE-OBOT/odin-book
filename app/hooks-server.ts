@@ -20,7 +20,10 @@ import { getConversation, getConversations } from "./lib/actions/conversation.";
 import { getMessage, getMessages } from "./lib/actions/message";
 import { getBookmarks } from "./lib/actions/bookmark";
 import { bookmarks } from "./query-mutations/bookmark-mutation";
-import { getUnseenNotificationCount } from "./lib/actions/unseenNotificationCount";
+import {
+  getUnseenNotificationCount,
+  resetUnseenNotificationCount
+} from "./lib/actions/unseenNotificationCount";
 
 /* 
 Rules:
@@ -345,6 +348,7 @@ export function queryNotifications() {
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
+
       return response.notifications;
     }
   });

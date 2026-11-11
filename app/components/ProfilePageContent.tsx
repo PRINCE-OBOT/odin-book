@@ -35,7 +35,6 @@ import { ServerActionContext } from "./RootContent";
 import { AnimatePresence } from "motion/react";
 import { TOAST_TIMEOUT } from "../auth/login/page";
 import { socket } from "../lib/socket-io-client";
-import { useUnseenNotificationCountMutation } from "../query-mutations/unseen-notification-count-mutation";
 
 const buttonCarouselData = [
   {

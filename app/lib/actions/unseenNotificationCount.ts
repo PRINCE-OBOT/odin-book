@@ -74,8 +74,6 @@ async function unseenNotificationCountGet({ userId }: { userId: string }) {
   "use cache";
   cacheTag(`unseen-notification-count-${userId}`);
 
-  updateTag(`notifications-${userId}`)
-
   return (
     (await prisma.unseenNotificationCount.findUnique({
       where: {
@@ -105,6 +103,7 @@ export async function getUnseenNotificationCount(): Promise<UnseenNotificationSt
 }
 
 async function unseenNotificationCountReset({ userId }: { userId: string }) {
+  
   await prisma.unseenNotificationCount.upsert({
     where: {
       userId
@@ -117,8 +116,9 @@ async function unseenNotificationCountReset({ userId }: { userId: string }) {
       count: 0
     }
   });
-
+  
   updateTag(`unseen-notification-count-${userId}`);
+  updateTag(`notifications-${userId}`);
 }
 
 export async function resetUnseenNotificationCount(): Promise<UnseenNotificationState> {
@@ -135,6 +135,6 @@ export async function resetUnseenNotificationCount(): Promise<UnseenNotification
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong when resetting unseen notification");
+    throw new Error(`Something went wrong when resetting unseen notification ${error}`);
   }
 }
