@@ -79,7 +79,7 @@ function RepostButton({
 function CommentButton({ iconSize, data }) {
   return (
     <Link
-      href={`/compose/comment?postId=${data.id}&?postAuthorId=${data.authorId}`}
+      href={`/compose/comment?postId=${data.id}`}
       className="flex-1 items-center"
     >
       <PostActionButton buttonId="comment" isLayoutAnimating={false}>

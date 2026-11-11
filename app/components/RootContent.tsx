@@ -287,7 +287,6 @@ export function RootContent({ user, children }: RootContentProps) {
   });
 
   const postId = useSearchParams().get("postId") as string;
-  const postAuthorId = useSearchParams().get("postAuthorId") as string;
 
   const createCommentBind = createComment.bind(null, {
     postId,
@@ -307,7 +306,6 @@ export function RootContent({ user, children }: RootContentProps) {
   const [showEditToast, setShowEditToast] = useState("");
 
   useEffect(() => {
-    console.log(composeCommentState?.post?.authorId,)
     if (composeCommentState?.success) {
       socket.emit("unseen-notification-count", {
         profileId: composeCommentState?.post?.authorId,

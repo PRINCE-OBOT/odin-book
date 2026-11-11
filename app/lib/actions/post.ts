@@ -3,7 +3,7 @@
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { uploadToCloudinary } from "../cloudinary";
-import { cacheTag, updateTag } from "next/cache";
+import { cacheLife, cacheTag, revalidateTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 import { Session } from "next-auth";
@@ -33,20 +33,23 @@ export async function createPost(
   }
 }
 
-export async function getPost(_prevState: null, postId: string) {
+export async function getPost(
+  _prevState: null,
+  postId: string
+): Promise<PostState> {
   try {
     const session = await customAuth("get single post");
 
     const userId = session.user?.id;
 
-    const post = singlePost(postId, userId);
+    const post = await singlePost(postId, userId);
     return { success: true, post };
   } catch (error) {
     if (error instanceof AppError) {
-      return { success: false, error };
+      return { success: false };
     }
-
-    throw new Error("Something went wrong");
+    
+    throw new Error(`Something went wrong ${error}`);
   }
 }
 
@@ -600,8 +603,12 @@ async function postCreation(formData: FormData, userId: string) {
 }
 
 async function singlePost(postId: string, userId: string) {
-  "use cache";
-  cacheTag(`post-${postId}`);
+  'use cache'
+  cacheLife({
+    stale: 0,
+    revalidate: 0,
+    expire: 0
+  });
 
   return await prisma.post.findUnique({
     where: {
@@ -635,7 +642,8 @@ async function singlePost(postId: string, userId: string) {
           followers: {
             where: { followingId: userId },
             select: { id: true }
-          }
+          },
+          username: true
         }
       }
     }

@@ -233,20 +233,14 @@ export function queryPost(postId: string) {
     queryKey: [postId],
 
     queryFn: async () => {
-      //   const response = await getPost(null, postId);
+      const response = await getPost(null, postId);
 
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+      queryKeys.currentPost = [postId];
 
-      // queryKeys.recentPost = [postId];
-      // return response.post;
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          queryKeys.currentPost = [postId];
-          res(obj);
-        }, 2000);
-      });
+      return response.post;
     },
 
     placeholderData: () => {
