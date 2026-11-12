@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
-import { cacheTag, revalidateTag, updateTag } from "next/cache";
+import { cacheLife, cacheTag, revalidateTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 import { AppError } from "../error";
@@ -10,7 +10,7 @@ import { uploadToCloudinary } from "../cloudinary";
 import { customAuth } from "@/app/utils/helper-server";
 import { Post } from "@/app/utils/type";
 
-export type CommentState = { success: boolean, post?: Post };
+export type CommentState = { success: boolean; post?: Post };
 
 interface Data {
   postId: string;
@@ -67,6 +67,7 @@ async function commentCreation({
   updateTag(`posts-liked-by-me-${profileId}`);
   updateTag(`posts-reposted-by-me-${profileId}`);
   updateTag(`posts-replied-by-me-${profileId}`);
+  updateTag(`comments-${postId}`);
 
   revalidateTag(`posts-${userId}`, "max");
   revalidateTag(`post-${postId}`, "max");
@@ -107,91 +108,79 @@ export async function createComment(
   }
 }
 
-export async function getComment(_prevState: null, commentId: string) {
+async function singleComment(commentId: string, userId: string) {
   "use cache";
-  cacheTag(`comment-${commentId}`);
+  cacheLife({
+    stale: 0,
+    revalidate: 0,
+    expire: 0
+  });
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get a comment.`);
-  }
-
-  const authorId = session.user.id as string;
-
-  try {
-    const comment = await prisma.comment.findUnique({
-      where: {
-        id: commentId
+  const comment = await prisma.comment.findUnique({
+    where: {
+      id: commentId
+    },
+    include: {
+      _count: {
+        select: {
+          likes: true
+        }
       },
-      include: {
-        _count: {
-          select: {
-            likes: true
-          }
-        },
-        // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-        likes: {
-          where: { authorId },
-          select: { id: true }
-        },
-        post: {
-          select: {
-            caption: true,
-            mediaType: true,
-            mediaUrl: true,
-            _count: {
-              select: {
-                comments: true,
-                likes: true,
-                reposts: true,
-                bookmarks: true
-              }
-            },
-            // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-            comments: {
-              where: { authorId },
-              select: { id: true }
-            },
-            likes: {
-              where: { authorId },
-              select: { id: true }
-            },
-            reposts: {
-              where: { authorId },
-              select: { id: true }
-            },
-            bookmarks: {
-              where: { authorId },
-              select: { id: true }
-            },
-            author: {
-              select: {
-                name: true,
-                bio: true,
-                username: true,
-                coverImgUrl: true,
-                createdAt: true,
-                profileImgUrl: true,
-                _count: {
-                  select: {
-                    followers: true,
-                    followings: true
-                  }
-                },
-                followers: {
-                  where: { followingId: authorId },
-                  select: { id: true }
+      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+      likes: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      post: {
+        select: {
+          caption: true,
+          mediaType: true,
+          mediaUrl: true,
+          _count: {
+            select: {
+              likes: true
+            }
+          },
+          likes: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+
+          author: {
+            select: {
+              name: true,
+              bio: true,
+              username: true,
+              coverImgUrl: true,
+              createdAt: true,
+              profileImgUrl: true,
+              _count: {
+                select: {
+                  followers: true,
+                  followings: true
                 }
+              },
+              followers: {
+                where: { followingId: userId },
+                select: { id: true }
               }
             }
           }
         }
       }
-    });
-
-    if (!comment) {
-      throw new AppError(`Failed to get comment.`);
     }
+  });
+
+  return comment;
+}
+
+export async function getComment(_prevState: null, commentId: string) {
+  try {
+    const session = await customAuth("get single comment");
+
+    const userId = session.user?.id;
+
+    const comment = await singleComment(commentId, userId);
 
     return { success: true, comment };
   } catch (error) {
@@ -203,39 +192,58 @@ export async function getComment(_prevState: null, commentId: string) {
   }
 }
 
-export async function getComments(_prevState: null, postId: string) {
+async function commentGets(postId: string, userId: string) {
   "use cache";
   cacheTag(`comments-${postId}`);
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get comments.`);
-  }
-
-  try {
-    const comments = await prisma.comment.findMany({
-      orderBy: {
-        createdAt: "asc"
+  return await prisma.comment.findMany({
+    orderBy: {
+      createdAt: "desc"
+    },
+    where: {
+      postId
+    },
+    include: {
+      _count: {
+        select: {
+          likes: true
+        }
       },
-      where: {
-        postId
-      },
-      include: {
-        _count: {
-          select: {
-            likes: true
-          }
+      likes: {
+        where: {
+          authorId: userId
         },
-        likes: {
-          where: {
-            authorId: session.user.id as string
-          },
-          select: {
-            id: true
+        select: {
+          id: true
+        }
+      },
+      author: {
+        select: {
+          name: true,
+          bio: true,
+          username: true,
+          coverImgUrl: true,
+          createdAt: true,
+          profileImgUrl: true,
+          _count: {
+            select: {
+              followers: true,
+              followings: true
+            }
           }
         }
       }
-    });
+    }
+  });
+}
+
+export async function getComments(_prevState: null, postId: string) {
+  try {
+    const session = await customAuth("get comments");
+
+    const userId = session.user?.id;
+
+    const comments = await commentGets(postId, userId);
 
     return { success: true, comments };
   } catch (error) {
@@ -243,7 +251,7 @@ export async function getComments(_prevState: null, postId: string) {
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong");
+    throw new Error(`Something went wrong ${error}`);
   }
 }
 

@@ -1,5 +1,6 @@
 import { Image } from "lucide-react";
 import { InputUploader, ProfileImg } from "./Ui";
+import Link from "next/link";
 
 export function ComposeHeader({ isDisabledBtn, actionText, router }) {
   return (
@@ -31,9 +32,13 @@ export function ComposeMain({
   textAreaName,
   user
 }) {
+  if (!user) return;
+
   return (
     <div className="flex flex-1">
-      <ProfileImg profileImgUrl={user?.profileImgUrl} />
+      <Link href={`/${user.username}`} className="self-start">
+        <ProfileImg profileImgUrl={user.profileImgUrl} />
+      </Link>
       <textarea
         name={textAreaName}
         id={textAreaName}

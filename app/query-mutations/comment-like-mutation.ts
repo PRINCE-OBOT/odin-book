@@ -5,21 +5,21 @@ import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { createCommentLike, undoCommentLike } from "../lib/actions/commentLike";
 
 // use this part to control the like and unlike of post
-export function useCommentLikeMutation(postId?: string) {
+export function useCommentLikeMutation({ postId }: { postId: string }) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (commentId: string) => {
-      return;
-
-      const comment = queryClient.getQueryData<Comment>(
-        queryKeys.currentComment
-      );
-
-      if (!comment) return;
-
-      if (comment.likes.length > 0) {
-        const response = await undoCommentLike(null, { commentId });
+    mutationFn: async ({
+      id: commentId,
+      liked,
+      authorId
+    }: {
+      id: string;
+      liked: boolean;
+      authorId: string;
+    }) => {
+      if (liked) {
+        const response = await undoCommentLike(null, { commentId, postId });
 
         if (!response.success) {
           throw new Error(response?.error?.message, response.error);
@@ -27,12 +27,10 @@ export function useCommentLikeMutation(postId?: string) {
 
         return response;
       } else {
-        const post = comment.post;
-
         const response = await createCommentLike(null, {
           commentId,
-          postId: post.id,
-          to_id: post.authorId
+          to_id: authorId,
+          postId
         });
 
         if (!response.success) {
@@ -43,30 +41,31 @@ export function useCommentLikeMutation(postId?: string) {
       }
     },
 
-    onMutate: async (commentId: string) => {
-      // Stop ongoing queries from overwriting our optimistic update
+    onMutate: async ({ id: commentId, liked }) => {
       await queryClient.cancelQueries({
-        queryKey: queryKeys.currentPost
+        queryKey: queryKeys.comments(postId)
       });
 
-      // Save current cache values for rollback
-      const previousPost = queryClient.getQueryData<Post>(
-        queryKeys.currentPost
+      await queryClient.cancelQueries({
+        queryKey: queryKeys.comment(commentId)
+      });
+
+      const previousComments = queryClient.getQueryData<Comment>(
+        queryKeys.comments(postId)
       );
 
-      const previousComment = queryClient.getQueryData<Post>(
-        queryKeys.currentComment
+      const previousComment = queryClient.getQueryData<Comment>(
+        queryKeys.comment(commentId)
       );
 
-      // Optimistically update the post detail
-      queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
-        if (!old) return old;
+      queryClient.setQueryData<Comment[]>(
+        queryKeys.comments(postId),
+        (comments) => {
+          if (!comments) return comments;
 
-        return {
-          ...old,
-          comments: old.comments.map((comment) => {
+          return comments.map((comment) => {
             if (comment.id === commentId) {
-              if (comment.likes.length > 0) {
+              if (liked) {
                 return {
                   ...comment,
                   _count: {
@@ -87,68 +86,69 @@ export function useCommentLikeMutation(postId?: string) {
             }
 
             return comment;
-          })
-        };
-      });
-
-      queryClient.setQueryData<Comment>(queryKeys.currentComment, (comment) => {
-        if (!comment) return comment;
-
-        if (comment.likes.length > 0) {
-          return {
-            ...comment,
-            _count: {
-              ...comment._count,
-              likes: comment._count.likes - 1
-            },
-            likes: []
-          };
-        } else {
-          return {
-            ...comment,
-            _count: {
-              ...comment._count,
-              likes: comment._count.likes + 1
-            },
-            likes: [{ id: crypto.randomUUID() }]
-          };
+          });
         }
-      });
+      );
+
+      queryClient.setQueryData<Comment>(
+        queryKeys.comment(commentId),
+        (comment) => {
+          if (!comment) return comment;
+
+          if (liked) {
+            return {
+              ...comment,
+              _count: {
+                ...comment._count,
+                likes: comment._count.likes - 1
+              },
+              likes: []
+            };
+          } else {
+            return {
+              ...comment,
+              _count: {
+                ...comment._count,
+                likes: comment._count.likes + 1
+              },
+              likes: [{ id: crypto.randomUUID() }]
+            };
+          }
+        }
+      );
 
       // This is passed to onError
       return {
-        previousPost,
+        previousComments,
         previousComment
       };
     },
 
     // Server request failed
-    onError: (_error, _variables, context) => {
+    onError: (_error, { id: commentId }, context) => {
       if (!context) return;
 
       // Roll back detail
       queryClient.setQueryData(
-        queryKeys.currentPost,
-
-        context.previousPost
+        queryKeys.comments(postId),
+        context.previousComments
       );
 
       queryClient.setQueryData(
-        queryKeys.currentComment,
-
+        queryKeys.comment(commentId),
         context.previousComment
       );
     },
 
     // Runs after success OR failure
-    onSettled: () => {
+    onSettled: (_data, _error, { id: commentId }) => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
-        queryKey: queryKeys.currentPost
+        queryKey: queryKeys.comments(postId)
       });
 
       queryClient.invalidateQueries({
-        queryKey: queryKeys.currentComment
+        queryKey: queryKeys.comment(commentId)
       });
     }
   });

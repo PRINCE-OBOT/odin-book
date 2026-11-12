@@ -24,7 +24,9 @@ export function LikeButton({ handleMutation, iconSize, liked, data }) {
   return (
     <PostActionButton
       buttonId="toggle-like"
-      onClick={() => handleMutation.mutate({ postId: data.id, liked })}
+      onClick={() =>
+        handleMutation.mutate({ id: data.id, liked, authorId: data.authorId })
+      }
       isLayoutAnimating={isLayoutAnimating}
     >
       <AnimateHeartSpring boolean={liked}>
@@ -134,8 +136,10 @@ export function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
     <>
       {!isUserMe && (
         <button
-          onClick={() => handleMutation.mutate(queryKeys)}
-          className={`${followed ? "bg-black text-white" : "bg-white text-black"} px-4 py-1 font-bold rounded-3xl border-1 border-white`}
+          onClick={() =>
+            handleMutation.mutate({ followed, followerId: data.authorId })
+          }
+          className={`${followed ? "bg-black text-white" : "bg-white text-black"} px-6 py-2 font-bold rounded-3xl border border-black-trans`}
         >
           {followed ? "Following" : "Follow"}
         </button>
@@ -144,17 +148,21 @@ export function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
   );
 }
 
-export function PostUserDetails({ data, handleMutation, queryKeys }) {
+export function PostUserDetails({ data, handleMutation, queryKeys, isUserMe }) {
+  const profileImgUrl = data?.author?.profileImgUrl;
+
   return (
     <UserDetailsWrap>
-      <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
+      <Link href={`/${data?.author?.username}`}>
+        <ProfileImg profileImgUrl={profileImgUrl} />
+      </Link>
 
       <Names data={data} />
 
       <FollowButton
         // Add condition to check if user is me before showing the follow button
         // check if the postId is equal to the user id
-        isUserMe={false}
+        isUserMe={isUserMe}
         data={data}
         queryKeys={queryKeys}
         handleMutation={handleMutation}

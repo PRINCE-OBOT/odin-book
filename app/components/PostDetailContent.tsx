@@ -13,7 +13,7 @@ import { obj } from "@/app/(app)/page";
 import { ArrowLeft } from "lucide-react";
 import { useActionState, useContext, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { queryPost } from "../hooks-server";
+import { queryComments, queryPost } from "../hooks-server";
 import Link from "next/link";
 import { useLockScroll } from "../hooks";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
@@ -90,17 +90,21 @@ function CommentCard({ data, comment, commentLikeMutation }) {
   );
 }
 
-function CommentList({ data, commentLikeMutation }) {
+function CommentList({ comments, commentLikeMutation }) {
   return (
     <div className=" border-y-[0.1px] border-y-faint-lg pt-1">
-      {data.comments.map((comment) => (
-        <CommentCard
-          data={data}
-          key={comment.id}
-          comment={comment}
-          commentLikeMutation={commentLikeMutation}
-        />
-      ))}
+      {comments ? (
+        comments.map((comment) => (
+          <CommentCard
+            data={comments}
+            key={comment.id}
+            comment={comment}
+            commentLikeMutation={commentLikeMutation}
+          />
+        ))
+      ) : (
+        <div>Comment Skeleton</div>
+      )}
     </div>
   );
 }
@@ -110,17 +114,19 @@ export function PostDetailContent({ postId }: { postId: string }) {
 
   const { data } = queryPost(postId);
 
+  const { data: comments } = queryComments(postId);
+
   const postLikeMutation = usePostLikeMutation({
-    profileId: data?.authorId ?? ""
+    profileId: data?.authorId || ""
   });
   const repostMutation = useRepostMutation({ profileId: data?.authorId ?? "" });
+  
   const bookmarkMutation = useBookmarkMutation({
-    profileId: data?.authorId ?? ""
+    profileId: data?.authorId || ""
   });
-  const followMutation = useFollowMutation({ profileId: data?.authorId ?? "" });
-  const commentLikeMutation = useCommentLikeMutation({
-    profileId: data?.authorId ?? ""
-  });
+  const followMutation = useFollowMutation({});
+  
+  const commentLikeMutation = useCommentLikeMutation({ postId });
 
   useEffect(() => {
     if (postLikeMutation.isSuccess) {
@@ -135,6 +141,8 @@ export function PostDetailContent({ postId }: { postId: string }) {
 
   const followQueryKeys = { postsQueryKey: queryKeys.currentPosts };
 
+  const isUserMe = data?.author?.username === user?.username;
+
   if (!data) return <div>Skeleton: useful on page refresh</div>;
 
   return (
@@ -146,6 +154,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
           data={data}
           handleMutation={followMutation}
           queryKeys={followQueryKeys}
+          isUserMe={isUserMe}
         />
 
         <Content
@@ -162,9 +171,10 @@ export function PostDetailContent({ postId }: { postId: string }) {
           iconSize={20}
         />
 
-        {data?.comments?.length > 0 && (
-          <CommentList data={data} commentLikeMutation={commentLikeMutation} />
-        )}
+        <CommentList
+          comments={comments}
+          commentLikeMutation={commentLikeMutation}
+        />
       </div>
     </DetailsWrap>
   );

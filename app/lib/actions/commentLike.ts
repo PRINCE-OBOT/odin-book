@@ -6,57 +6,72 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
 
 export type CommentLikeState = { success: boolean; error?: AppError };
 
 interface Data {
   commentId: string;
-  postId: string;
   to_id: string;
+  postId: string;
+}
+
+async function commentLikeCreation({
+  commentId,
+  userId,
+  to_id,
+  postId
+}: {
+  commentId: string;
+  userId: string;
+  to_id: string;
+  postId: string;
+}) {
+  const isCommentLike = await prisma.commentLike.findMany({
+    where: {
+      AND: [
+        {
+          authorId: userId,
+          commentId
+        }
+      ]
+    }
+  });
+
+  if (isCommentLike.length !== 0) return;
+
+  await prisma.commentLike.create({
+    data: {
+      authorId: userId,
+      commentId
+    }
+  });
+
+  if (to_id !== userId) {
+    await createNotification({
+      type: "COMMENT_LIKE",
+      from_id: userId,
+      to_id,
+      commentId: commentId,
+      postId
+    });
+  }
+
+  updateTag(`comments-${postId}`);
 }
 
 export async function createCommentLike(
   _prevState: null,
-  { commentId, postId, to_id }: Data
+  { commentId, to_id, postId }: Data
 ): Promise<CommentLikeState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to like a comment.`);
-  }
-
-  const userId = session.user.id as string;
-
   try {
-    const commentLike = await prisma.commentLike.create({
-      data: {
-        authorId: userId,
-        commentId
-      }
-    });
+    const session = await customAuth("create comment like");
 
-    if (!commentLike) {
-      throw new AppError(`Failed to create comment like.`);
-    }
+    const userId = session.user?.id;
 
-    const res = { success: true, commentLike, notification: {} };
+    await commentLikeCreation({ commentId, userId, to_id, postId });
 
-    if (commentLike && to_id !== userId) {
-      const notification = await createNotification({
-        type: "COMMENT_LIKE",
-        from_id: userId,
-        to_id,
-        commentId: commentId,
-        postId
-      });
-
-      if (!notification) {
-        throw new AppError(`Failed to create notification.`);
-      }
-
-      res.notification = notification;
-    }
-
-    return res;
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -94,39 +109,44 @@ export async function getCommentLikes(_prevState: null, postId: string) {
   }
 }
 
+async function commentLikeUndo({
+  commentId,
+  userId,
+  postId
+}: {
+  commentId: string;
+  userId: string;
+  postId: string;
+}) {
+  const where = {
+    AND: [
+      {
+        commentId,
+        authorId: userId
+      }
+    ]
+  };
+  const isCommentLike = await prisma.commentLike.findMany({
+    where
+  });
+
+  if (isCommentLike.length === 0) return;
+
+  await prisma.commentLike.deleteMany({ where });
+
+  updateTag(`comments-${postId}`);
+}
+
 export async function undoCommentLike(
   _prevState: null,
-  { commentId }: { commentId: string }
+  { commentId, postId }: { commentId: string; postId: string }
 ) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to undo a commentLike.`);
-  }
-
-  const userId = session.user.id;
-
   try {
-    const where = {
-      AND: [
-        {
-          commentId,
-          authorId: userId
-        }
-      ]
-    };
-    const isCommentLike = await prisma.commentLike.findMany({
-      where
-    });
+    const session = await customAuth("undo comment like");
 
-    if (isCommentLike.length === 0) {
-      throw new AppError("Failed deleting comment like");
-    }
+    const userId = session.user?.id;
 
-    const commentLike = await prisma.commentLike.deleteMany({ where });
-
-    if (!commentLike) {
-      throw new AppError("Failed to undo comment like");
-    }
+    await commentLikeUndo({ commentId, userId, postId });
 
     return { success: true };
   } catch (error) {

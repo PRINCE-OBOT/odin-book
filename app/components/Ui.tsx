@@ -185,7 +185,7 @@ export function ButtonCarousel({
   );
 }
 interface ProfileImgProps {
-  profileImgUrl: string ;
+  profileImgUrl: string;
 }
 
 export function ProfileImg({ profileImgUrl }: ProfileImgProps) {

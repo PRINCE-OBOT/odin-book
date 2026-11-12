@@ -13,10 +13,10 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
 
   return useMutation({
     mutationFn: async ({
-      postId,
+      id: postId,
       liked
     }: {
-      postId: string;
+      id: string;
       liked: boolean;
     }) => {
       if (liked) {

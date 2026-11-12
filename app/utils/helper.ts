@@ -40,6 +40,8 @@ export const queryKeys = {
   repliedByMe: ["posts-replied-by-me"] as "posts-replied-by-me"[],
 
   postDetails: (postId: string) => [postId],
+  comments: (postId: string) => ['comments', postId],
+  comment: (commentId: string) => ['comment', commentId],
   commentDetails: (commentId: string) => [commentId],
   currentConversation,
   conversation: (conversationId: string) => ["chats", conversationId],

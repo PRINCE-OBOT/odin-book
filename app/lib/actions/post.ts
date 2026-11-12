@@ -644,11 +644,22 @@ async function singlePost(postId: string, userId: string) {
       bookmarks: true,
       author: {
         select: {
+          name: true,
+          bio: true,
+          username: true,
+          coverImgUrl: true,
+          createdAt: true,
+          profileImgUrl: true,
+          _count: {
+            select: {
+              followers: true,
+              followings: true
+            }
+          },
           followers: {
             where: { followingId: userId },
             select: { id: true }
-          },
-          username: true
+          }
         }
       }
     }

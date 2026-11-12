@@ -168,7 +168,7 @@ export async function undoPostLike(
   { postId, profileId }: { postId: string; profileId: string }
 ) {
   try {
-    const session = await customAuth("toggle repost");
+    const session = await customAuth("undo post like");
 
     const userId = session.user?.id;
 

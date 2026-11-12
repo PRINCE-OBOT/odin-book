@@ -24,6 +24,7 @@ import {
   getUnseenNotificationCount,
   resetUnseenNotificationCount
 } from "./lib/actions/unseenNotificationCount";
+import { getComments } from "./lib/actions/comment";
 
 /* 
 Rules:
@@ -94,6 +95,21 @@ export function queryPosts() {
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
+    }
+  });
+}
+
+export function queryComments(postId: string) {
+  return useQuery({
+    queryKey: queryKeys.comments(postId),
+
+    queryFn: async () => {
+      const response = await getComments(null, postId);
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+
+      return response.comments;
     }
   });
 }
@@ -229,7 +245,7 @@ export function queryPost(postId: string) {
   const notificationId = useSearchParams().get("notificationId");
 
   // Use only postId as key, that way it can still get the cache when open in another page (forYou, following or my-posts)
-  return useQuery<Post, Error>({
+  return useQuery<Post>({
     queryKey: [postId],
 
     queryFn: async () => {

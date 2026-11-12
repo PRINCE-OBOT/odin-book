@@ -36,7 +36,6 @@ export function useFollowMutation({
     },
 
     onMutate: async ({
-      postsQueryKey,
       followed
     }: {
       postsQueryKey: PostsQueryProps[];
@@ -51,10 +50,6 @@ export function useFollowMutation({
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
         queryKey: queryKeys.currentPost
-      });
-
-      await queryClient.cancelQueries({
-        queryKey: postsQueryKey
       });
 
       // Save current cache values for rollback
@@ -75,36 +70,6 @@ export function useFollowMutation({
         queryKeys.currentPost
       );
 
-      const previousPosts = queryClient.getQueryData<Post[]>(postsQueryKey);
-
-      queryClient.setQueryData<Post[]>(postsQueryKey, (posts) => {
-        if (!posts) return posts;
-
-        return posts.map((post) => {
-          if (post.id === postId) {
-            if (followed) {
-              return {
-                ...post,
-                author: {
-                  ...post.author,
-                  followers: []
-                }
-              };
-            } else {
-              return {
-                ...post,
-                author: {
-                  ...post.author,
-                  followers: [{ id: crypto.randomUUID() }]
-                }
-              };
-            }
-          }
-          return post;
-        });
-      });
-      // Optimistically update the post detail
-      // Update the post[] to Notification[]
       queryClient.setQueryData<Post[]>(
         queryKeys.notifications,
         (notifications) => {
@@ -240,13 +205,12 @@ export function useFollowMutation({
         previousNotifications,
         previousProfile,
         previousPost,
-        previousPosts,
         previousComment
       };
     },
 
     // Server request failed
-    onError: (_error, { postsQueryKey }, context) => {
+    onError: (_error, _variables, context) => {
       if (!context) return;
 
       // Roll back detail
@@ -266,17 +230,10 @@ export function useFollowMutation({
         queryKeys.currentComment,
         context.previousComment
       );
-
-      // Roll back home feed
-      queryClient.setQueryData(postsQueryKey, context.previousPosts);
     },
 
     // Runs after success OR failure
-    onSettled: (
-      _data,
-      _error,
-      { postsQueryKey }: { postsQueryKey: PostsQueryProps[] }
-    ) => {
+    onSettled: (_data, _error) => {
       // InvalidateQueries: Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
 
       /* 
@@ -298,11 +255,6 @@ export function useFollowMutation({
 
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentComment
-      });
-
-      // Mark home feed as stale and refetch if active
-      queryClient.invalidateQueries({
-        queryKey: postsQueryKey
       });
     }
   });
