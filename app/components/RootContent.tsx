@@ -201,7 +201,7 @@ function HeaderContent({
 
 function UnseenNotificationCount({ unseenNotificationCount }) {
   return (
-    <div className="absolute top-[-10] right-[-10] text-black rounded-full w-5 h-5 bg-pri flex items-center justify-center text-sm p-2">
+    <div className="absolute top-[-5] right-[-5] text-black rounded-full min-w-5 h-5 bg-pri flex items-center justify-center text-sm px-1.5">
       {unseenNotificationCount?.count}
     </div>
   );

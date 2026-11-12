@@ -17,7 +17,7 @@ export default async function PostDetailPage({
 }) {
   return (
     <Suspense>
-      <PostDetailContentWrap params={params} />;
+      <PostDetailContentWrap params={params} />
     </Suspense>
   );
 }

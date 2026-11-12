@@ -18,7 +18,6 @@ import {
   Repeat2,
   Search
 } from "lucide-react";
-import Link from "next/link";
 import {
   queryPosts,
   queryPostsLikedByMe,
@@ -201,11 +200,18 @@ function MessageAndFollow({
 }
 
 function ProfileDetailData({ data }: { data: AuthorProps }) {
+  const followsYou = data?.followings?.length > 0;
+
   return (
     <div className="pt-31.25 p-3 flex flex-col gap-y-3">
       <div>
         <h2 className="font-bold text-2xl">{data?.name}</h2>
-        <div className="text-faint">{data?.username}</div>
+        <div className="flex items-center gap-x-2">
+          <div className="text-faint">{data?.username}</div>
+          {followsYou && (
+            <div className="text-sm bg-black-trans text-black px-2 rounded-2xl">Follows you</div>
+          )}
+        </div>
       </div>
 
       <div>{data?.bio}</div>
@@ -297,7 +303,7 @@ export function ProfilePageContent({ username }: { username: string }) {
     };
   }, [showEditToast, editProfilePending]);
 
-  const isUserMe = username === user.username;
+  const isUserMe = username === user?.username;
 
   if (!data) return <div>Loading profile skeleton</div>;
 

@@ -3,12 +3,12 @@ import { queryKeys } from "@/app/utils/helper";
 import { Comment, Post } from "../utils/type";
 import {
   createPostLike,
-  togglePostLike,
   undoPostLike
 } from "../lib/actions/postLike";
 
 // use this part to control the like and unlike of post
 export function usePostLikeMutation({ profileId }: { profileId: string }) {
+  
   const queryClient = useQueryClient();
 
   return useMutation({

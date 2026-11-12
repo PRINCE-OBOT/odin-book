@@ -11,7 +11,6 @@ import {
 } from "@/app/components/Ui";
 import { obj } from "@/app/(app)/page";
 import { ArrowLeft } from "lucide-react";
-import { createFollow, undoFollow } from "../lib/actions/follow";
 import { useActionState, useContext, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { queryPost } from "../hooks-server";
@@ -31,14 +30,28 @@ import {
 } from "./PostUi";
 import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 import { AuthContext, queryKeys } from "../utils/helper";
+import { socket } from "../lib/socket-io-client";
 
 function CommentCard({ data, comment, commentLikeMutation }) {
-  const liked = comment.likes.length > 0;
+  useEffect(() => {
+    if (commentLikeMutation.isSuccess) {
+      socket.emit("unseen-notification-count", {
+        profileId: comment?.authorId,
+        action: "increment"
+      });
+
+      commentLikeMutation.reset();
+    }
+  }, [commentLikeMutation.isSuccess]);
+
+  if (!comment) return;
+
+  const liked = comment?.likes?.length > 0;
 
   return (
     <div className="flex flex-1 gap-x-2 py-2">
       <Link href="/username" className="flex">
-        <ProfileImg profileImgUrl={data?.mediaUrl} />
+        <ProfileImg profileImgUrl={comment?.author?.profileImgUrl} />
       </Link>
 
       <div className="flex-1 flex flex-col gap-y-2">
@@ -47,17 +60,21 @@ function CommentCard({ data, comment, commentLikeMutation }) {
           className="flex-1 flex flex-col gap-y-2"
         >
           <div className="flex gap-x-2 text-gray-400 max-w-fit ">
-            <div className="flex-1 text-white font-bold overflow-x-hidden text-ellipsis text-nowrap">
-              {"post.author.name"}
+            <div className="flex-1 text-black font-bold overflow-x-hidden text-ellipsis text-nowrap">
+              {comment?.author?.name}
             </div>
             <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
-              {"post.author.username"}
+              {comment?.author?.username}
             </div>
             <Period />
-            <div className="text-nowrap">{"3"} Aug</div>
+            <div className="text-nowrap">{"comment.createdAt"}</div>
           </div>
 
-          <Content text={"text-nowrap"} />
+          <Content
+            text={comment.content}
+            mediaType={comment.mediaType}
+            mediaUrl={comment.mediaUrl}
+          />
         </Link>
 
         <div className="flex justify-between lg:max-w-[500px]">
@@ -90,14 +107,32 @@ function CommentList({ data, commentLikeMutation }) {
 
 export function PostDetailContent({ postId }: { postId: string }) {
   const { user } = useContext(AuthContext);
-  
-  const postLikeMutation = usePostLikeMutation(postId);
-  const repostMutation = useRepostMutation(postId);
-  const bookmarkMutation = useBookmarkMutation(postId);
-  const followMutation = useFollowMutation({ postId });
-  const commentLikeMutation = useCommentLikeMutation(postId);
 
   const { data } = queryPost(postId);
+
+  const postLikeMutation = usePostLikeMutation({
+    profileId: data?.authorId ?? ""
+  });
+  const repostMutation = useRepostMutation({ profileId: data?.authorId ?? "" });
+  const bookmarkMutation = useBookmarkMutation({
+    profileId: data?.authorId ?? ""
+  });
+  const followMutation = useFollowMutation({ profileId: data?.authorId ?? "" });
+  const commentLikeMutation = useCommentLikeMutation({
+    profileId: data?.authorId ?? ""
+  });
+
+  useEffect(() => {
+    if (postLikeMutation.isSuccess) {
+      socket.emit("unseen-notification-count", {
+        profileId: data?.authorId,
+        action: "increment"
+      });
+
+      postLikeMutation.reset();
+    }
+  }, [postLikeMutation.isSuccess]);
+
   const followQueryKeys = { postsQueryKey: queryKeys.currentPosts };
 
   if (!data) return <div>Skeleton: useful on page refresh</div>;
@@ -113,7 +148,11 @@ export function PostDetailContent({ postId }: { postId: string }) {
           queryKeys={followQueryKeys}
         />
 
-        <Content text={data.caption} imgUrl={data.mediaUrl} />
+        <Content
+          text={data.caption}
+          mediaType={data.mediaType}
+          imgUrl={data.mediaUrl}
+        />
 
         <PostCardFooter
           post={data}

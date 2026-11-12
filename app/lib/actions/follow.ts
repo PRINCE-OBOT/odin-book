@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
-import { cacheTag, updateTag } from "next/cache";
+import { cacheTag, revalidateTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 import { AppError } from "../error";
@@ -41,10 +41,10 @@ async function followCreation(followerId: string, userId: string) {
     to_id: followerId
   });
 
-  console.log(followerId, userId);
-
   updateTag(`profile-${userId}`);
   updateTag(`followings-${userId}`);
+
+  updateTag(`profile-${followerId}`);
 }
 
 export async function createFollow(
@@ -155,6 +155,8 @@ async function followUndo(followerId: string, userId: string) {
 
   updateTag(`followings-${userId}`);
   updateTag(`profile-${userId}`);
+
+  updateTag(`profile-${followerId}`);
 }
 
 export async function undoFollow(

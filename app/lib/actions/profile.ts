@@ -13,13 +13,11 @@ export type EditProfileState = {} | null;
 async function myProfile({
   username,
   myUsername,
-  userId,
-  
+  userId
 }: {
   username: string;
   myUsername: string;
   userId: string;
-  
 }) {
   "use cache";
   cacheTag(`profile-${userId}`);
@@ -36,6 +34,10 @@ async function myProfile({
       },
       followers: {
         where: { followingId: userId },
+        select: { id: true }
+      },
+      followings: {
+        where: { followerId: userId },
         select: { id: true }
       },
 
@@ -56,10 +58,7 @@ async function myProfile({
   });
 }
 
-export async function getProfile(
-  _prevState: null,
-  username: string,
-) {
+export async function getProfile(_prevState: null, username: string) {
   try {
     const session = await customAuth("get profile data");
 

@@ -148,7 +148,7 @@ export function CommentNotification({
         onClick={(e) => e.stopPropagation()}
         href={`/${from?.username}?notificationId=${id}`}
       >
-        <PostImg imgUrl="/hero_page_image.jpg" />
+        <PostImg imgUrl={from?.profileImgUrl || ''} />
       </Link>
 
       <NotificationCardDetails>
@@ -157,7 +157,7 @@ export function CommentNotification({
             <div>
               <span className="font-bold">{from?.name} </span>
               <span className="font-normal text-faint">
-                @{from?.username} <Period /> 3d
+                {from?.username} <Period /> 3d
               </span>
             </div>
 

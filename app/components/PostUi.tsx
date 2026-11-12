@@ -184,14 +184,14 @@ export function Content({ text, mediaType, mediaUrl }) {
   return (
     <>
       <div className="whitespace-pre-wrap text-md">{text}</div>
-      {mediaType.startsWith("image/") && (
+      {mediaType?.startsWith("image/") && (
         <img
           className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
           src={mediaUrl}
           alt=""
         />
       )}
-      {mediaType.startsWith("video/") && (
+      {mediaType?.startsWith("video/") && (
         <video
           className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
           src={mediaUrl}

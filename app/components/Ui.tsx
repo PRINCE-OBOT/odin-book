@@ -9,6 +9,7 @@ import { X, type LucideIcon } from "lucide-react";
 import type { ComponentType, Dispatch, RefObject, SetStateAction } from "react";
 import type { EmblaCarouselType } from "embla-carousel";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 interface ButtonProps {
   CustomIcon?: ComponentType<SvgIconProps>;
@@ -135,7 +136,7 @@ export function FieldError({ message }: { message: string }) {
 interface ToastProps {
   message: string | undefined;
   color: "error" | "success" | "neutral";
-  id: string
+  id: string;
 }
 
 export function Toast({ id, message, color }: ToastProps) {
@@ -184,12 +185,18 @@ export function ButtonCarousel({
   );
 }
 interface ProfileImgProps {
-  profileImgUrl: string;
+  profileImgUrl: string ;
 }
 
 export function ProfileImg({ profileImgUrl }: ProfileImgProps) {
   return (
-    <img src={profileImgUrl} alt="" className="w-ssm h-ssm rounded-full" />
+    <Image
+      src={profileImgUrl}
+      alt=""
+      width={40}
+      height={40}
+      className="rounded-full"
+    />
   );
 }
 

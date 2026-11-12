@@ -48,7 +48,7 @@ export async function getPost(
     if (error instanceof AppError) {
       return { success: false };
     }
-    
+
     throw new Error(`Something went wrong ${error}`);
   }
 }
@@ -603,7 +603,7 @@ async function postCreation(formData: FormData, userId: string) {
 }
 
 async function singlePost(postId: string, userId: string) {
-  'use cache'
+  "use cache";
   cacheLife({
     stale: 0,
     revalidate: 0,
@@ -631,7 +631,12 @@ async function singlePost(postId: string, userId: string) {
           authorId: true,
           postId: true,
           createdAt: true,
-          author: true
+          author: true,
+          _count: {
+            select: {
+              likes: true
+            }
+          }
         }
       },
       likes: true,
