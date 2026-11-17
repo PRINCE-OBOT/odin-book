@@ -481,7 +481,7 @@ async function followingPosts(userId: string) {
       author: {
         followers: {
           some: {
-            followerId: userId
+            followingId: userId
           }
         }
       }
@@ -517,6 +517,18 @@ async function followingPosts(userId: string) {
       },
       author: {
         select: {
+          name: true,
+          bio: true,
+          username: true,
+          coverImgUrl: true,
+          createdAt: true,
+          profileImgUrl: true,
+          _count: {
+            select: {
+              followers: true,
+              followings: true
+            }
+          },
           followers: {
             where: { followingId: userId },
             select: { id: true }
