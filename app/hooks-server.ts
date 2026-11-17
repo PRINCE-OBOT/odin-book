@@ -43,15 +43,7 @@ export function queryForYouPosts() {
         throw new Error(response.error?.message, response.error);
       }
 
-      queryKeys.currentPosts = [...queryKeys.forYou];
-
       return response.posts;
-      // return new Promise((res, rej) => {
-      //   setTimeout(() => {
-
-      //     res([obj, obj2]);
-      //   }, 100);
-      // });
     },
 
     placeholderData: () => {
@@ -71,7 +63,6 @@ export function queryFollowingPosts() {
         throw new Error(response.error?.message, response.error);
       }
 
-      queryKeys.currentPosts = [...queryKeys.following];
       return response.posts;
     },
     placeholderData: () => {
@@ -90,7 +81,6 @@ export function queryPosts() {
         throw new Error(response.error?.message, response.error);
       }
 
-      queryKeys.currentPosts = [...queryKeys.myPosts];
       return response.posts;
     },
     placeholderData: () => {
@@ -124,7 +114,6 @@ export function queryPostsLikedByMe({ profileId }: { profileId: string }) {
         throw new Error(response.error?.message, response.error);
       }
 
-      queryKeys.currentPosts = [...queryKeys.postsLikedByMe];
       return response.posts;
     },
     placeholderData: () => {
@@ -143,7 +132,6 @@ export function queryPostsRepostedByMe({ profileId }: { profileId: string }) {
         throw new Error(response.error?.message, response.error);
       }
 
-      queryKeys.currentPosts = [...queryKeys.repostedByMe];
       return response.posts;
     },
     placeholderData: () => {
@@ -162,7 +150,6 @@ export function queryPostsRepliedByMe({ profileId }: { profileId: string }) {
         throw new Error(response.error?.message, response.error);
       }
 
-      queryKeys.currentPosts = [...queryKeys.repliedByMe];
       return response.posts;
     },
     placeholderData: () => {
@@ -203,7 +190,6 @@ export function queryProfile(username: string, { notificationId, postId }) {
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
-      queryKeys.currentProfile = [username];
 
       return response.user;
     },
@@ -254,7 +240,6 @@ export function queryPost(postId: string) {
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
-      queryKeys.currentPost = [postId];
 
       return response.post;
     },

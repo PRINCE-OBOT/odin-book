@@ -3,14 +3,20 @@
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { uploadToCloudinary } from "../cloudinary";
-import { cacheLife, cacheTag, revalidateTag, updateTag } from "next/cache";
+import {
+  cacheLife,
+  cacheTag,
+  revalidateTag,
+  unstable_noStore,
+  updateTag
+} from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 import { Session } from "next-auth";
 import { customAuth } from "@/app/utils/helper-server";
 import { Post } from "@/app/utils/type";
 
-export type PostState = { success: boolean; post?: Post; error?: AppError };
+export type PostState = { success: boolean; error?: AppError };
 
 export async function createPost(
   _prevState: null | PostState,
@@ -36,13 +42,18 @@ export async function createPost(
 export async function getPost(
   _prevState: null,
   postId: string
-): Promise<PostState> {
+): Promise<{ success: boolean; post?: Post }> {
   try {
     const session = await customAuth("get single post");
 
     const userId = session.user?.id;
 
     const post = await singlePost(postId, userId);
+
+    if (!post) {
+      return { success: false };
+    }
+
     return { success: true, post };
   } catch (error) {
     if (error instanceof AppError) {
@@ -603,12 +614,7 @@ async function postCreation(formData: FormData, userId: string) {
 }
 
 async function singlePost(postId: string, userId: string) {
-  "use cache";
-  cacheLife({
-    stale: 0,
-    revalidate: 0,
-    expire: 0
-  });
+  unstable_noStore();
 
   return await prisma.post.findUnique({
     where: {
@@ -624,41 +630,45 @@ async function singlePost(postId: string, userId: string) {
         }
       },
       // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-      comments: {
-        select: {
-          id: true,
-          content: true,
-          authorId: true,
-          postId: true,
-          createdAt: true,
-          author: true,
-          _count: {
-            select: {
-              likes: true
-            }
-          }
-        }
+
+      likes: {
+        where: { authorId: userId },
+        select: { id: true }
       },
-      likes: true,
-      reposts: true,
-      bookmarks: true,
+      reposts: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
+      bookmarks: {
+        where: { authorId: userId },
+        select: { id: true }
+      },
       author: {
         select: {
+          id: true,
+          email: true,
+          image: true,
           name: true,
           bio: true,
           username: true,
           coverImgUrl: true,
           createdAt: true,
           profileImgUrl: true,
+          passwordHash: true,
+          emailVerified: true,
           _count: {
             select: {
               followers: true,
-              followings: true
+              followings: true,
+              posts: true
             }
           },
           followers: {
             where: { followingId: userId },
             select: { id: true }
+          },
+          conversationParticipants: {
+            select: { userId: true, conversationId: true }
           }
         }
       }

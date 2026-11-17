@@ -145,12 +145,12 @@ async function postLikeUndo({
     where
   });
 
+
   if (postLikes.length === 0) return;
 
   await prisma.postLike.deleteMany({ where });
 
   updateTag(`posts-${userId}`);
-  updateTag(`post-${postId}`);
 
   updateTag(`posts-liked-by-me-${profileId}`);
   updateTag(`posts-reposted-by-me-${profileId}`);

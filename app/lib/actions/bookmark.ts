@@ -17,8 +17,12 @@ export type BookmarkState = {
 async function bookmarkCreation(postId: string, userId: string) {
   const isBookmarked = await prisma.bookmark.findMany({
     where: {
-      authorId: userId,
-      postId
+      AND: [
+        {
+          authorId: userId,
+          postId
+        }
+      ]
     }
   });
 
@@ -32,12 +36,13 @@ async function bookmarkCreation(postId: string, userId: string) {
   });
 
   updateTag(`bookmarks-${userId}`);
+
   updateTag(`posts-${userId}`);
 }
 
 export async function createBookmark(
   _prevState: null,
-  postId: string
+  { postId }: { postId: string }
 ): Promise<BookmarkState> {
   try {
     const session = await customAuth("create bookmark");
@@ -52,7 +57,7 @@ export async function createBookmark(
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong when creating a bookmark");
+    throw new Error(`Something went wrong when creating a bookmark ${error}`);
   }
 }
 
@@ -144,7 +149,10 @@ async function bookmarkUndo(postId: string, userId: string) {
   updateTag(`posts-${userId}`);
 }
 
-export async function undoBookmark(_prevState: null, postId: string) {
+export async function undoBookmark(
+  _prevState: null,
+  { postId }: { postId: string }
+) {
   try {
     const session = await customAuth("toggle repost");
 

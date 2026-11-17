@@ -14,6 +14,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { TOAST_TIMEOUT } from "../auth/login/page";
 import { Toast } from "./Ui";
+import { queryKeys } from "../utils/helper";
 
 function ComposePostButton() {
   const pathname = usePathname();
@@ -77,8 +78,8 @@ export function HomeContent() {
       <PostsCarousel
         activeTab={activeTab}
         postCategory={[
-          { query: queryForYouPosts },
-          { query: queryFollowingPosts }
+          { query: queryForYouPosts, queryKey: queryKeys.forYou },
+          { query: queryFollowingPosts, queryKey: queryKeys.following }
         ]}
         emblaRef={emblaRef}
       />

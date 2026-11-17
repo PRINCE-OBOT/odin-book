@@ -214,7 +214,7 @@ export function useBookmarkMutation({ profileId }: { profileId: string }) {
       bookmarked: boolean;
     }) => {
       if (bookmarked) {
-        const response = await undoBookmark(null, { postId, profileId });
+        const response = await undoBookmark(null, { postId });
 
         if (!response.success) {
           throw new Error(response?.error?.message, response.error);
@@ -222,7 +222,7 @@ export function useBookmarkMutation({ profileId }: { profileId: string }) {
 
         return response;
       } else {
-        const response = await createBookmark(null, { postId, profileId });
+        const response = await createBookmark(null, { postId });
 
         if (!response.success) {
           throw new Error(response?.error?.message, response.error);

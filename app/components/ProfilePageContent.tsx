@@ -209,7 +209,9 @@ function ProfileDetailData({ data }: { data: AuthorProps }) {
         <div className="flex items-center gap-x-2">
           <div className="text-faint">{data?.username}</div>
           {followsYou && (
-            <div className="text-sm bg-black-trans text-black px-2 rounded-2xl">Follows you</div>
+            <div className="text-sm bg-black-trans text-black px-2 rounded-2xl">
+              Follows you
+            </div>
           )}
         </div>
       </div>
@@ -307,6 +309,8 @@ export function ProfilePageContent({ username }: { username: string }) {
 
   if (!data) return <div>Loading profile skeleton</div>;
 
+  queryKeys.currentProfile = [username];
+
   return (
     <>
       <AnimatePresence>
@@ -364,11 +368,11 @@ export function ProfilePageContent({ username }: { username: string }) {
           profileId={data.id}
           activeTab={activeTab}
           postCategory={[
-            { query: queryPosts },
+            { query: queryPosts, queryKey: queryKeys.myPosts },
             // the below page: value will be update their own page, like replies, reposts, likes
-            { query: queryPosts },
-            { query: queryPostsRepostedByMe },
-            { query: queryPostsLikedByMe }
+            { query: queryPosts, queryKey: queryKeys.myPosts },
+            { query: queryPostsRepostedByMe, queryKey: queryKeys.repostedByMe },
+            { query: queryPostsLikedByMe, queryKey: queryKeys.postsLikedByMe }
           ]}
           emblaRef={emblaRef}
         />

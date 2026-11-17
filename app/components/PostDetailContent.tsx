@@ -32,6 +32,79 @@ import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation
 import { AuthContext, queryKeys } from "../utils/helper";
 import { socket } from "../lib/socket-io-client";
 
+export function PostDetailContent({ postId }: { postId: string }) {
+  const { user } = useContext(AuthContext);
+
+  const { data } = queryPost(postId);
+
+  const { data: comments } = queryComments(postId);
+
+  const postLikeMutation = usePostLikeMutation({
+    profileId: data?.authorId || ""
+  });
+  const repostMutation = useRepostMutation({ profileId: data?.authorId ?? "" });
+
+  const bookmarkMutation = useBookmarkMutation({
+    profileId: data?.authorId || ""
+  });
+  const followMutation = useFollowMutation({});
+
+  const commentLikeMutation = useCommentLikeMutation({ postId });
+
+  useEffect(() => {
+    if (postLikeMutation.isSuccess) {
+      socket.emit("unseen-notification-count", {
+        profileId: data?.authorId,
+        action: "increment"
+      });
+
+      postLikeMutation.reset();
+    }
+  }, [postLikeMutation.isSuccess]);
+
+  const followQueryKeys = { postsQueryKey: queryKeys.currentPosts };
+
+  const isUserMe = data?.author?.username === user?.username;
+
+  if (!data) return <div>Skeleton: useful on page refresh</div>;
+
+  queryKeys.currentPost = [postId];
+
+  return (
+    <DetailsWrap>
+      <PostDetailsHeader />
+
+      <div className="flex flex-col gap-y-2 pt-8">
+        <PostUserDetails
+          data={data}
+          handleMutation={followMutation}
+          queryKeys={followQueryKeys}
+          isUserMe={isUserMe}
+        />
+
+        <Content
+          text={data.caption}
+          mediaType={data.mediaType}
+          imgUrl={data.mediaUrl}
+        />
+
+        <PostCardFooter
+          post={data}
+          postLikeMutation={postLikeMutation}
+          repostMutation={repostMutation}
+          bookmarkMutation={bookmarkMutation}
+          iconSize={20}
+        />
+
+        <CommentList
+          comments={comments}
+          commentLikeMutation={commentLikeMutation}
+        />
+      </div>
+    </DetailsWrap>
+  );
+}
+
 function CommentCard({ data, comment, commentLikeMutation }) {
   useEffect(() => {
     if (commentLikeMutation.isSuccess) {
@@ -106,76 +179,5 @@ function CommentList({ comments, commentLikeMutation }) {
         <div>Comment Skeleton</div>
       )}
     </div>
-  );
-}
-
-export function PostDetailContent({ postId }: { postId: string }) {
-  const { user } = useContext(AuthContext);
-
-  const { data } = queryPost(postId);
-
-  const { data: comments } = queryComments(postId);
-
-  const postLikeMutation = usePostLikeMutation({
-    profileId: data?.authorId || ""
-  });
-  const repostMutation = useRepostMutation({ profileId: data?.authorId ?? "" });
-  
-  const bookmarkMutation = useBookmarkMutation({
-    profileId: data?.authorId || ""
-  });
-  const followMutation = useFollowMutation({});
-  
-  const commentLikeMutation = useCommentLikeMutation({ postId });
-
-  useEffect(() => {
-    if (postLikeMutation.isSuccess) {
-      socket.emit("unseen-notification-count", {
-        profileId: data?.authorId,
-        action: "increment"
-      });
-
-      postLikeMutation.reset();
-    }
-  }, [postLikeMutation.isSuccess]);
-
-  const followQueryKeys = { postsQueryKey: queryKeys.currentPosts };
-
-  const isUserMe = data?.author?.username === user?.username;
-
-  if (!data) return <div>Skeleton: useful on page refresh</div>;
-
-  return (
-    <DetailsWrap>
-      <PostDetailsHeader />
-
-      <div className="flex flex-col gap-y-2 pt-8">
-        <PostUserDetails
-          data={data}
-          handleMutation={followMutation}
-          queryKeys={followQueryKeys}
-          isUserMe={isUserMe}
-        />
-
-        <Content
-          text={data.caption}
-          mediaType={data.mediaType}
-          imgUrl={data.mediaUrl}
-        />
-
-        <PostCardFooter
-          post={data}
-          postLikeMutation={postLikeMutation}
-          repostMutation={repostMutation}
-          bookmarkMutation={bookmarkMutation}
-          iconSize={20}
-        />
-
-        <CommentList
-          comments={comments}
-          commentLikeMutation={commentLikeMutation}
-        />
-      </div>
-    </DetailsWrap>
   );
 }

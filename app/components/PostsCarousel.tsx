@@ -10,6 +10,7 @@ import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 import { Content, PostCardFooter } from "./PostUi";
 import { useRouter } from "next/navigation";
 import { socket } from "../lib/socket-io-client";
+import { queryKeys } from "../utils/helper";
 
 interface PostCardProps {
   post: Post;
@@ -89,7 +90,7 @@ export function PostCard({ post, profileId }: PostCardProps) {
   }, [postLikeMutation.isSuccess]);
 
   if (!post) return;
-
+  // if (post.id === "cmw5g4xiy000a25vnx5tozq67") console.log(post);
   return (
     <div className="flex flex-1 gap-x-2 p-2">
       <PostCardProfile post={post} router={router} />
@@ -131,6 +132,10 @@ function PostList({ category, setIsPending, profileId }: PostListProps) {
 
 function PostListManager({ category, index, activeTab, profileId }) {
   const [isPending, setIsPending] = useState(true);
+
+  if (!isPending && activeTab === index) {
+    queryKeys.currentPosts = category.queryKey;
+  }
 
   return (
     <>

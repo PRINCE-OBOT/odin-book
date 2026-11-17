@@ -1,14 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
 import { Comment, Post } from "../utils/type";
-import {
-  createPostLike,
-  undoPostLike
-} from "../lib/actions/postLike";
+import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 
 // use this part to control the like and unlike of post
 export function usePostLikeMutation({ profileId }: { profileId: string }) {
-  
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -38,10 +34,14 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
       }
     },
 
-    onMutate: async ({ postId, liked }: { postId: string; liked: boolean }) => {
+    onMutate: async ({ id: postId, liked }: { id: string; liked: boolean }) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
-        queryKey: queryKeys.postDetails(postId as string)
+        queryKey: [postId]
+      });
+
+      await queryClient.cancelQueries({
+        queryKey: queryKeys.currentPosts
       });
 
       // Save current cache values for rollback
@@ -53,66 +53,27 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         queryKeys.currentPosts
       );
 
-      const previousComment = queryClient.getQueryData<Comment[]>(
-        queryKeys.currentComment
-      );
-
       // Optimistically update the post detail
-      queryClient.setQueryData<Post>(
-        queryKeys.postDetails(postId as string),
-        (old) => {
-          if (!old) return old;
-
-          if (liked) {
-            return {
-              ...old,
-              _count: {
-                ...old._count,
-                likes: old._count.likes - 1
-              },
-              likes: []
-            };
-          } else {
-            return {
-              ...old,
-              _count: {
-                ...old._count,
-                likes: old._count.likes + 1
-              },
-              likes: [{ id: crypto.randomUUID() }]
-            };
-          }
-        }
-      );
-
-      queryClient.setQueryData<Comment>(queryKeys.currentComment, (old) => {
+      queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
         if (!old) return old;
-
-        const post = old.post;
 
         if (liked) {
           return {
             ...old,
-            post: {
-              ...post,
-              _count: {
-                ...post._count,
-                likes: post._count.likes - 1
-              },
-              likes: []
-            }
+            _count: {
+              ...old._count,
+              likes: old._count.likes - 1
+            },
+            likes: []
           };
         } else {
           return {
             ...old,
-            post: {
-              ...post,
-              likes: [{ id: crypto.randomUUID() }],
-              _count: {
-                ...post._count,
-                likes: post._count.likes + 1
-              }
-            }
+            _count: {
+              ...old._count,
+              likes: old._count.likes + 1
+            },
+            likes: [{ id: crypto.randomUUID() }]
           };
         }
       });
@@ -150,8 +111,7 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
       // This is passed to onError
       return {
         previousPost,
-        previousPosts,
-        previousComment
+        previousPosts
       };
     },
 
@@ -162,23 +122,16 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
       // Roll back detail
       queryClient.setQueryData(queryKeys.currentPost, context.previousPost);
 
-      queryClient.setQueryData(
-        queryKeys.currentComment,
-        context.previousComment
-      );
-
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
     },
 
     // Runs after success OR failure
-    onSettled: (_data, _error) => {
+    onSettled: (_data, _error, { id: postId }: { id: string }) => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
-        queryKey: queryKeys.currentPost
+        queryKey: [postId]
       });
-
-      queryClient.invalidateQueries({ queryKey: queryKeys.currentComment });
 
       // Mark home feed as stale and refetch if active
       queryClient.invalidateQueries({

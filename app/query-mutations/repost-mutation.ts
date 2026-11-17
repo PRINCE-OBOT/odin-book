@@ -170,7 +170,6 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
         queryKeys.currentComment,
         context.previousComment
       );
-      console.log("joklo");
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
     },
@@ -187,7 +186,6 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
       //   queryKey: queryKeys.currentPosts
       // });
 
-      console.log(queryKeys.currentPosts);
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentComment
       });

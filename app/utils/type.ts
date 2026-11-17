@@ -6,7 +6,7 @@ declare global {
   }
 }
 
-export interface AuthorProps {
+interface Author {
   id: string;
   profileImgUrl: string | null;
   createdAt: Date;
@@ -18,20 +18,17 @@ export interface AuthorProps {
   passwordHash: string | null;
   emailVerified: Date | null;
   image: string | null;
+}
+
+export type AuthorProps = Author & {
   _count: {
     followers: number;
     followings: number;
     posts: number;
   };
-
-  followers: {
-    id: string;
-  }[];
-  conversationParticipants: {
-    userId: string;
-    conversationId: string;
-  }[];
-}
+  followers: { id: string }[];
+  conversationParticipants: { userId: string; conversationId: string }[];
+};
 
 export interface Post {
   id: string;
@@ -52,15 +49,16 @@ export interface Post {
   createdAt: Date;
   reposts?: Repost[];
 }
-
 export interface Repost {
   id: string;
 }
 
 export interface Bookmark {
   id: string;
+  authorId: string;
+  createdAt: Date;
+  postId: string;
 }
-
 export interface PostLike {
   id: string;
   authorId?: string;
@@ -71,13 +69,13 @@ export interface PostLike {
 export interface Comment {
   id: string;
   content: string;
+  authorId: string;
   postId: string;
-  likeCount: number;
-  likes: { id: string }[];
-  _count: { likes: number };
-  author: AuthorProps;
   createdAt: Date;
-  post: Post;
+  author: Author;
+  _count: {
+    likes: number;
+  };
 }
 
 export interface Follow {
