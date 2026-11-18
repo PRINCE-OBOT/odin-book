@@ -2,7 +2,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
 import { Bookmark, Comment, Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
-import { mutatedBookmark } from "../utils/mutation-helper";
+import {
+  mutatedBookmarks,
+  mutatedPost,
+  mutatedPosts
+} from "../utils/mutation-helper";
 
 // use this part to control the like and unlike of post
 export function usePostLikeMutation({ profileId }: { profileId: string }) {
@@ -58,65 +62,31 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         queryKeys.bookmarks
       );
 
-      // Optimistically update the post detail
-      queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
-        if (!old) return old;
+      queryClient.setQueryData<Post>(queryKeys.currentPost, (post) => {
+        if (!post) return post;
 
-        if (liked) {
-          return {
-            ...old,
-            _count: {
-              ...old._count,
-              likes: old._count.likes - 1
-            },
-            likes: []
-          };
-        } else {
-          return {
-            ...old,
-            _count: {
-              ...old._count,
-              likes: old._count.likes + 1
-            },
-            likes: [{ id: crypto.randomUUID() }]
-          };
-        }
+        return mutatedPost({
+          post,
+          actionKey: "likes",
+          actionDone: liked
+        });
       });
 
-      // Optimistically update the home feed - if updated useQuery runs and update the post data in components
       queryClient.setQueryData<Post[]>(queryKeys.currentPosts, (posts) => {
         if (!posts) return posts;
 
-        return posts.map((post) => {
-          if (post.id === postId) {
-            if (liked) {
-              return {
-                ...post,
-                _count: {
-                  ...post._count,
-                  likes: post._count.likes - 1
-                },
-                likes: []
-              };
-            } else {
-              return {
-                ...post,
-                _count: {
-                  ...post._count,
-                  likes: post._count.likes + 1
-                },
-                likes: [{ id: crypto.randomUUID() }]
-              };
-            }
-          }
-          return post;
+        return mutatedPosts({
+          posts,
+          postId,
+          actionKey: "likes",
+          actionDone: liked
         });
       });
 
       queryClient.setQueryData<Bookmark[]>(queryKeys.bookmarks, (bookmarks) => {
         if (!bookmarks) return bookmarks;
 
-        return mutatedBookmark({
+        return mutatedBookmarks({
           bookmarks,
           actionDone: liked,
           actionKey: "likes",

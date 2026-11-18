@@ -4,6 +4,7 @@ import { Bookmark, Comment, Post } from "../utils/type";
 import { createRepost, undoRepost } from "../lib/actions/repost";
 import { createBookmark, undoBookmark } from "../lib/actions/bookmark";
 import { authorObj, obj } from "../(app)/page";
+import { mutatedPost, mutatedPosts } from "../utils/mutation-helper";
 
 interface BookmarkProps {
   id: string;
@@ -82,57 +83,25 @@ export function useBookmarkMutation() {
       );
 
       // Optimistically update the post detail
-      queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
-        if (!old) return old;
+      queryClient.setQueryData<Post>(queryKeys.currentPost, (post) => {
+        if (!post) return post;
 
-        if (bookmarked) {
-          return {
-            ...old,
-            _count: {
-              ...old._count,
-              bookmarks: old._count.bookmarks - 1
-            },
-            bookmarks: []
-          };
-        } else {
-          return {
-            ...old,
-            _count: {
-              ...old._count,
-              bookmarks: old._count.bookmarks + 1
-            },
-            bookmarks: [{ id: crypto.randomUUID() }]
-          };
-        }
+        return mutatedPost({
+          post,
+          actionKey: "bookmarks",
+          actionDone: bookmarked
+        });
       });
 
       // Optimistically update the home feed - if updated useQuery runs and update the post data in components
       queryClient.setQueryData<Post[]>(queryKeys.currentPosts, (posts) => {
         if (!posts) return posts;
 
-        return posts.map((post) => {
-          if (post.id === postId) {
-            if (bookmarked) {
-              return {
-                ...post,
-                _count: {
-                  ...post._count,
-                  bookmarks: post._count.bookmarks - 1
-                },
-                bookmarks: []
-              };
-            } else {
-              return {
-                ...post,
-                _count: {
-                  ...post._count,
-                  bookmarks: post._count.bookmarks + 1
-                },
-                bookmarks: [{ id: crypto.randomUUID() }]
-              };
-            }
-          }
-          return post;
+        return mutatedPosts({
+          posts,
+          postId,
+          actionKey: "bookmarks",
+          actionDone: bookmarked
         });
       });
 

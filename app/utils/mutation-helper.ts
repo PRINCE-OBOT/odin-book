@@ -1,6 +1,6 @@
-import { Bookmark } from "./type";
+import { Bookmark, Post } from "./type";
 
-export function mutatedBookmark({
+export function mutatedBookmarks({
   bookmarks,
   actionDone,
   actionKey,
@@ -15,10 +15,6 @@ export function mutatedBookmark({
     const post = bookmark.post;
 
     if (postId === post?.id) {
-      if (!post?._count) return;
-
-      const count = post?._count[actionKey];
-
       if (actionDone) {
         return {
           ...bookmark,
@@ -26,7 +22,7 @@ export function mutatedBookmark({
             ...post,
             _count: {
               ...post?._count,
-              [actionKey]: count - 1
+              [actionKey]: post?._count?.[actionKey]! - 1
             },
             [actionKey]: []
           }
@@ -38,7 +34,7 @@ export function mutatedBookmark({
             ...post,
             _count: {
               ...post?._count,
-              [actionKey]: count + 1
+              [actionKey]: post?._count?.[actionKey]! + 1
             },
             [actionKey]: [{ id: crypto.randomUUID() }]
           }
@@ -47,4 +43,70 @@ export function mutatedBookmark({
     }
     return bookmark;
   });
+}
+
+export function mutatedPosts({
+  posts,
+  actionDone,
+  actionKey,
+  postId
+}: {
+  posts: Post[];
+  actionDone: boolean;
+  actionKey: "likes" | "reposts" | "bookmarks";
+  postId: string;
+}) {
+  return posts.map((post) => {
+    if (post.id === postId) {
+      if (actionDone) {
+        return {
+          ...post,
+          _count: {
+            ...post._count,
+            [actionKey]: post?._count?.[actionKey]! - 1
+          },
+          [actionKey]: []
+        };
+      } else {
+        return {
+          ...post,
+          _count: {
+            ...post._count,
+            [actionKey]: post?._count?.[actionKey]! + 1
+          },
+          [actionKey]: [{ id: crypto.randomUUID() }]
+        };
+      }
+    }
+    return post;
+  });
+}
+
+export function mutatedPost({
+  post,
+  actionDone,
+  actionKey
+}: {
+  post: Post;
+  actionDone: boolean;
+  actionKey: "likes" | "reposts" | "bookmarks";
+}) {
+  if (actionDone) {
+    return {
+      ...post,
+      _count: {
+        ...post._count,
+        [actionKey]: post?._count?.[actionKey]! - 1
+      },
+      [actionKey]: []
+    };
+  }
+  return {
+    ...post,
+    _count: {
+      ...post._count,
+      [actionKey]: post?._count?.[actionKey]! + 1
+    },
+    [actionKey]: [{ id: crypto.randomUUID() }]
+  };
 }
