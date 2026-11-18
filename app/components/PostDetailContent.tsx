@@ -69,6 +69,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
   if (!data) return <div>Skeleton: useful on page refresh</div>;
 
   queryKeys.currentPost = [postId];
+  queryKeys.currentComments = ["comments", postId];
 
   return (
     <DetailsWrap>
@@ -97,6 +98,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
         />
 
         <CommentList
+          post={data}
           comments={comments}
           commentLikeMutation={commentLikeMutation}
         />
@@ -105,7 +107,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
   );
 }
 
-function CommentCard({ data, comment, commentLikeMutation }) {
+function CommentCard({ post, comment, commentLikeMutation }) {
   useEffect(() => {
     if (commentLikeMutation.isSuccess) {
       socket.emit("unseen-notification-count", {
@@ -129,7 +131,7 @@ function CommentCard({ data, comment, commentLikeMutation }) {
 
       <div className="flex-1 flex flex-col gap-y-2">
         <Link
-          href={`/posts/${data.id}/comments/${comment.id}`}
+          href={`/posts/${post.id}/comments/${comment.id}`}
           className="flex-1 flex flex-col gap-y-2"
         >
           <div className="flex gap-x-2 text-gray-400 max-w-fit ">
@@ -163,13 +165,13 @@ function CommentCard({ data, comment, commentLikeMutation }) {
   );
 }
 
-function CommentList({ comments, commentLikeMutation }) {
+function CommentList({ post, comments, commentLikeMutation }) {
   return (
     <div className=" border-y-[0.1px] border-y-faint-lg pt-1">
       {comments ? (
         comments.map((comment) => (
           <CommentCard
-            data={comments}
+            post={post}
             key={comment.id}
             comment={comment}
             commentLikeMutation={commentLikeMutation}

@@ -50,7 +50,7 @@ function CommentFooter({ comment, commentLikeMutation }) {
 
 function CommentDetail({ comment, commentLikeMutation }) {
   return (
-    <div className="embla__slide-comment_details">
+    <div className="embla__slide-comment_details flex-[0_0_100%]">
       <div className="flex flex-col h-8 w-ssm">
         <VerticalLine />
       </div>
@@ -110,7 +110,7 @@ function PostDetailContent({
 }) {
   return (
     <>
-      <div className="pt-4 max-h-fit embla__slide-comment_details">
+      <div className="pt-4 max-h-fit embla__slide-comment_details flex-[0_0_auto]">
         {!isPending && (
           <>
             <PostDetailsHeader />
@@ -154,22 +154,28 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
 
   const { data } = queryComment(commentId);
 
-  const postLikeMutation = usePostLikeMutation();
-  const repostMutation = useRepostMutation();
-  const bookmarkMutation = useBookmarkMutation();
-  const followMutation = useFollowMutation({ });
-  const commentLikeMutation = useCommentLikeMutation();
+  const postId = data?.postId || "postId_placeholder";
 
-  // This check is needed when posts or notifications is not in cached so placeholder returns null
+  const { data: post } = queryPost(postId);
+
+  const postLikeMutation = usePostLikeMutation({ profileId: "" });
+  const repostMutation = useRepostMutation({ profileId: "" });
+  const bookmarkMutation = useBookmarkMutation({ profileId: "" });
+  const followMutation = useFollowMutation({});
+  const commentLikeMutation = useCommentLikeMutation({ postId });
+
   if (!data) return;
+  queryKeys.currentPost = [postId];
+
+  queryKeys.currentComment = ["comment", commentId];
 
   return (
-    <div ref={emblaRef} className="embla__viewport-comment_details">
-      <div className="embla__container-comment_details">
+    <div ref={emblaRef} className="embla__viewport-comment_details ">
+      <div className="embla__container-comment_details ">
         <PostDetailContent
           key="post-detail-content"
-          data={data.post}
-          isPending={!data.post}
+          data={post}
+          isPending={!post}
           postLikeMutation={postLikeMutation}
           repostMutation={repostMutation}
           bookmarkMutation={bookmarkMutation}

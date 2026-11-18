@@ -40,8 +40,8 @@ export const queryKeys = {
   repliedByMe: ["posts-replied-by-me"] as "posts-replied-by-me"[],
 
   postDetails: (postId: string) => [postId],
-  comments: (postId: string) => ['comments', postId],
-  comment: (commentId: string) => ['comment', commentId],
+  comments: (postId: string) => ["comments", postId],
+  comment: (commentId: string) => ["comment", commentId],
   commentDetails: (commentId: string) => [commentId],
   currentConversation,
   conversation: (conversationId: string) => ["chats", conversationId],
@@ -59,7 +59,8 @@ export const queryKeys = {
   previousPosts: [] as PostsQueryProps[],
   currentPosts: [] as PostsQueryProps[],
   currentPost: [] as string[],
-  currentComment: [] as string[]
+  currentComment: [] as string[],
+  currentComments: [] as string[]
 };
 
 export const odinBook = {

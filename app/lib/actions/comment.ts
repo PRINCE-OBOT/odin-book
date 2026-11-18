@@ -2,7 +2,13 @@
 
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
-import { cacheLife, cacheTag, revalidateTag, updateTag } from "next/cache";
+import {
+  cacheLife,
+  cacheTag,
+  revalidateTag,
+  unstable_noStore,
+  updateTag
+} from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { createNotification } from "./notification";
 import { AppError } from "../error";
@@ -109,12 +115,7 @@ export async function createComment(
 }
 
 async function singleComment(commentId: string, userId: string) {
-  "use cache";
-  cacheLife({
-    stale: 0,
-    revalidate: 0,
-    expire: 0
-  });
+  unstable_noStore();
 
   const comment = await prisma.comment.findUnique({
     where: {
@@ -126,48 +127,12 @@ async function singleComment(commentId: string, userId: string) {
           likes: true
         }
       },
+      author: true,
       // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
       likes: {
         where: { authorId: userId },
         select: { id: true }
       },
-      post: {
-        select: {
-          caption: true,
-          mediaType: true,
-          mediaUrl: true,
-          _count: {
-            select: {
-              likes: true
-            }
-          },
-          likes: {
-            where: { authorId: userId },
-            select: { id: true }
-          },
-
-          author: {
-            select: {
-              name: true,
-              bio: true,
-              username: true,
-              coverImgUrl: true,
-              createdAt: true,
-              profileImgUrl: true,
-              _count: {
-                select: {
-                  followers: true,
-                  followings: true
-                }
-              },
-              followers: {
-                where: { followingId: userId },
-                select: { id: true }
-              }
-            }
-          }
-        }
-      }
     }
   });
 

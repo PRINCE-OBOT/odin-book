@@ -24,7 +24,7 @@ import {
   getUnseenNotificationCount,
   resetUnseenNotificationCount
 } from "./lib/actions/unseenNotificationCount";
-import { getComments } from "./lib/actions/comment";
+import { getComments, getComment } from "./lib/actions/comment";
 
 /* 
 Rules:
@@ -235,6 +235,8 @@ export function queryPost(postId: string) {
     queryKey: [postId],
 
     queryFn: async () => {
+      if (!postId) return;
+
       const response = await getPost(null, postId);
 
       if (!response.success) {
@@ -301,16 +303,16 @@ export function queryComment(commentId: string) {
 
   // Use only postId as key, that way it can still get the cache when open in another page (forYou, following or my-posts)
   return useQuery<Comment, Error>({
-    queryKey: queryKeys.commentDetails(commentId),
+    queryKey: queryKeys.comment(commentId),
 
     queryFn: async () => {
-      // return domy comment;
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          queryKeys.currentComment = [commentId];
-          res(comment);
-        }, 3000);
-      });
+      const response = await getComment(null, commentId);
+
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+
+      return response.comment;
     },
 
     placeholderData: () => {
@@ -325,10 +327,12 @@ export function queryComment(commentId: string) {
 
         return notification?.comment;
       }
-      const post = queryClient.getQueryData<Post>(queryKeys.currentPost);
+      const comments = queryClient.getQueryData<Comment[]>(
+        queryKeys.currentComments
+      );
 
-      if (!post) return;
-      return post.comments.find((comment) => comment.id === commentId);
+      if (!comments) return;
+      return comments.find((comment) => comment.id === commentId);
     }
   });
 }
