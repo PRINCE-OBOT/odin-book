@@ -253,45 +253,9 @@ export function useBookmarkMutation({ profileId }: { profileId: string }) {
         queryKeys.currentPosts
       );
 
-      const previousComment = queryClient.getQueryData<Comment[]>(
-        queryKeys.currentComment
-      );
-
       const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
         queryKeys.bookmarks
       );
-
-      queryClient.setQueryData<Comment>(queryKeys.currentComment, (old) => {
-        if (!old) return old;
-
-        const post = old.post;
-
-        if (bookmarked) {
-          return {
-            ...old,
-            post: {
-              ...post,
-              _count: {
-                ...post._count,
-                bookmarks: post._count.bookmarks - 1
-              },
-              bookmarks: []
-            }
-          };
-        } else {
-          return {
-            ...old,
-            post: {
-              ...post,
-              bookmarks: [{ id: crypto.randomUUID() }],
-              _count: {
-                ...post._count,
-                bookmarks: post._count.bookmarks + 1
-              }
-            }
-          };
-        }
-      });
 
       // Optimistically update the post detail
       queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
@@ -358,7 +322,6 @@ export function useBookmarkMutation({ profileId }: { profileId: string }) {
       return {
         previousPost,
         previousPosts,
-        previousComment,
         previousBookmarks
       };
     },
@@ -374,11 +337,6 @@ export function useBookmarkMutation({ profileId }: { profileId: string }) {
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
 
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
-
-      queryClient.setQueryData(
-        queryKeys.currentComment,
-        context.previousComment
-      );
     },
 
     // Runs after success OR failure
@@ -395,10 +353,6 @@ export function useBookmarkMutation({ profileId }: { profileId: string }) {
 
       queryClient.invalidateQueries({
         queryKey: queryKeys.bookmarks
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.currentComment
       });
     }
   });

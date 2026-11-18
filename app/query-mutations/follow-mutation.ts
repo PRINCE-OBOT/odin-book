@@ -62,10 +62,6 @@ export function useFollowMutation({
         queryKeys.notifications
       );
 
-      const previousComment = queryClient.getQueryData<Comment>(
-        queryKeys.currentComment
-      );
-
       const previousPost = queryClient.getQueryData<Post>(
         queryKeys.currentPost
       );
@@ -146,36 +142,6 @@ export function useFollowMutation({
         }
       );
 
-      queryClient.setQueryData<Comment>(queryKeys.currentComment, (comment) => {
-        if (!comment) return comment;
-
-        const post = comment.post;
-
-        if (followed) {
-          return {
-            ...comment,
-            post: {
-              ...post,
-              author: {
-                ...post.author,
-                followers: []
-              }
-            }
-          };
-        } else {
-          return {
-            ...comment,
-            post: {
-              ...post,
-              author: {
-                ...post.author,
-                followers: [{ id: crypto.randomUUID() }]
-              }
-            }
-          };
-        }
-      });
-
       queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
         if (!old) return old;
 
@@ -204,8 +170,7 @@ export function useFollowMutation({
       return {
         previousNotifications,
         previousProfile,
-        previousPost,
-        previousComment
+        previousPost
       };
     },
 
@@ -225,11 +190,6 @@ export function useFollowMutation({
       );
 
       queryClient.setQueryData(queryKeys.currentPost, context.previousPost);
-
-      queryClient.setQueryData(
-        queryKeys.currentComment,
-        context.previousComment
-      );
     },
 
     // Runs after success OR failure
@@ -251,10 +211,6 @@ export function useFollowMutation({
 
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentPost
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.currentComment
       });
     }
   });

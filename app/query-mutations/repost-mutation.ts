@@ -53,15 +53,11 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
-        queryKeys.currentPosts
+        queryKeys.currentPost
       );
 
       const previousPosts = queryClient.getQueryData<Post[]>(
         queryKeys.currentPosts
-      );
-
-      const previousComment = queryClient.getQueryData<Comment[]>(
-        queryKeys.currentComment
       );
 
       // Optimistically update the post detail
@@ -85,38 +81,6 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
               reposts: old._count.reposts + 1
             },
             reposts: [{ id: crypto.randomUUID() }]
-          };
-        }
-      });
-
-      queryClient.setQueryData<Comment>(queryKeys.currentComment, (old) => {
-        if (!old) return old;
-
-        const post = old.post;
-
-        if (reposted) {
-          return {
-            ...old,
-            post: {
-              ...post,
-              _count: {
-                ...post._count,
-                reposts: post._count.reposts - 1
-              },
-              reposts: []
-            }
-          };
-        } else {
-          return {
-            ...old,
-            post: {
-              ...post,
-              reposts: [{ id: crypto.randomUUID() }],
-              _count: {
-                ...post._count,
-                reposts: post._count.reposts + 1
-              }
-            }
           };
         }
       });
@@ -154,8 +118,7 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
       // This is passed to onError
       return {
         previousPost,
-        previousPosts,
-        previousComment
+        previousPosts
       };
     },
 
@@ -166,10 +129,6 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
       // Roll back detail
       queryClient.setQueryData(queryKeys.currentPost, context.previousPost);
 
-      queryClient.setQueryData(
-        queryKeys.currentComment,
-        context.previousComment
-      );
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
     },
@@ -179,15 +138,6 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentPost
-      });
-
-      // Mark home feed as stale and refetch if active
-      // queryClient.invalidateQueries({
-      //   queryKey: queryKeys.currentPosts
-      // });
-
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.currentComment
       });
     }
   });

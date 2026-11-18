@@ -22,6 +22,7 @@ import { useFollowMutation } from "../query-mutations/follow-mutation";
 import useEmblaCarousel from "embla-carousel-react";
 import { User } from "lucide-react";
 import { useContext } from "react";
+import Link from "next/link";
 
 function DateData({ date }) {
   return (
@@ -56,7 +57,9 @@ function CommentDetail({ comment, commentLikeMutation }) {
       </div>
 
       <UserDetailsWrap>
-        <ProfileImg profileImgUrl={comment?.author?.profileImgUrl} />
+        <Link href={`/${comment?.author?.username}`}>
+          <ProfileImg profileImgUrl={comment?.author?.profileImgUrl} />
+        </Link>
 
         <Names data={comment} />
       </UserDetailsWrap>
@@ -117,7 +120,9 @@ function PostDetailContent({
 
             <div className="flex gap-x-2 pt-6">
               <div className="flex flex-col">
-                <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
+                <Link href={`/${data?.author?.username}`}>
+                  <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
+                </Link>
                 <VerticalLine />
               </div>
 
