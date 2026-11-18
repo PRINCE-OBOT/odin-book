@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Circle, LucideCircleCheck, Moon, User } from "lucide-react";
+import { Bookmark, Circle, LogOut, LucideCircleCheck, Moon, User } from "lucide-react";
 import { queryProfile } from "../hooks-server";
 import { Follow, ProfileImg } from "./Ui";
 import Link from "next/link";
@@ -40,6 +40,12 @@ const SidebarLists = [
     id: "bookmark",
     Icon: Bookmark,
     text: "Bookmark",
+    route: "/bookmark"
+  },
+  {
+    id: "Logout",
+    Icon: LogOut,
+    text: "Logout",
     route: "/bookmark"
   }
 ];

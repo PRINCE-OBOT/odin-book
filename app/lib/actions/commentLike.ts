@@ -52,7 +52,7 @@ async function commentLikeCreation({
       type: "COMMENT_LIKE",
       from_id: userId,
       to_id,
-      commentId: commentId,
+      commentId,
       postId
     });
   }

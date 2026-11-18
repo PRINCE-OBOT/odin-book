@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
-import { Comment, Post } from "../utils/type";
+import { Bookmark, Comment, Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { createRepost, toggleRepost, undoRepost } from "../lib/actions/repost";
+import { mutatedBookmark } from "../utils/mutation-helper";
 
 // use this part to control the like and unlike of post
 export function useRepostMutation({ profileId }: { profileId: string }) {
@@ -60,6 +61,10 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
         queryKeys.currentPosts
       );
 
+      const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
+        queryKeys.bookmarks
+      );
+
       // Optimistically update the post detail
       queryClient.setQueryData<Post>(queryKeys.currentPost, (old) => {
         if (!old) return old;
@@ -91,7 +96,7 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
 
         return posts.map((post) => {
           if (post.id === postId) {
-            if (post.reposts.length > 0) {
+            if (reposted) {
               return {
                 ...post,
                 _count: {
@@ -115,10 +120,22 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
         });
       });
 
+      queryClient.setQueryData<Bookmark[]>(queryKeys.bookmarks, (bookmarks) => {
+        if (!bookmarks) return bookmarks;
+
+        return mutatedBookmark({
+          bookmarks,
+          actionDone: reposted,
+          actionKey: "reposts",
+          postId,
+        });
+      });
+
       // This is passed to onError
       return {
         previousPost,
-        previousPosts
+        previousPosts,
+        previousBookmarks
       };
     },
 
@@ -131,6 +148,8 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
 
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
+
+      queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
 
     // Runs after success OR failure
@@ -138,6 +157,14 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentPost
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.currentPosts
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.bookmarks
       });
     }
   });

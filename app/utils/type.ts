@@ -58,6 +58,7 @@ export interface Bookmark {
   authorId: string;
   createdAt: Date;
   postId: string;
+  post?: Post
 }
 export interface PostLike {
   id: string;

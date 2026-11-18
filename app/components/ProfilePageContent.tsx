@@ -351,7 +351,7 @@ export function ProfilePageContent({ username }: { username: string }) {
           />
         </div>
 
-        <div className="flex gap-x-8 overflow-x-auto">
+        <div className="flex gap-x-8 overflow-x-auto scrollbar-hide">
           {buttonCarouselData.map(({ text, Icon }, index) => (
             <ButtonCarousel
               text={text}

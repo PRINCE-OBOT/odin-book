@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
-import { cacheTag, updateTag } from "next/cache";
+import { cacheTag, unstable_noStore, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
@@ -61,29 +61,75 @@ export async function createBookmark(
   }
 }
 
-export async function getBookmark(_prevState: null, bookmarkId: string) {
-  "use cache";
-  cacheTag(`bookmark-${bookmarkId}`);
+async function bookmarkGet({
+  bookmarkId,
+  userId
+}: {
+  bookmarkId: string;
+  userId: string;
+}) {
+  unstable_noStore();
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get a bookmark.`);
-  }
-
-  try {
-    const bookmark = await prisma.bookmark.findUnique({
-      where: {
-        id: bookmarkId
-      },
-      include: {
-        post: true
+  return await prisma.bookmark.findUnique({
+    where: {
+      id: bookmarkId
+    },
+    include: {
+      post: {
+        select: {
+          id: true,
+          caption: true,
+          mediaUrl: true,
+          authorId: true,
+          createdAt: true,
+          author: {
+            select: {
+              name: true,
+              username: true,
+              profileImgUrl: true,
+              followers: {
+                where: { followingId: userId },
+                select: { id: true }
+              }
+            }
+          },
+          _count: {
+            select: {
+              comments: true,
+              likes: true,
+              reposts: true,
+              bookmarks: true
+            }
+          },
+          comments: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+          likes: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+          reposts: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+          bookmarks: {
+            where: { authorId: userId },
+            select: { id: true }
+          }
+        }
       }
-    });
-
-    if (!bookmark) {
-      throw new AppError("Failed to get bookmark");
     }
+  });
+}
 
+export async function getBookmark(_prevState: null, bookmarkId: string) {
+  try {
+    const session = await customAuth("get notifications");
+
+    const userId = session.user?.id;
+
+    const bookmark = await bookmarkGet({ bookmarkId, userId });
     return { success: true, bookmark };
   } catch (error) {
     if (error instanceof AppError) {
@@ -94,30 +140,73 @@ export async function getBookmark(_prevState: null, bookmarkId: string) {
   }
 }
 
-export async function getBookmarks(_prevState: null) {
+async function bookmarkGets({ userId }: { userId: string }) {
   "use cache";
+  cacheTag(`bookmarks-${userId}`);
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get a bookmarks.`);
-  }
-
-  const authorId = session.user.id;
-
-  cacheTag(`bookmarks-${authorId}`);
-
-  try {
-    const bookmarks = await prisma.bookmark.findMany({
-      orderBy: {
-        createdAt: "asc"
-      },
-      where: {
-        authorId
-      },
-      include: {
-        post: true
+  return prisma.bookmark.findMany({
+    orderBy: {
+      createdAt: "desc"
+    },
+    where: {
+      authorId: userId
+    },
+    include: {
+      post: {
+        select: {
+          id: true,
+          caption: true,
+          mediaUrl: true,
+          authorId: true,
+          createdAt: true,
+          author: {
+            select: {
+              name: true,
+              username: true,
+              profileImgUrl: true,
+              followers: {
+                where: { followingId: userId },
+                select: { id: true }
+              }
+            }
+          },
+          _count: {
+            select: {
+              comments: true,
+              likes: true,
+              reposts: true,
+              bookmarks: true
+            }
+          },
+          comments: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+          likes: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+          reposts: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+          bookmarks: {
+            where: { authorId: userId },
+            select: { id: true }
+          }
+        }
       }
-    });
+    }
+  });
+}
+
+export async function getBookmarks(_prevState: null) {
+  try {
+    const session = await customAuth("get my bookmarks");
+
+    const userId = session.user?.id;
+
+    const bookmarks = await bookmarkGets({ userId });
 
     return { success: true, bookmarks };
   } catch (error) {

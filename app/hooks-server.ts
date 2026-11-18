@@ -163,17 +163,11 @@ export function queryBookmarks() {
     queryKey: queryKeys.bookmarks,
 
     queryFn: async () => {
-      // const response = await getBookmarks(null);
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
-      // return response.bookmarks;
-
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          res(bookmarks);
-        }, 1000);
-      });
+      const response = await getBookmarks(null);
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+      return response.bookmarks;
     },
     placeholderData: () => {}
   });
@@ -265,36 +259,6 @@ export function queryPost(postId: string) {
     }
   });
 }
-
-const comment = {
-  id: "cmuqlaxab0001fwvnrjfxw8pa",
-  content: "Test comment",
-  authorId: "user-id",
-  postId: "cmuqlaxa20000fwvn3qriox6n",
-  createdAt: new Date("2026-10-02T06:36:22.403Z"),
-  _count: { likes: 0 },
-  likes: [],
-  post: {
-    caption: "Test caption",
-    mediaType: null,
-    mediaUrl: "/hero_page_image.jpg",
-    _count: { comments: 1, likes: 0, reposts: 0, bookmarks: 0 },
-    comments: [{}],
-    likes: [],
-    reposts: [],
-    bookmarks: [],
-    author: {
-      name: "John",
-      bio: null,
-      username: "john123",
-      coverImgUrl: null,
-      createdAt: new Date("2026-10-02T06:36:22.337Z"),
-      profileImgUrl: null,
-      _count: [{}],
-      followers: []
-    }
-  }
-};
 
 export function queryComment(commentId: string) {
   const queryClient = useQueryClient();

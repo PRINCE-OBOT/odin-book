@@ -121,6 +121,30 @@ async function notificationGets({ userId }: { userId: string }) {
                 select: { id: true }
               }
             }
+          },
+          _count: {
+            select: {
+              comments: true,
+              likes: true,
+              reposts: true,
+              bookmarks: true
+            }
+          },
+          comments: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+          likes: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+          reposts: {
+            where: { authorId: userId },
+            select: { id: true }
+          },
+          bookmarks: {
+            where: { authorId: userId },
+            select: { id: true }
           }
         }
       },
@@ -131,7 +155,16 @@ async function notificationGets({ userId }: { userId: string }) {
           content: true,
           createdAt: true,
           postId: true,
-          author: true
+          author: true,
+          _count: {
+            select: {
+              likes: true
+            }
+          },
+          likes: {
+            where: { authorId: userId },
+            select: { id: true }
+          }
         }
       },
       from: profile,

@@ -46,6 +46,7 @@ async function repostCreation({
   updateTag(`reposts-${userId}`);
   updateTag(`repost-${postId}`);
   updateTag(`posts-${userId}`);
+  updateTag(`bookmarks-${userId}`);
 
   updateTag(`posts-liked-by-me-${profileId}`);
   updateTag(`posts-reposted-by-me-${profileId}`);
@@ -53,7 +54,7 @@ async function repostCreation({
 
   if (profileId === userId) return;
 
-  revalidateTag(`posts-reposted-by-me-${userId}`, 'max');
+  revalidateTag(`posts-reposted-by-me-${userId}`, "max");
 }
 
 export async function createRepost(
@@ -170,6 +171,7 @@ async function repostUndo({
   updateTag(`reposts-${userId}`);
   updateTag(`repost-${postId}`);
   updateTag(`posts-${userId}`);
+  updateTag(`bookmarks-${userId}`);
 
   updateTag(`posts-liked-by-me-${profileId}`);
   updateTag(`posts-reposted-by-me-${profileId}`);

@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
-import { Comment, Post } from "../utils/type";
+import { Bookmark, Comment, Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
+import { mutatedBookmark } from "../utils/mutation-helper";
 
 // use this part to control the like and unlike of post
 export function usePostLikeMutation({ profileId }: { profileId: string }) {
@@ -51,6 +52,10 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
 
       const previousPosts = queryClient.getQueryData<Post[]>(
         queryKeys.currentPosts
+      );
+
+      const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
+        queryKeys.bookmarks
       );
 
       // Optimistically update the post detail
@@ -108,10 +113,22 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         });
       });
 
+      queryClient.setQueryData<Bookmark[]>(queryKeys.bookmarks, (bookmarks) => {
+        if (!bookmarks) return bookmarks;
+
+        return mutatedBookmark({
+          bookmarks,
+          actionDone: liked,
+          actionKey: "likes",
+          postId
+        });
+      });
+
       // This is passed to onError
       return {
         previousPost,
-        previousPosts
+        previousPosts,
+        previousBookmarks
       };
     },
 
@@ -124,6 +141,8 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
 
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
+
+      queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
 
     // Runs after success OR failure
@@ -136,6 +155,10 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
       // Mark home feed as stale and refetch if active
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentPosts
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.bookmarks
       });
     }
   });
