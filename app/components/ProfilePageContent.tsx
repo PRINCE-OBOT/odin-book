@@ -162,12 +162,7 @@ function MessageAndFollow({
     if (conversationParticipants?.length > 0) {
       router.push(`/chats/${conversationParticipants[0].conversationId}`);
     } else {
-      startTransition(() =>
-        conversationAction([
-          { userId: data.id },
-          { userId: "[put my own id here - Auth().user.id]" }
-        ])
-      );
+      startTransition(() => conversationAction(data.id));
     }
   }
 

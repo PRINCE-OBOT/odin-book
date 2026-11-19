@@ -5,6 +5,7 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
 
 export type MessageState = {
   success: boolean;
@@ -13,33 +14,28 @@ export type MessageState = {
 };
 
 interface DataProps {
-  id?: string;
   conversationId: string;
-  content: string;
   senderId: string;
+  content: string;
+  createdAt: Date;
+}
+
+async function messageCreation({ data }: { data: DataProps }) {
+  updateTag(`conversation-${data.conversationId}`);
+
+  return await prisma.message.create({ data });
 }
 
 export async function createMessage(
   _prevState: null,
   data: DataProps
 ): Promise<MessageState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to create message.`);
-  }
-
-  const userId = session.user.id as string;
-
   try {
-    const message = await prisma.message.create({
-      data
-    });
+    // const session = await customAuth("create message");
 
-    if (!message) {
-      throw new AppError("Failed to create message");
-    }
+    // const userId = session.user?.id;
 
-    updateTag(`message-${data.conversationId}`);
+    const message = await messageCreation({ data });
 
     return { success: true, message };
   } catch (error) {

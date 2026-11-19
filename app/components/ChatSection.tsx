@@ -5,24 +5,24 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { queryConversation } from "../hooks-server";
 import { ProfileImg } from "./Ui";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { socket } from "../lib/socket-io-client";
 import { useConversationMutation } from "../query-mutations/conversation-mutation";
 import { useReceivedConversationMutation } from "../query-mutations/received-conversation-mutation";
 import { useLongPress } from "use-long-press";
+import { AuthContext } from "../utils/helper";
 
 function getParticipant(data) {
-  return data.conversation.participants[0].user[0];
+  return data.conversation.participants[0].user;
 }
 
 function ChatHeader({ data }: { data: AuthorProps }) {
   const router = useRouter();
 
-  const conversation = data.conversation;
   const participant = getParticipant(data);
 
   return (
-    <div className="py-6 pl-4 max-h-fit grid grid-cols-[repeat(3,max-content)] items-center gap-x-2 flex-1">
+    <div className="py-6 pl-4 max-h-fit grid grid-cols-[repeat(3,max-content)] items-center gap-x-2">
       <div className="pr-4" onClick={() => router.back()}>
         <ArrowLeft />
       </div>
@@ -36,7 +36,7 @@ const initValue = {
   message: ""
 };
 
-function TypeMessageSection({ data, setMessage, conversationMutation }) {
+function TypeMessageSection({ user, data, setMessage, conversationMutation }) {
   const [value, setValue] = useState(initValue);
 
   function handleSubmit(e) {
@@ -47,8 +47,9 @@ function TypeMessageSection({ data, setMessage, conversationMutation }) {
     const message = {
       id: crypto.randomUUID(),
       content: value.message,
-      sendId: "user-id",
       notSent: true,
+      createdAt: new Date(),
+      senderId: user.id,
       conversationId
     };
 
@@ -109,10 +110,10 @@ function ParticipantDetails({ data }) {
   );
 }
 
-function MessageCard({ message, data }) {
+function MessageCard({ message, data, user }) {
   const router = useRouter();
 
-  const isUserMe = !message.senderId ? true : message.senderId === "user-id";
+  const isUserMe = message.senderId === user.id;
 
   const msgStyles = {
     true: "self-end bg-pri",
@@ -126,20 +127,24 @@ function MessageCard({ message, data }) {
   return (
     <div className="flex flex-col">
       <div className="self-center">{`${message.createdAt}`}</div>
+
       <div
         {...handleDisplayOptions()}
         className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-65`}
       >
         {message.content}
-        <div className="absolute -bottom-4 right-0 text-xs text-faint">
-          {message.notSent ? <Timer size={15} /> : "Sent"}
-        </div>
+
+        {isUserMe && (
+          <div className="absolute -bottom-4 right-0 text-xs text-faint">
+            {message.notSent ? <Timer size={15} /> : "Sent"}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function MessageList({ data }) {
+function MessageList({ data, user }) {
   const messageListRef = useRef<HTMLDivElement | null>(null);
 
   const messages = data.conversation.messages;
@@ -159,17 +164,25 @@ function MessageList({ data }) {
 
       <div className="flex-auto flex flex-col gap-y-4">
         {messages.map((message) => (
-          <MessageCard message={message} data={data} key={message.id} />
+          <MessageCard
+            message={message}
+            data={data}
+            key={message.id}
+            user={user}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-export function ChatSection({ conversationId }) {
+export function ChatSection({ conversationId }: { conversationId: string }) {
+  const { user } = useContext(AuthContext);
+
   const conversationMutation = useConversationMutation(conversationId);
   const receivedConversationMutation =
     useReceivedConversationMutation(conversationId);
+
   const { data } = queryConversation({ conversationId });
 
   const [message, setMessage] = useState({});
@@ -206,13 +219,14 @@ export function ChatSection({ conversationId }) {
   if (!data) return;
 
   return (
-    <div className="flex-1 flex flex-col relative max-lg:absolute inset-0 bg-white">
+    <div className="flex-1 flex flex-col relative max-lg:absolute max-lg:inset-0 bg-white">
       <ChatHeader data={data} />
-      <MessageList data={data} />
+      <MessageList data={data} user={user} />
       <TypeMessageSection
         data={data}
         conversationMutation={conversationMutation}
         setMessage={setMessage}
+        user={user}
       />
     </div>
   );

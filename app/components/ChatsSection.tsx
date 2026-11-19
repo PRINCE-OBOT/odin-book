@@ -19,10 +19,9 @@ function ChatCard({ chat, router }) {
       `/chats/options/${chat.conversationId}?chatCardY=${chatCardY?.bottom}`
     );
   });
-
-  const conversation = chat.conversation;
-  const [message] = conversation.messages.slice(-1);
-  const [user] = conversation.participants[0].user;
+  const conversation = chat?.conversation;
+  const [message] = conversation?.messages.slice(-1);
+  const user = conversation?.participants[0].user;
 
   return (
     <Link
@@ -37,10 +36,10 @@ function ChatCard({ chat, router }) {
       <div className="flex-1">
         <div>{user.name}</div>
         <div className="text-faint text-nowrap overflow-x-hidden text-ellipsis">
-          {trim(message.content, 70)}
+          {trim(message?.content, 70)}
         </div>
       </div>
-      <div className="text-faint">{`${message.createdAt}`.slice(-2)}</div>
+      <div className="text-faint">{`${message?.createdAt}`.slice(-2)}</div>
     </Link>
   );
 }
@@ -73,12 +72,12 @@ function SearchBar({ router }) {
 }
 
 function ChatHeader({ router }) {
-  function handleClick(){
-    router.push('/coming-soon')
+  function handleClick() {
+    router.push("/coming-soon");
   }
-  
+
   return (
-    <div className="flex-1 max-h-fit grid grid-cols-[1fr_max-content] items-center pl-10 gap-y-4">
+    <div className="max-h-fit grid grid-cols-[1fr_max-content] items-center pl-10 gap-y-4">
       <Pathname name="Chats" />
       <MessageCirclePlus size={20} onClick={handleClick} />
     </div>
@@ -92,6 +91,8 @@ export function ChatsSection({
 }) {
   const { data } = queryChats();
   const router = useRouter();
+
+  if (!data) return;
 
   return (
     <div className="flex-1 pt-5 flex flex-col gap-y-4">

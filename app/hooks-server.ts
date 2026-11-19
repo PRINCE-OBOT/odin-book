@@ -500,18 +500,12 @@ export function queryChats() {
     queryKey: queryKeys.chats,
 
     queryFn: async () => {
-      // const response = await getConversations(null);
+      const response = await getConversations(null);
 
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
-      // return response.conversations;
-
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          res(chats);
-        }, 3000);
-      });
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+      return response.conversations;
     }
   });
 }
@@ -527,20 +521,15 @@ export function queryConversation({
     queryKey: queryKeys.conversation(conversationId),
 
     queryFn: async () => {
-      // const response = await getConversation(null, conversationId);
+      const response = await getConversation(null, conversationId);
 
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
-      // queryKeys.currentConversation.set(conversationId);
-      // return response.conversation;
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+      
+      queryKeys.currentConversation.set(conversationId);
 
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          queryKeys.currentConversation.set(conversationId);
-          res(chats[0]);
-        }, 5000);
-      });
+      return response.conversation;
     },
 
     placeholderData: () => {
@@ -558,18 +547,12 @@ export function queryMessage({ messageId }: { messageId: string }) {
     queryKey: queryKeys.message(messageId),
 
     queryFn: async () => {
-      // const response = await getMessage(null, messageId);
+      const response = await getMessage(null, messageId);
 
-      // if (!response.success) {
-      //   throw new Error(response.error?.message, response.error);
-      // }
-      // return response.message;
-
-      return new Promise((res, rej) => {
-        setTimeout(() => {
-          res(chats[0].conversation.messages[0]);
-        }, 3000);
-      });
+      if (!response.success) {
+        throw new Error(response.error?.message, response.error);
+      }
+      return response.message;
     },
 
     placeholderData: () => {

@@ -94,9 +94,9 @@ export const getCurrentPage = ({ homePage }: { homePage?: string }) => {
 };
 
 export function trim(text: string, MAX_TEXT_LEN: number) {
-  let trimText = text.slice(0, MAX_TEXT_LEN);
+  let trimText = text?.slice(0, MAX_TEXT_LEN);
 
-  if (text.length > MAX_TEXT_LEN) trimText += "...";
+  if (text?.length > MAX_TEXT_LEN) trimText += "...";
   return trimText;
 }
 

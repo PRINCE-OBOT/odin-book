@@ -9,25 +9,28 @@ export function useConversationMutation(conversationId: string) {
 
   return useMutation({
     mutationFn: async ({ message, action }) => {
-      // if (message) {
-      // const newMessage = { ...message };
-      // delete newMessage.notSent;
-      // const response = await createMessage(null, newMessage);
+      if (message) {
+        const newMessage = { ...message };
 
-      //   if (!response.success) {
-      //     throw new Error(response.error?.message, response.error);
-      //   }
-      //   return response;
-      // }
+        delete newMessage.notSent;
+        delete newMessage.id;
 
-      // if (action === "delete") {
-      //   const response = await deleteConversation(null, conversationId);
+        const response = await createMessage(null, newMessage);
 
-      //   if (!response.success) {
-      //     throw new Error(response.error?.message, response.error);
-      //   }
-      //   return response;
-      // }
+        if (!response.success) {
+          throw new Error(response.error?.message, response.error);
+        }
+        return response;
+      }
+
+      if (action === "delete") {
+        const response = await deleteConversation(null, conversationId);
+
+        if (!response.success) {
+          throw new Error(response.error?.message, response.error);
+        }
+        return response;
+      }
     },
 
     onMutate: async ({ message, action }) => {

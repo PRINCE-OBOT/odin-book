@@ -5,6 +5,7 @@ import { prisma } from "../prisma";
 import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
+import { customAuth } from "@/app/utils/helper-server";
 
 export type ConversationState = {
   success: boolean;
@@ -12,35 +13,34 @@ export type ConversationState = {
   conversation?: { id: string };
 };
 
-interface UserId {
+async function conversationCreation({
+  userId,
+  profileId
+}: {
   userId: string;
+  profileId: string;
+}) {
+  updateTag(`conversations-${userId}`);
+
+  return await prisma.conversation.create({
+    data: {
+      participants: {
+        create: [{ userId }, { userId: profileId }]
+      }
+    }
+  });
 }
 
 export async function createConversation(
   _prevState: ConversationState | null,
-  userIds: UserId[]
+  profileId: string
 ): Promise<ConversationState> {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to create a conversation.`);
-  }
-
-  const userId = session.user.id as string;
-
   try {
-    const conversation = await prisma.conversation.create({
-      data: {
-        participants: {
-          create: userIds
-        }
-      }
-    });
+    const session = await customAuth("get posts liked me");
 
-    if (!conversation) {
-      throw new AppError("Failed to create conversation");
-    }
+    const userId = session.user?.id;
 
-    updateTag(`conversations-${userId}`);
+    const conversation = await conversationCreation({ userId, profileId });
 
     return { success: true, conversation };
   } catch (error) {
@@ -48,63 +48,62 @@ export async function createConversation(
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong");
+    throw new Error(`Something went wrong ${error}`);
   }
 }
 
-export async function getConversations(_prevState: null) {
+async function conversationGets({ userId }: { userId: string }) {
   "use cache";
+  cacheTag(`conversation-${userId}`);
 
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get conversations.`);
-  }
+  return await prisma.conversationParticipant.findMany({
+    where: {
+      userId
+    },
+    include: {
+      conversation: {
+        include: {
+          participants: {
+            where: {
+              NOT: {
+                userId
+              }
+            },
 
-  const userId = session.user.id as string;
-
-  cacheTag(`conversations-${userId}`);
-
-  try {
-    const conversations = await prisma.conversationParticipant.findMany({
-      where: {
-        userId
-      },
-      include: {
-        conversation: {
-          include: {
-            participants: {
-              where: {
-                NOT: {
-                  userId
-                }
-              },
-
-              include: {
-                user: {
-                  select: {
-                    name: true,
-                    username: true,
-                    createdAt: true,
-                    profileImgUrl: true,
-                    _count: {
-                      select: {
-                        followers: true
-                      }
+            include: {
+              user: {
+                select: {
+                  name: true,
+                  username: true,
+                  createdAt: true,
+                  profileImgUrl: true,
+                  _count: {
+                    select: {
+                      followers: true
                     }
                   }
                 }
               }
-            },
-            messages: {
-              orderBy: {
-                createdAt: "desc"
-              },
-              take: 10
             }
+          },
+          messages: {
+            orderBy: {
+              createdAt: "desc"
+            },
+            take: 10
           }
         }
       }
-    });
+    }
+  });
+}
+export async function getConversations(_prevState: null) {
+  try {
+    const session = await customAuth("get posts liked me");
+
+    const userId = session.user?.id;
+
+    const conversations = await conversationGets({ userId });
 
     return { success: true, conversations };
   } catch (error) {
@@ -116,63 +115,66 @@ export async function getConversations(_prevState: null) {
   }
 }
 
-export async function getConversation(
-  _prevState: null,
-  conversationId: string
-) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get a conversation.`);
-  }
+async function conversationGet({
+  conversationId,
+  userId
+}: {
+  conversationId: string;
+  userId: string;
+}) {
+  "use cache";
+  cacheTag(`conversation-${conversationId}`);
 
-  const userId = session.user.id as string;
-
-  try {
-    const conversation = await prisma.conversationParticipant.findFirst({
-      where: {
-        conversationId
-      },
-      include: {
-        conversation: {
-          include: {
-            participants: {
-              where: {
-                NOT: {
-                  userId
-                }
-              },
-              include: {
-                user: {
-                  select: {
-                    name: true,
-                    username: true,
-                    createdAt: true,
-                    profileImgUrl: true,
-                    _count: {
-                      select: {
-                        followers: true
-                      }
+  return await prisma.conversationParticipant.findFirst({
+    where: {
+      conversationId
+    },
+    include: {
+      conversation: {
+        include: {
+          participants: {
+            where: {
+              NOT: {
+                userId
+              }
+            },
+            include: {
+              user: {
+                select: {
+                  name: true,
+                  username: true,
+                  createdAt: true,
+                  profileImgUrl: true,
+                  _count: {
+                    select: {
+                      followers: true
                     }
                   }
                 }
               }
-            },
-            messages: {
-              orderBy: {
-                createdAt: "desc"
-              },
-              take: 10
+            }
+          },
+          messages: {
+            orderBy: {
+              createdAt: "asc"
             }
           }
         }
       }
-    });
-
-    updateTag(`conversations-${userId}`);
-
-    if (!conversation) {
-      throw new AppError("Failed to get a conversation");
     }
+  });
+}
+
+export async function getConversation(
+  _prevState: null,
+  conversationId: string
+) {
+  try {
+    const session = await customAuth("get conversation");
+
+    const userId = session.user?.id;
+
+    const conversation = await conversationGet({ conversationId, userId });
 
     return { success: true, conversation };
   } catch (error) {
