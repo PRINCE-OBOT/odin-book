@@ -69,6 +69,10 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
         queryKeys.bookmarks
       );
 
+      const previousPostsRepostedByMe = queryClient.getQueryData<Post[]>(
+        queryKeys.repostedByMe
+      );
+
       queryClient.setQueryData<Post>(queryKeys.currentPost, (post) => {
         if (!post) return post;
 
@@ -101,11 +105,18 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
         });
       });
 
+      queryClient.setQueryData<Post[]>(queryKeys.repostedByMe, (posts) => {
+        if (!posts) return posts;
+
+        return posts.filter((post) => post?.id !== postId);
+      });
+
       // This is passed to onError
       return {
         previousPost,
         previousPosts,
-        previousBookmarks
+        previousBookmarks,
+        previousPostsRepostedByMe
       };
     },
 
@@ -118,6 +129,11 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
 
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
+
+      queryClient.setQueryData(
+        queryKeys.repostedByMe,
+        context.previousPostsRepostedByMe
+      );
 
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },

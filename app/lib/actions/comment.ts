@@ -132,7 +132,7 @@ async function singleComment(commentId: string, userId: string) {
       likes: {
         where: { authorId: userId },
         select: { id: true }
-      },
+      }
     }
   });
 

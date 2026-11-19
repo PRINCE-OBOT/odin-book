@@ -62,6 +62,10 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         queryKeys.bookmarks
       );
 
+      const previousPostsLikedByMe = queryClient.getQueryData<Post[]>(
+        queryKeys.postsLikedByMe
+      );
+
       queryClient.setQueryData<Post>(queryKeys.currentPost, (post) => {
         if (!post) return post;
 
@@ -94,11 +98,18 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         });
       });
 
+      queryClient.setQueryData<Post[]>(queryKeys.postsLikedByMe, (posts) => {
+        if (!posts) return posts;
+
+        return posts.filter((post) => post?.id !== postId);
+      });
+
       // This is passed to onError
       return {
         previousPost,
         previousPosts,
-        previousBookmarks
+        previousBookmarks,
+        previousPostsLikedByMe
       };
     },
 
@@ -108,6 +119,11 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
 
       // Roll back detail
       queryClient.setQueryData(queryKeys.currentPost, context.previousPost);
+
+      queryClient.setQueryData(
+        queryKeys.postsLikedByMe,
+        context.previousPostsLikedByMe
+      );
 
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);

@@ -1,18 +1,9 @@
 "use server";
 
-import { auth } from "@/auth";
 import { prisma } from "../prisma";
 import { uploadToCloudinary } from "../cloudinary";
-import {
-  cacheLife,
-  cacheTag,
-  revalidateTag,
-  unstable_noStore,
-  updateTag
-} from "next/cache";
-import { LOGGED_IN_MSG } from "@/app/utils/helper";
+import { cacheLife, cacheTag, unstable_noStore, updateTag } from "next/cache";
 import { AppError } from "../error";
-import { Session } from "next-auth";
 import { customAuth } from "@/app/utils/helper-server";
 import { Post } from "@/app/utils/type";
 
@@ -97,53 +88,7 @@ async function postLikedByMe(userId: string, profileId: string) {
         }
       }
     },
-    include: {
-      _count: {
-        select: {
-          comments: true,
-          likes: true,
-          reposts: true,
-          bookmarks: true
-        }
-      },
-      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-      comments: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      likes: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      reposts: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      bookmarks: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      author: {
-        select: {
-          name: true,
-          bio: true,
-          username: true,
-          coverImgUrl: true,
-          createdAt: true,
-          profileImgUrl: true,
-          _count: {
-            select: {
-              followers: true,
-              followings: true
-            }
-          },
-          followers: {
-            where: { followingId: userId },
-            select: { id: true }
-          }
-        }
-      }
-    }
+    include: getPostInclude({ userId })
   });
 }
 
@@ -180,53 +125,7 @@ async function postRepostedByMe(userId: string, profileId: string) {
         }
       }
     },
-    include: {
-      _count: {
-        select: {
-          comments: true,
-          likes: true,
-          reposts: true,
-          bookmarks: true
-        }
-      },
-      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-      comments: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      likes: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      reposts: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      bookmarks: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      author: {
-        select: {
-          name: true,
-          bio: true,
-          username: true,
-          coverImgUrl: true,
-          createdAt: true,
-          profileImgUrl: true,
-          _count: {
-            select: {
-              followers: true,
-              followings: true
-            }
-          },
-          followers: {
-            where: { followingId: userId },
-            select: { id: true }
-          }
-        }
-      }
-    }
+    include: getPostInclude({ userId })
   });
 }
 
@@ -266,53 +165,7 @@ async function postRepliedByMe(userId: string, profileId: string) {
         }
       }
     },
-    include: {
-      _count: {
-        select: {
-          comments: true,
-          likes: true,
-          reposts: true,
-          bookmarks: true
-        }
-      },
-      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-      comments: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      likes: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      reposts: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      bookmarks: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      author: {
-        select: {
-          name: true,
-          bio: true,
-          username: true,
-          coverImgUrl: true,
-          createdAt: true,
-          profileImgUrl: true,
-          _count: {
-            select: {
-              followers: true,
-              followings: true
-            }
-          },
-          followers: {
-            where: { followingId: userId },
-            select: { id: true }
-          }
-        }
-      }
-    }
+    include: getPostInclude({ userId })
   });
 }
 
@@ -422,53 +275,7 @@ async function forYouPosts(userId: string) {
     orderBy: {
       createdAt: "desc"
     },
-    include: {
-      _count: {
-        select: {
-          comments: true,
-          likes: true,
-          reposts: true,
-          bookmarks: true
-        }
-      },
-      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-      comments: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      likes: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      reposts: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      bookmarks: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      author: {
-        select: {
-          name: true,
-          bio: true,
-          username: true,
-          coverImgUrl: true,
-          createdAt: true,
-          profileImgUrl: true,
-          _count: {
-            select: {
-              followers: true,
-              followings: true
-            }
-          },
-          followers: {
-            where: { followingId: userId },
-            select: { id: true }
-          }
-        }
-      }
-    }
+    include: getPostInclude({ userId })
   });
 }
 
@@ -489,53 +296,7 @@ async function followingPosts(userId: string) {
     orderBy: {
       createdAt: "desc"
     },
-    include: {
-      _count: {
-        select: {
-          comments: true,
-          likes: true,
-          reposts: true,
-          bookmarks: true
-        }
-      },
-      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-      comments: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      likes: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      reposts: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      bookmarks: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      author: {
-        select: {
-          name: true,
-          bio: true,
-          username: true,
-          coverImgUrl: true,
-          createdAt: true,
-          profileImgUrl: true,
-          _count: {
-            select: {
-              followers: true,
-              followings: true
-            }
-          },
-          followers: {
-            where: { followingId: userId },
-            select: { id: true }
-          }
-        }
-      }
-    }
+    include: getPostInclude({ userId })
   });
 }
 
@@ -550,53 +311,7 @@ async function myPosts(userId: string) {
     where: {
       authorId: userId
     },
-    include: {
-      _count: {
-        select: {
-          comments: true,
-          likes: true,
-          reposts: true,
-          bookmarks: true
-        }
-      },
-      // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
-      comments: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      likes: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      reposts: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      bookmarks: {
-        where: { authorId: userId },
-        select: { id: true }
-      },
-      author: {
-        select: {
-          name: true,
-          bio: true,
-          username: true,
-          coverImgUrl: true,
-          createdAt: true,
-          profileImgUrl: true,
-          _count: {
-            select: {
-              followers: true,
-              followings: true
-            }
-          },
-          followers: {
-            where: { followingId: userId },
-            select: { id: true }
-          }
-        }
-      }
-    }
+    include: getPostInclude({ userId })
   });
 }
 
@@ -720,4 +435,54 @@ async function postUpdate(formData: FormData, postId: string, userId: string) {
   });
 
   updateTag(`posts-${userId}`);
+}
+
+function getPostInclude({ userId }: { userId: string }) {
+  return {
+    _count: {
+      select: {
+        comments: true,
+        likes: true,
+        reposts: true,
+        bookmarks: true
+      }
+    },
+    // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
+    comments: {
+      where: { authorId: userId },
+      select: { id: true }
+    },
+    likes: {
+      where: { authorId: userId },
+      select: { id: true }
+    },
+    reposts: {
+      where: { authorId: userId },
+      select: { id: true }
+    },
+    bookmarks: {
+      where: { authorId: userId },
+      select: { id: true }
+    },
+    author: {
+      select: {
+        name: true,
+        bio: true,
+        username: true,
+        coverImgUrl: true,
+        createdAt: true,
+        profileImgUrl: true,
+        _count: {
+          select: {
+            followers: true,
+            followings: true
+          }
+        },
+        followers: {
+          where: { followingId: userId },
+          select: { id: true }
+        }
+      }
+    }
+  };
 }

@@ -21,6 +21,7 @@ import {
 import {
   queryPosts,
   queryPostsLikedByMe,
+  queryPostsRepliedByMe,
   queryPostsRepostedByMe,
   queryProfile
 } from "../hooks-server";
@@ -370,8 +371,7 @@ export function ProfilePageContent({ username }: { username: string }) {
           activeTab={activeTab}
           postCategory={[
             { query: queryPosts, queryKey: queryKeys.myPosts },
-            // the below page: value will be update their own page, like replies, reposts, likes
-            { query: queryPosts, queryKey: queryKeys.myPosts },
+            { query: queryPostsRepliedByMe, queryKey: queryKeys.repliedByMe },
             { query: queryPostsRepostedByMe, queryKey: queryKeys.repostedByMe },
             { query: queryPostsLikedByMe, queryKey: queryKeys.postsLikedByMe }
           ]}
