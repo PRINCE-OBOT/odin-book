@@ -11,6 +11,7 @@ import { useConversationMutation } from "../query-mutations/conversation-mutatio
 import { useReceivedConversationMutation } from "../query-mutations/received-conversation-mutation";
 import { useLongPress } from "use-long-press";
 import { AuthContext } from "../utils/helper";
+import { AnimatePresence, motion } from "motion/react";
 
 function getParticipant(data) {
   return data.conversation.participants[0].user;
@@ -45,7 +46,7 @@ function TypeMessageSection({ user, data, setMessage, conversationMutation }) {
   function handleSubmit(e) {
     e.preventDefault();
 
-    if (!value.trim()) return;
+    if (!value?.message?.trim()) return;
 
     const conversationId = data.conversationId;
 
@@ -130,22 +131,28 @@ function MessageCard({ message, data, user }) {
   });
 
   return (
-    <div className="flex flex-col">
-      <div className="self-center">{`${message.createdAt}`}</div>
-
-      <div
-        {...handleDisplayOptions()}
-        className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-65`}
+    <AnimatePresence>
+      <motion.div
+        initial={{ scale: 0.5 }}
+        animate={{ scale: 1 }}
+        className="flex flex-col origin-bottom-right"
       >
-        {message.content}
+        <div className="self-center">{`${message.createdAt}`}</div>
 
-        {isUserMe && (
-          <div className="absolute -bottom-4 right-0 text-xs text-faint">
-            {message.notSent ? <Timer size={15} /> : "Sent"}
-          </div>
-        )}
-      </div>
-    </div>
+        <div
+          {...handleDisplayOptions()}
+          className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-65`}
+        >
+          {message.content}
+
+          {isUserMe && (
+            <div className="absolute -bottom-4 right-0 text-xs text-faint">
+              {message.notSent ? <Timer size={15} /> : "Sent"}
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </AnimatePresence>
   );
 }
 

@@ -52,12 +52,12 @@ export function MessageOptionsContent({ messageId }) {
             {data.content}
           </div>
 
-          <div className="flex-1 bg-gray-700 rounded-lg p-2">
+          <div className="max-w-fit bg-gray-700 rounded-lg py-2 px-3">
             <div
               onClick={handleDeleteMessage}
-              className="flex justify-between text-red-500 font-bold"
+              className="grid grid-cols-[max-content_20px] gap-x-4 text-red-500 text-sm font-bold"
             >
-              Delete for all <Delete />
+              <div>Delete for all</div> <Delete />
             </div>
           </div>
         </div>

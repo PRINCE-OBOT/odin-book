@@ -76,26 +76,30 @@ export async function getMessages(_prevState: null, conversationId: string) {
   }
 }
 
-export async function getMessage(_prevState: null, messageId: string) {
+async function messageGet({
+  userId,
+  messageId
+}: {
+  userId: string;
+  messageId: string;
+}) {
   "use cache";
-
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to get message.`);
-  }
-
   cacheTag(`message-${messageId}`);
 
-  try {
-    const message = await prisma.message.findUnique({
-      where: {
-        id: messageId
-      }
-    });
-
-    if (!message) {
-      throw new AppError("Failed to get message");
+  return await prisma.message.findUnique({
+    where: {
+      id: messageId
     }
+  });
+}
+
+export async function getMessage(_prevState: null, messageId: string) {
+  try {
+    const session = await customAuth("get message");
+
+    const userId = session.user?.id;
+
+    const message = messageGet({ messageId, userId });
 
     return { message, success: true };
   } catch (error) {

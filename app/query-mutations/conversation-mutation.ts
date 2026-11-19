@@ -13,7 +13,6 @@ export function useConversationMutation(conversationId: string) {
         const newMessage = { ...message };
 
         delete newMessage.notSent;
-        delete newMessage.id;
 
         const response = await createMessage(null, newMessage);
 
