@@ -12,7 +12,9 @@ import { useLongPress } from "use-long-press";
 function ChatCard({ chat, router }) {
   const chatCardRef = useRef<HTMLAnchorElement | null>(null);
 
-  const bindHandleDisplayOptions = useLongPress(() => {
+  const bindHandleDisplayOptions = useLongPress((e) => {
+    e.preventDefault()
+    
     const chatCardY = chatCardRef.current?.getBoundingClientRect();
 
     router.push(
@@ -95,7 +97,7 @@ export function ChatsSection({
   if (!data) return;
 
   return (
-    <div className="flex-1 pt-5 flex flex-col gap-y-4">
+    <div className="flex-1 pt-5 flex flex-col gap-y-4 relative">
       <ChatHeader router={router} />
       <SearchBar router={router} />
       <ChatList data={data} router={router} />

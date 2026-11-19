@@ -2,12 +2,15 @@
 
 import { Camera, Delete, LucideIcon, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { queryMessage } from "../hooks-server";
 import { useMessageMutation } from "../query-mutations/message-mutation";
-
+import { useContext } from "react";
+import { AuthContext } from "../utils/helper";
 
 export function MessageOptionsContent({ messageId }) {
+  const { user } = useContext(AuthContext);
+
   const messageMutation = useMessageMutation({ messageId });
   const { data } = queryMessage({ messageId });
 
@@ -15,7 +18,7 @@ export function MessageOptionsContent({ messageId }) {
 
   if (!data) return;
 
-  const isUserMe = !data.senderId ? true : data.senderId === "user-id";
+  const isUserMe = data.senderId === user.id;
 
   const msgBg = {
     true: " bg-pri self-end",
@@ -34,26 +37,31 @@ export function MessageOptionsContent({ messageId }) {
   }
 
   return (
-    <div
-      onClick={() => router.back()}
-      className="absolute bottom-60 left-0 right-0 flex flex-col"
-    >
-      <div className={`${msgAlign[`${isUserMe}`]} flex flex-col gap-y-2`}>
-        <div
-          className={`${msgBg[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs flex-1`}
-        >
-          {data.content}
-        </div>
-
-        <div className="flex-1 bg-gray-700 rounded-lg p-2">
+    <AnimatePresence>
+      <motion.div
+        initial={{ scale: 0.9, y: 20 }}
+        animate={{ scale: 1, y: 0 }}
+        exit={{ scale: 0 }}
+        onClick={() => router.back()}
+        className="absolute bottom-60 left-0 right-0 flex flex-col"
+      >
+        <div className={`${msgAlign[`${isUserMe}`]} flex flex-col gap-y-2`}>
           <div
-            onClick={handleDeleteMessage}
-            className="flex justify-between text-red-500 font-bold"
+            className={`${msgBg[`${isUserMe}`]} relative p-2 rounded-lg max-w-3xs flex-1`}
           >
-            Delete for all <Delete />
+            {data.content}
+          </div>
+
+          <div className="flex-1 bg-gray-700 rounded-lg p-2">
+            <div
+              onClick={handleDeleteMessage}
+              className="flex justify-between text-red-500 font-bold"
+            >
+              Delete for all <Delete />
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </AnimatePresence>
   );
 }

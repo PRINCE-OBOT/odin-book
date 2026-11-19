@@ -45,6 +45,8 @@ function TypeMessageSection({ user, data, setMessage, conversationMutation }) {
   function handleSubmit(e) {
     e.preventDefault();
 
+    if (!value.trim()) return;
+
     const conversationId = data.conversationId;
 
     const message = {
