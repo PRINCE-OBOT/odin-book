@@ -82,6 +82,7 @@ export function HomeContent() {
           { query: queryFollowingPosts, queryKey: queryKeys.following }
         ]}
         emblaRef={emblaRef}
+        pathname="/"
       />
 
       <AnimatePresence>

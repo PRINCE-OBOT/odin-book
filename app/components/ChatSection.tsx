@@ -26,7 +26,10 @@ function ChatHeader({ data }: { data: AuthorProps }) {
       <div className="pr-4" onClick={() => router.back()}>
         <ArrowLeft />
       </div>
-      <ProfileImg profileImgUrl={`${participant.profileImgUrl}`} />
+      <Link href={`/${participant.username}`}>
+        <ProfileImg profileImgUrl={`${participant.profileImgUrl}`} />
+      </Link>
+
       <div>{participant.name}</div>
     </div>
   );

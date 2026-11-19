@@ -194,7 +194,13 @@ function MessageAndFollow({
   );
 }
 
-function ProfileDetailData({ data }: { data: AuthorProps }) {
+function ProfileDetailData({
+  data,
+  isUserMe
+}: {
+  data: AuthorProps;
+  isUserMe: boolean;
+}) {
   const followsYou = data?.followings?.length > 0;
 
   return (
@@ -203,7 +209,7 @@ function ProfileDetailData({ data }: { data: AuthorProps }) {
         <h2 className="font-bold text-2xl">{data?.name}</h2>
         <div className="flex items-center gap-x-2">
           <div className="text-faint">{data?.username}</div>
-          {followsYou && (
+          {!isUserMe && followsYou && (
             <div className="text-sm bg-black-trans text-black px-2 rounded-2xl">
               Follows you
             </div>
@@ -336,7 +342,7 @@ export function ProfilePageContent({ username }: { username: string }) {
         <div>
           <ProfileAndCoverImg data={data} isUserMe={isUserMe} router={router} />
 
-          <ProfileDetailData data={data} />
+          <ProfileDetailData data={data} isUserMe={isUserMe} />
 
           <MessageAndFollow
             data={data}
@@ -370,6 +376,7 @@ export function ProfilePageContent({ username }: { username: string }) {
             { query: queryPostsLikedByMe, queryKey: queryKeys.postsLikedByMe }
           ]}
           emblaRef={emblaRef}
+          pathname={`/${username}`}
         />
       </div>
     </>

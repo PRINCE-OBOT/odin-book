@@ -8,7 +8,7 @@ import { useRepostMutation } from "../query-mutations/repost-mutation";
 import { useEffect, useState } from "react";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 import { Content, PostCardFooter } from "./PostUi";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { socket } from "../lib/socket-io-client";
 import { queryKeys } from "../utils/helper";
 
@@ -130,10 +130,12 @@ function PostList({ category, setIsPending, profileId }: PostListProps) {
   );
 }
 
-function PostListManager({ category, index, activeTab, profileId }) {
+function PostListManager({ category, index, activeTab, profileId, pathname }) {
   const [isPending, setIsPending] = useState(true);
 
-  if (!isPending && activeTab === index) {
+  const path = usePathname();
+
+  if (!isPending && activeTab === index && pathname === path) {
     queryKeys.currentPosts = category.queryKey;
   }
 
@@ -165,6 +167,7 @@ export function PostsCarousel({
   profileId,
   postCategory,
   activeTab,
+  pathname,
   emblaRef
 }: PostsCarouselProps) {
   return (
@@ -179,6 +182,7 @@ export function PostsCarousel({
                   category={category}
                   activeTab={activeTab}
                   index={index}
+                  pathname={pathname}
                 />
               </div>
             ))}
