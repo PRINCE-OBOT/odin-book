@@ -20,8 +20,15 @@ interface DataProps {
   createdAt: Date;
 }
 
-async function messageCreation({ data }: { data: DataProps }) {
+async function messageCreation({
+  data,
+  userId
+}: {
+  data: DataProps;
+  userId: string;
+}) {
   updateTag(`conversation-${data.conversationId}`);
+  updateTag(`conversations-${userId}`);
 
   return await prisma.message.create({ data });
 }
@@ -31,11 +38,11 @@ export async function createMessage(
   data: DataProps
 ): Promise<MessageState> {
   try {
-    // const session = await customAuth("create message");
+    const session = await customAuth("create message");
 
-    // const userId = session.user?.id;
+    const userId = session.user?.id;
 
-    const message = await messageCreation({ data });
+    const message = await messageCreation({ data, userId });
 
     return { success: true, message };
   } catch (error) {

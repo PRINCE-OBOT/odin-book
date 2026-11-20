@@ -54,7 +54,7 @@ export async function createConversation(
 
 async function conversationGets({ userId }: { userId: string }) {
   "use cache";
-  cacheTag(`conversation-${userId}`);
+  cacheTag(`conversations-${userId}`);
 
   return await prisma.conversationParticipant.findMany({
     where: {

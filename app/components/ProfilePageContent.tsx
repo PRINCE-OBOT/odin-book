@@ -35,6 +35,7 @@ import { ServerActionContext } from "./RootContent";
 import { AnimatePresence, motion } from "motion/react";
 import { TOAST_TIMEOUT } from "../auth/login/page";
 import { socket } from "../lib/socket-io-client";
+import Image from "next/image";
 
 const buttonCarouselData = [
   {
@@ -90,21 +91,28 @@ function ProfileAndCoverImg({
     router.push("/edit-profile");
   }
 
+  console.log(data?.coverImgUrl)
+  // console.log(data?.profileImgUrl);
+
   return (
     <div className="relative h-[100px] bg-pri">
-      <img
+      <Image
         src={data?.coverImgUrl}
         alt=""
         className="h-full w-full object-cover"
+        width={100}
+        height={100}
       />
 
       <div className="absolute inset-0 bg-black/20"></div>
 
       <div className="absolute bottom-0 translate-y-[80%] left-3 h-[130px] w-[130px] rounded-full bg-white">
-        <img
+        <Image
           src={data?.profileImgUrl}
           alt=""
           className="h-full w-full object-cover rounded-full"
+          width={100}
+          height={100}
         />
       </div>
 

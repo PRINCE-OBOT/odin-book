@@ -105,7 +105,7 @@ export function EditProfileContent() {
             alt=""
             className="h-full w-full object-cover"
           />
-          <InputUploader name="coverImg" onChange={handleFileChange} />
+          <InputUploader name="coverImgUrl" onChange={handleFileChange} />
 
           {/* Profile picture */}
           <div className="absolute bottom-0 translate-y-[50%] left-3 h-[90px] w-[90px] rounded-full bg-white">
@@ -118,7 +118,7 @@ export function EditProfileContent() {
               alt=""
               className="h-full w-full object-cover rounded-full"
             />
-            <InputUploader name="profileImg" onChange={handleFileChange} />
+            <InputUploader name="profileImgUrl" onChange={handleFileChange} />
           </div>
         </div>
 
