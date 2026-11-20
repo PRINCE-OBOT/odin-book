@@ -1,5 +1,5 @@
 import { CloseBackdrop } from "@/app/components/Ui";
-import  MessageOptionsPage  from "../../../options/[messageId]/page";
+import MessageOptionsPage from "../../../options/[messageId]/page";
 
 export default function MessageOptionsPageModal({
   params

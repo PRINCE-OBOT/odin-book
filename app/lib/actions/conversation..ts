@@ -185,29 +185,43 @@ export async function getConversation(
   }
 }
 
+async function conversationDelete({
+  conversationId,
+  userId
+}: {
+  conversationId: string;
+  userId: string;
+}) {
+  const conversation = await prisma.conversation.findUnique({
+    where: {
+      id: conversationId
+    },
+    include: {
+      participants: true
+    }
+  });
+
+  conversation?.participants.forEach((participant) => {
+    updateTag(`conversations-${participant?.userId}`);
+  });
+
+  await prisma.conversation.delete({
+    where: {
+      id: conversationId
+    }
+  });
+}
+
 export async function deleteConversation(
   _prevState: null,
   conversationId: string
 ) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to delete a conversation.`);
-  }
-
-  const userId = session.user.id as string;
-
   try {
-    const conversation = await prisma.conversation.delete({
-      where: {
-        id: conversationId
-      }
-    });
+    const session = await customAuth("delete conversation");
 
-    updateTag(`conversations-${userId}`);
+    const userId = session.user?.id;
 
-    if (!conversation) {
-      throw new AppError("Failed to delete a conversation");
-    }
+    await conversationDelete({ conversationId, userId });
 
     return { success: true };
   } catch (error) {

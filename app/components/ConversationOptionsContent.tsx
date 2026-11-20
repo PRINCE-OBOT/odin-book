@@ -33,11 +33,11 @@ export function ConversationOptionsContent({ conversationId }) {
         animate={{ scale: 1 }}
         exit={{ scale: 0 }}
         onClick={() => router.back()}
-        className="absolute inset-0 flex flex-col"
+        className="absolute inset-0 flex flex-col bg-white/50"
       >
         <div
           ref={optionsRef}
-          className={`flex-1 bg-black rounded-lg py-3 px-4 left-0 right-0 absolute`}
+          className={`flex-1 bg-black rounded-lg py-3 px-4 left-0 right-0 absolute max-w-60`}
         >
           <div
             onClick={handleDeleteConversation}

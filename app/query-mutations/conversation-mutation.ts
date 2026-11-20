@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
 import { Post } from "../utils/type";
 import { deleteConversation } from "../lib/actions/conversation.";
-import { createMessage } from "../lib/actions/message";
+import { createMessage, MessageProps } from "../lib/actions/message";
 import {
   mutateMessageInChats,
   mutateMessageInConversation
@@ -12,11 +12,17 @@ export function useConversationMutation(conversationId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ message, action }) => {
+    mutationFn: async ({
+      message,
+      action
+    }: {
+      message?: MessageProps;
+      action: string;
+    }) => {
       if (message) {
         const newMessage = { ...message };
 
-        delete newMessage.notSent;
+        delete newMessage?.notSent;
 
         const response = await createMessage(null, newMessage);
 
@@ -52,7 +58,7 @@ export function useConversationMutation(conversationId: string) {
         queryClient,
         conversationId,
         message,
-        messageId: '',
+        messageId: "",
         action
       });
 

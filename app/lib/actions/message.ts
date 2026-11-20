@@ -13,10 +13,11 @@ export type MessageState = {
   message?: { id: string };
 };
 
-interface DataProps {
+export interface MessageProps {
   conversationId: string;
   senderId: string;
   content: string;
+  notSent?: string;
   createdAt: Date;
 }
 
@@ -24,7 +25,7 @@ async function messageCreation({
   data,
   userId
 }: {
-  data: DataProps;
+  data: MessageProps;
   userId: string;
 }) {
   const conversation = await prisma.conversation.findUnique({
@@ -47,7 +48,7 @@ async function messageCreation({
 
 export async function createMessage(
   _prevState: null,
-  data: DataProps
+  data: MessageProps
 ): Promise<MessageState> {
   try {
     const session = await customAuth("create message");
