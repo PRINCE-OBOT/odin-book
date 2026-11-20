@@ -88,9 +88,8 @@ async function conversationGets({ userId }: { userId: string }) {
           },
           messages: {
             orderBy: {
-              createdAt: "desc"
-            },
-            take: 10
+              createdAt: "asc"
+            }
           }
         }
       }

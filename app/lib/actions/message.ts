@@ -27,8 +27,20 @@ async function messageCreation({
   data: DataProps;
   userId: string;
 }) {
+  const conversation = await prisma.conversation.findUnique({
+    where: {
+      id: data.conversationId
+    },
+    include: {
+      participants: true
+    }
+  });
+
+  conversation?.participants.forEach((participant) => {
+    updateTag(`conversations-${participant?.userId}`);
+  });
+
   updateTag(`conversation-${data.conversationId}`);
-  updateTag(`conversations-${userId}`);
 
   return await prisma.message.create({ data });
 }

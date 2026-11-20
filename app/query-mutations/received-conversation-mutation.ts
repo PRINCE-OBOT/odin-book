@@ -1,6 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
 import { Comment, Post } from "../utils/type";
+import {
+  mutateMessageInChats,
+  mutateMessageInConversation
+} from "../utils/mutation-helper";
 
 export function useReceivedConversationMutation(conversationId: string) {
   const queryClient = useQueryClient();
@@ -8,7 +12,7 @@ export function useReceivedConversationMutation(conversationId: string) {
   return useMutation({
     mutationFn: async () => {},
 
-    onMutate: async ({ message }) => {
+    onMutate: async ({ message, action }) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
         queryKey: queryKeys.conversation(conversationId)
@@ -18,26 +22,23 @@ export function useReceivedConversationMutation(conversationId: string) {
         queryKeys.conversation(conversationId)
       );
 
-      // Optimistically update the post detail
-      queryClient.setQueryData(
-        queryKeys.conversation(conversationId),
-        (old) => {
-          if (!old) return old;
-          const conversation = old.conversation;
+      const previousChats = queryClient.getQueryData(queryKeys.chats);
 
-          return {
-            ...old,
-            conversation: {
-              ...conversation,
-              messages: [...conversation.messages, message]
-            }
-          };
-        }
-      );
+      // Optimistically update the post detail
+      mutateMessageInConversation({
+        queryClient,
+        conversationId,
+        message,
+        messageId: "",
+        action
+      });
+
+      mutateMessageInChats({ queryClient, conversationId, message, action });
 
       // This is passed to onError
       return {
-        previousConversation
+        previousConversation,
+        previousChats
       };
     },
 
@@ -49,6 +50,8 @@ export function useReceivedConversationMutation(conversationId: string) {
         queryKeys.conversation(conversationId),
         context.previousConversation
       );
+
+      queryClient.setQueryData(queryKeys.chats, context.previousChats);
     },
 
     // Runs after success OR failure
@@ -56,6 +59,10 @@ export function useReceivedConversationMutation(conversationId: string) {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
         queryKey: queryKeys.conversation(conversationId)
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.chats
       });
     }
   });

@@ -3,6 +3,10 @@ import { queryKeys } from "@/app/utils/helper";
 import { Post } from "../utils/type";
 import { deleteConversation } from "../lib/actions/conversation.";
 import { createMessage } from "../lib/actions/message";
+import {
+  mutateMessageInChats,
+  mutateMessageInConversation
+} from "../utils/mutation-helper";
 
 export function useConversationMutation(conversationId: string) {
   const queryClient = useQueryClient();
@@ -44,46 +48,15 @@ export function useConversationMutation(conversationId: string) {
       const previousChats = queryClient.getQueryData(queryKeys.chats);
 
       // Optimistically update the post detail
-      queryClient.setQueryData(
-        queryKeys.conversation(conversationId),
-        (old) => {
-          if (!old) return old;
-          const conversation = old.conversation;
-
-          return {
-            ...old,
-            conversation: {
-              ...conversation,
-              messages: [...conversation.messages, message]
-            }
-          };
-        }
-      );
-
-      queryClient.setQueryData<Post[]>(queryKeys.chats, (chats) => {
-        if (!chats) return chats;
-
-        if (message) {
-          return chats.map((chat) => {
-            const conversation = chat.conversation;
-
-            if (chat.conversationId === conversationId) {
-              return {
-                ...chat,
-                conversation: {
-                  ...conversation,
-                  messages: [...conversation.messages, message]
-                }
-              };
-            }
-            return chat;
-          });
-        }
-
-        if (action === "delete") {
-          return chats.filter((chat) => chat.conversationId !== conversationId);
-        }
+      mutateMessageInConversation({
+        queryClient,
+        conversationId,
+        message,
+        messageId: '',
+        action
       });
+
+      mutateMessageInChats({ queryClient, conversationId, message, action });
 
       // This is passed to onError
       return {

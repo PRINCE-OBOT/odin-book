@@ -194,17 +194,6 @@ export function useFollowMutation({
 
     // Runs after success OR failure
     onSettled: (_data, _error) => {
-      // InvalidateQueries: Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
-
-      /* 
-      The need for invalidating the below queries arises when we may later use the data
-
-      e.g user-a click on profile of user-b and followed - now user-b profile is updated as followed from profile
-
-      still user-a navigated to the home page, saw user-b and click on his post, and unfollow user-b
-      now if we don't invalidate the profile too when the action from post was perform, clicking on the user-b profile would still carry followed instead following
-      the following would have been gotten from the server via the fact that that profile would be marked as stale so it would be querying for another data for that user instead of still assuming the data is still fresh
-      */
       queryClient.invalidateQueries({
         queryKey: queryKeys.profile(username as string)
       });

@@ -10,8 +10,9 @@ import { socket } from "../lib/socket-io-client";
 import { useConversationMutation } from "../query-mutations/conversation-mutation";
 import { useReceivedConversationMutation } from "../query-mutations/received-conversation-mutation";
 import { useLongPress } from "use-long-press";
-import { AuthContext } from "../utils/helper";
+import { AuthContext, queryKeys } from "../utils/helper";
 import { AnimatePresence, motion } from "motion/react";
+import { useQueryClient } from "@tanstack/react-query";
 
 function getParticipant(data) {
   return data.conversation.participants[0].user;
@@ -130,7 +131,6 @@ function MessageCard({ message, data, user, conversationMutation }) {
     router.push(`/chats/${data.conversationId}/options/${message.id}`);
   });
 
-
   return (
     <AnimatePresence initial={conversationMutation.isPending}>
       <motion.div
@@ -192,6 +192,8 @@ function MessageList({ data, user, conversationMutation }) {
 
 export function ChatSection({ conversationId }: { conversationId: string }) {
   const { user } = useContext(AuthContext);
+
+  const queryClient = useQueryClient();
 
   const conversationMutation = useConversationMutation(conversationId);
   const receivedConversationMutation =

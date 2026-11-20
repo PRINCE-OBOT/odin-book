@@ -1,3 +1,4 @@
+import { queryKeys } from "./helper";
 import { Bookmark, Post } from "./type";
 
 export function mutatedBookmarks({
@@ -109,4 +110,66 @@ export function mutatedPost({
     },
     [actionKey]: [{ id: crypto.randomUUID() }]
   };
+}
+
+export function mutateMessageInConversation({
+  queryClient,
+  conversationId,
+  messageId,
+  message,
+  action
+}) {
+  queryClient.setQueryData(queryKeys.conversation(conversationId), (old) => {
+    if (!old) return old;
+
+    if (message) {
+      const conversation = old.conversation;
+
+      return {
+        ...old,
+        conversation: {
+          ...conversation,
+          messages: [...conversation.messages, message]
+        }
+      };
+    }
+
+    if (action === "delete") {
+      return old.conversation.messages.filter(
+        (message) => message.id === messageId
+      );
+    }
+  });
+}
+
+export function mutateMessageInChats({
+  queryClient,
+  conversationId,
+  message,
+  action
+}) {
+  queryClient.setQueryData(queryKeys.chats, (chats) => {
+    if (!chats) return chats;
+
+    if (message) {
+      return chats.map((chat) => {
+        const conversation = chat.conversation;
+
+        if (chat.conversationId === conversationId) {
+          return {
+            ...chat,
+            conversation: {
+              ...conversation,
+              messages: [...conversation.messages, message]
+            }
+          };
+        }
+        return chat;
+      });
+    }
+
+    if (action === "delete") {
+      return chats.filter((chat) => chat.conversationId !== conversationId);
+    }
+  });
 }
