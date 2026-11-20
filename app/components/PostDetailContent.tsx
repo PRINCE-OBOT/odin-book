@@ -29,9 +29,10 @@ import {
   PostUserDetails
 } from "./PostUi";
 import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
-import { AuthContext, queryKeys } from "../utils/helper";
+import { AuthContext, queryKeys, TimeAgoFormatter } from "../utils/helper";
 import { socket } from "../lib/socket-io-client";
 import { AnimatePresence, motion } from "motion/react";
+import TimeAgo from "react-timeago";
 
 export function PostDetailContent({ postId }: { postId: string }) {
   const { user } = useContext(AuthContext);
@@ -142,14 +143,17 @@ function CommentCard({ post, comment, commentLikeMutation }) {
             className="flex-1 flex flex-col gap-y-2"
           >
             <div className="flex gap-x-2 text-gray-400 max-w-fit ">
-              <div className="flex-1 text-black font-bold overflow-x-hidden text-ellipsis text-nowrap">
+              <div className="flex-[0_0_fit] text-black font-bold">
                 {comment?.author?.name}
               </div>
-              <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
+              <div className="overflow-x-hidden text-ellipsis text-nowrap">
                 {comment?.author?.username}
               </div>
               <Period />
-              <div className="text-nowrap">{"comment.createdAt"}</div>
+              <div className="text-nowrap">
+                {" "}
+                <TimeAgo date={comment.createdAt} formatter={TimeAgoFormatter} />
+              </div>
             </div>
 
             <Content

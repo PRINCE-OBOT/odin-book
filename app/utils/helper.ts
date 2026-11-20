@@ -105,11 +105,5 @@ export function trim(text: string, MAX_TEXT_LEN: number) {
 
 export const AuthContext = createContext<AuthorProps | null>(null);
 
-
-
-export const TimeAgoFormatter = buildFormatter({
-  ...englishStrings,
-  suffixAgo: "",
-  suffixFromNow: ""
-});
-
+export const TimeAgoFormatter = (value: string, unit: string) =>
+  `${value}${unit.slice(0, 1)}`;

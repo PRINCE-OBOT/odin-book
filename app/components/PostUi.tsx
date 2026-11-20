@@ -183,7 +183,7 @@ export function UserDetailsWrap({ children }) {
 export function Names({ data }) {
   return (
     <div className="flex-1 text-sm">
-      <div>{data?.author?.name}</div>
+      <div >{data?.author?.name}</div>
       <div className="text-faint">{data?.author?.username}</div>
     </div>
   );
@@ -192,7 +192,7 @@ export function Names({ data }) {
 export function Content({ text, mediaType, mediaUrl }) {
   return (
     <>
-      <div className="whitespace-pre-wrap text-md">{text}</div>
+      <div className="text-md">{text}</div>
       {mediaType?.startsWith("image/") && (
         <img
           className="max-w-100 h-auto max-h-100 object-contain rounded-lg"
