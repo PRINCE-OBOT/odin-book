@@ -1,5 +1,8 @@
 "use client";
 
+import buildFormatter from "react-timeago/lib/formatters/buildFormatter";
+import englishStrings from "react-timeago/lib/language-strings/en";
+
 import { usePathname } from "next/navigation";
 import { createContext } from "react";
 import { AuthorProps } from "./type";
@@ -101,3 +104,12 @@ export function trim(text: string, MAX_TEXT_LEN: number) {
 }
 
 export const AuthContext = createContext<AuthorProps | null>(null);
+
+
+
+export const TimeAgoFormatter = buildFormatter({
+  ...englishStrings,
+  suffixAgo: "",
+  suffixFromNow: ""
+});
+

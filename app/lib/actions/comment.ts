@@ -76,7 +76,6 @@ async function commentCreation({
   updateTag(`comments-${postId}`);
 
   revalidateTag(`posts-${userId}`, "max");
-  revalidateTag(`post-${postId}`, "max");
 
   if (profileId !== userId) {
     revalidateTag(`posts-liked-by-me-${userId}`, "max");

@@ -83,8 +83,8 @@ export async function getProfile(_prevState: null, username: string) {
 async function profileEdit(formData: FormData, userId: string) {
   const name = formData.get("name") as string;
   const bio = formData.get("bio") as string;
-  const profileImg = formData.get("profileImg");
-  const coverImg = formData.get("coverImg");
+  const profileImg = formData.get("profileImgUrl");
+  const coverImg = formData.get("coverImgUrl");
 
   const profileImgUrl =
     profileImg instanceof File && profileImg.size > 0

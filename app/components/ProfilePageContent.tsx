@@ -91,14 +91,11 @@ function ProfileAndCoverImg({
     router.push("/edit-profile");
   }
 
-  console.log(data?.coverImgUrl)
-  // console.log(data?.profileImgUrl);
-
   return (
-    <div className="relative h-[100px] bg-pri">
+    <div className="relative h-25 bg-pri">
       <Image
-        src={data?.coverImgUrl}
-        alt=""
+        src={data.coverImgUrl!}
+        alt="Profile cover image"
         className="h-full w-full object-cover"
         width={100}
         height={100}
@@ -108,8 +105,8 @@ function ProfileAndCoverImg({
 
       <div className="absolute bottom-0 translate-y-[80%] left-3 h-[130px] w-[130px] rounded-full bg-white">
         <Image
-          src={data?.profileImgUrl}
-          alt=""
+          src={data.profileImgUrl!}
+          alt="Profile image"
           className="h-full w-full object-cover rounded-full"
           width={100}
           height={100}

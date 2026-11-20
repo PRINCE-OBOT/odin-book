@@ -31,6 +31,7 @@ import {
 import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 import { AuthContext, queryKeys } from "../utils/helper";
 import { socket } from "../lib/socket-io-client";
+import { AnimatePresence, motion } from "motion/react";
 
 export function PostDetailContent({ postId }: { postId: string }) {
   const { user } = useContext(AuthContext);
@@ -124,44 +125,51 @@ function CommentCard({ post, comment, commentLikeMutation }) {
   const liked = comment?.likes?.length > 0;
 
   return (
-    <div className="flex flex-1 gap-x-2 py-2">
-      <Link href="/username" className="flex">
-        <ProfileImg profileImgUrl={comment?.author?.profileImgUrl} />
-      </Link>
-
-      <div className="flex-1 flex flex-col gap-y-2">
-        <Link
-          href={`/posts/${post.id}/comments/${comment.id}`}
-          className="flex-1 flex flex-col gap-y-2"
-        >
-          <div className="flex gap-x-2 text-gray-400 max-w-fit ">
-            <div className="flex-1 text-black font-bold overflow-x-hidden text-ellipsis text-nowrap">
-              {comment?.author?.name}
-            </div>
-            <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
-              {comment?.author?.username}
-            </div>
-            <Period />
-            <div className="text-nowrap">{"comment.createdAt"}</div>
-          </div>
-
-          <Content
-            text={comment.content}
-            mediaType={comment.mediaType}
-            mediaUrl={comment.mediaUrl}
-          />
+    <AnimatePresence>
+      <motion.div
+        initial={{ scale: 0.95 }}
+        animate={{ scale: 1 }}
+        exit={{ scale: 0 }}
+        className="flex flex-1 gap-x-2 py-2"
+      >
+        <Link href="/username" className="flex">
+          <ProfileImg profileImgUrl={comment?.author?.profileImgUrl} />
         </Link>
 
-        <div className="flex justify-between lg:max-w-[500px]">
-          <LikeButton
-            handleMutation={commentLikeMutation}
-            iconSize={14}
-            liked={liked}
-            data={comment}
-          />
+        <div className="flex-1 flex flex-col gap-y-2">
+          <Link
+            href={`/posts/${post.id}/comments/${comment.id}`}
+            className="flex-1 flex flex-col gap-y-2"
+          >
+            <div className="flex gap-x-2 text-gray-400 max-w-fit ">
+              <div className="flex-1 text-black font-bold overflow-x-hidden text-ellipsis text-nowrap">
+                {comment?.author?.name}
+              </div>
+              <div className="flex-1 overflow-x-hidden text-ellipsis text-nowrap">
+                {comment?.author?.username}
+              </div>
+              <Period />
+              <div className="text-nowrap">{"comment.createdAt"}</div>
+            </div>
+
+            <Content
+              text={comment.content}
+              mediaType={comment.mediaType}
+              mediaUrl={comment.mediaUrl}
+            />
+          </Link>
+
+          <div className="flex justify-between lg:max-w-[500px]">
+            <LikeButton
+              handleMutation={commentLikeMutation}
+              iconSize={14}
+              liked={liked}
+              data={comment}
+            />
+          </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </AnimatePresence>
   );
 }
 

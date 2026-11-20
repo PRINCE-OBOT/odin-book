@@ -15,6 +15,7 @@ import { queryProfile } from "../hooks-server";
 import { AuthContext, queryKeys } from "../utils/helper";
 import { useQueryClient } from "@tanstack/react-query";
 import { ServerActionContext } from "./RootContent";
+import Image from "next/image";
 
 function EditIcon({ Icon }: { Icon: LucideIcon }) {
   return (
@@ -75,6 +76,8 @@ export function EditProfileContent() {
     router.back();
   }
 
+  if (!data) return;
+
   return (
     <>
       <form
@@ -100,10 +103,12 @@ export function EditProfileContent() {
             <EditIcon Icon={Camera} />
           </div>
 
-          <img
-            src={field.coverImgUrl}
+          <Image
+            src={field.coverImgUrl!}
             alt=""
-            className="h-full w-full object-cover"
+            fill
+            sizes="100vw"
+            className="object-cover"
           />
           <InputUploader name="coverImgUrl" onChange={handleFileChange} />
 
@@ -113,10 +118,12 @@ export function EditProfileContent() {
               <EditIcon Icon={Camera} />
             </div>
 
-            <img
-              src={field.profileImgUrl}
+            <Image
+              src={field.profileImgUrl!}
               alt=""
-              className="h-full w-full object-cover rounded-full"
+              fill
+              sizes="100vw"
+              className="object-cover rounded-full"
             />
             <InputUploader name="profileImgUrl" onChange={handleFileChange} />
           </div>

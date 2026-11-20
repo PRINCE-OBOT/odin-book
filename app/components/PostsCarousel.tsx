@@ -10,7 +10,8 @@ import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 import { Content, PostCardFooter } from "./PostUi";
 import { usePathname, useRouter } from "next/navigation";
 import { socket } from "../lib/socket-io-client";
-import { queryKeys } from "../utils/helper";
+import { queryKeys, TimeAgoFormatter } from "../utils/helper";
+import TimeAgo from "react-timeago";
 
 interface PostCardProps {
   post: Post;
@@ -34,7 +35,9 @@ function PostCardHeader({ post }) {
         {post?.author?.username}
       </div>
       <Period />
-      <div className="text-nowrap">{post.createdAt.getMonth()} Aug</div>
+      <div className="text-nowrap">
+        <TimeAgo date={post.createdAt} formatter={TimeAgoFormatter} />
+      </div>
     </div>
   );
 }
@@ -90,7 +93,7 @@ export function PostCard({ post, profileId }: PostCardProps) {
   }, [postLikeMutation.isSuccess]);
 
   if (!post) return;
-  // if (post.id === "cmw5g4xiy000a25vnx5tozq67") console.log(post);
+
   return (
     <div className="flex flex-1 gap-x-2 p-2">
       <PostCardProfile post={post} router={router} />

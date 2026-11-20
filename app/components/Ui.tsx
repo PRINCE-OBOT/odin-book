@@ -195,7 +195,7 @@ export function ProfileImg({ profileImgUrl }: ProfileImgProps) {
       alt=""
       width={40}
       height={40}
-      className="rounded-full"
+      className="rounded-full min-h-10 max-h-10"
     />
   );
 }

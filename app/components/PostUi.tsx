@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Image from "next/image";
 
 export function LikeButton({ handleMutation, iconSize, liked, data }) {
   const [isLayoutAnimating, setIsLayoutAnimating] = useState(false);
@@ -194,14 +195,15 @@ export function Content({ text, mediaType, mediaUrl }) {
       <div className="whitespace-pre-wrap text-md">{text}</div>
       {mediaType?.startsWith("image/") && (
         <img
-          className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
+          className="max-w-100 h-auto max-h-100 object-contain rounded-lg"
           src={mediaUrl}
+          loading="lazy"
           alt=""
         />
       )}
       {mediaType?.startsWith("video/") && (
         <video
-          className="w-full max-w-100 h-auto lg:max-w-175 object-contain rounded-lg"
+          className="w-full max-w-100 max-h-98 lg:max-w-175 object-contain rounded-lg"
           src={mediaUrl}
           controls
           loop

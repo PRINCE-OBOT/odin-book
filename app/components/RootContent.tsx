@@ -15,10 +15,10 @@ import {
 import { UseEmblaCarouselType } from "embla-carousel-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, useQueryClient } from "@tanstack/react-query";
 import QueryProvider from "./QueryProvider";
 import { AuthorProps, ScrollHistory } from "../utils/type";
-import { AuthContext, local, odinBook } from "../utils/helper";
+import { AuthContext, local, odinBook, queryKeys } from "../utils/helper";
 import { HomeSidebar, useSidebar } from "./useHomeSidebar";
 import { HomeSidebarContent } from "./HomeSidebarContent";
 import { editProfile } from "../lib/actions/profile";
@@ -28,8 +28,6 @@ import { createComment } from "../lib/actions/comment";
 import { TOAST_TIMEOUT } from "../auth/login/page";
 import { useUnseenNotificationCountMutation } from "../query-mutations/unseen-notification-count-mutation";
 import { socket } from "../lib/socket-io-client";
-
-const queryClient = new QueryClient();
 
 export const ServerActionContext = createContext(null);
 
@@ -261,6 +259,8 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
 );
 
 export function RootContent({ user, children }: RootContentProps) {
+  const queryClient = useQueryClient();
+
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
   const { data: unseenNotificationCount } = queryUnseenNotificationCount();
@@ -311,6 +311,16 @@ export function RootContent({ user, children }: RootContentProps) {
         profileId: composeCommentState?.post?.authorId,
         action: "increment"
       });
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.currentPost
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.currentComments
+      });
+
+      console.log(queryKeys.currentPost, queryKeys.currentComments);
     }
   }, [showComposeCommentToast]);
 
