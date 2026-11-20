@@ -74,41 +74,47 @@ export function HomeContent() {
   const { emblaRef, activeTab, show } = homeEmblaContext;
 
   return (
-    <div className="flex flex-col h-dvh bg-background pt-30">
-      <PostsCarousel
-        activeTab={activeTab}
-        postCategory={[
-          { query: queryForYouPosts, queryKey: queryKeys.forYou },
-          { query: queryFollowingPosts, queryKey: queryKeys.following }
-        ]}
-        emblaRef={emblaRef}
-        pathname="/"
-      />
+    <AnimatePresence>
+      <motion.div
+        initial={{ scale: 1.05 }}
+        animate={{ scale: 1 }}
+        className="flex flex-col h-dvh bg-background pt-30"
+      >
+        <PostsCarousel
+          activeTab={activeTab}
+          postCategory={[
+            { query: queryForYouPosts, queryKey: queryKeys.forYou },
+            { query: queryFollowingPosts, queryKey: queryKeys.following }
+          ]}
+          emblaRef={emblaRef}
+          pathname="/"
+        />
 
-      <AnimatePresence>
-        {show && (
-          <Suspense>
-            <ComposePostButton />
-          </Suspense>
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+          {show && (
+            <Suspense>
+              <ComposePostButton />
+            </Suspense>
+          )}
+        </AnimatePresence>
 
-      <AnimatePresence initial={false}>
-        {composePostPending && (
-          <Toast
-            id="compose-post-pending"
-            message="Posting..."
-            color="neutral"
-          />
-        )}
-        {showToast && (
-          <Toast
-            id="compose-post"
-            message={composePostState?.success ? "Posted" : "Failed to post"}
-            color={composePostState?.success ? "success" : "error"}
-          />
-        )}
-      </AnimatePresence>
-    </div>
+        <AnimatePresence initial={false}>
+          {composePostPending && (
+            <Toast
+              id="compose-post-pending"
+              message="Posting..."
+              color="neutral"
+            />
+          )}
+          {showToast && (
+            <Toast
+              id="compose-post"
+              message={composePostState?.success ? "Posted" : "Failed to post"}
+              color={composePostState?.success ? "success" : "error"}
+            />
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </AnimatePresence>
   );
 }

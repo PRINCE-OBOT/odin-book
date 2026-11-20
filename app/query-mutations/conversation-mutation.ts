@@ -33,7 +33,6 @@ export function useConversationMutation(conversationId: string) {
     },
 
     onMutate: async ({ message, action }) => {
-      // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
         queryKey: queryKeys.conversation(conversationId)
       });

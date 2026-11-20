@@ -32,7 +32,7 @@ import { AuthContext, queryKeys } from "../utils/helper";
 import { createConversation } from "../lib/actions/conversation.";
 import { useQueryClient } from "@tanstack/react-query";
 import { ServerActionContext } from "./RootContent";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { TOAST_TIMEOUT } from "../auth/login/page";
 import { socket } from "../lib/socket-io-client";
 
@@ -338,47 +338,61 @@ export function ProfilePageContent({ username }: { username: string }) {
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col gap-y-3">
-        <ProfileHeader data={data} router={router} />
-        <div>
-          <ProfileAndCoverImg data={data} isUserMe={isUserMe} router={router} />
-
-          <ProfileDetailData data={data} isUserMe={isUserMe} />
-
-          <MessageAndFollow
-            data={data}
-            isUserMe={isUserMe}
-            handleMutation={followMutation}
-            router={router}
-          />
-        </div>
-
-        <div className="flex gap-x-8 overflow-x-auto scrollbar-hide">
-          {buttonCarouselData.map(({ text, Icon }, index) => (
-            <ButtonCarousel
-              text={text}
-              tab={index}
-              Icon={Icon}
-              activeTab={activeTab}
-              emblaApi={emblaApi}
-              key={index}
+      <AnimatePresence>
+        <motion.div
+          initial={{ scale: 0.95 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0 }}
+          className="flex flex-col gap-y-3"
+        >
+          <ProfileHeader data={data} router={router} />
+          <div>
+            <ProfileAndCoverImg
+              data={data}
+              isUserMe={isUserMe}
+              router={router}
             />
-          ))}
-        </div>
 
-        <PostsCarousel
-          profileId={data.id}
-          activeTab={activeTab}
-          postCategory={[
-            { query: queryPosts, queryKey: queryKeys.myPosts },
-            { query: queryPostsRepliedByMe, queryKey: queryKeys.repliedByMe },
-            { query: queryPostsRepostedByMe, queryKey: queryKeys.repostedByMe },
-            { query: queryPostsLikedByMe, queryKey: queryKeys.postsLikedByMe }
-          ]}
-          emblaRef={emblaRef}
-          pathname={`/${username}`}
-        />
-      </div>
+            <ProfileDetailData data={data} isUserMe={isUserMe} />
+
+            <MessageAndFollow
+              data={data}
+              isUserMe={isUserMe}
+              handleMutation={followMutation}
+              router={router}
+            />
+          </div>
+
+          <div className="flex gap-x-8 overflow-x-auto scrollbar-hide">
+            {buttonCarouselData.map(({ text, Icon }, index) => (
+              <ButtonCarousel
+                text={text}
+                tab={index}
+                Icon={Icon}
+                activeTab={activeTab}
+                emblaApi={emblaApi}
+                key={index}
+              />
+            ))}
+          </div>
+
+          <PostsCarousel
+            profileId={data.id}
+            activeTab={activeTab}
+            postCategory={[
+              { query: queryPosts, queryKey: queryKeys.myPosts },
+              { query: queryPostsRepliedByMe, queryKey: queryKeys.repliedByMe },
+              {
+                query: queryPostsRepostedByMe,
+                queryKey: queryKeys.repostedByMe
+              },
+              { query: queryPostsLikedByMe, queryKey: queryKeys.postsLikedByMe }
+            ]}
+            emblaRef={emblaRef}
+            pathname={`/${username}`}
+          />
+        </motion.div>
+      </AnimatePresence>
     </>
   );
 }

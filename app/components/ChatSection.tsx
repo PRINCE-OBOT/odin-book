@@ -116,7 +116,7 @@ function ParticipantDetails({ data }) {
   );
 }
 
-function MessageCard({ message, data, user }) {
+function MessageCard({ message, data, user, conversationMutation }) {
   const router = useRouter();
 
   const isUserMe = message.senderId === user.id;
@@ -130,8 +130,9 @@ function MessageCard({ message, data, user }) {
     router.push(`/chats/${data.conversationId}/options/${message.id}`);
   });
 
+
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={conversationMutation.isPending}>
       <motion.div
         initial={{ scale: 0.5 }}
         animate={{ scale: 1 }}
@@ -156,7 +157,7 @@ function MessageCard({ message, data, user }) {
   );
 }
 
-function MessageList({ data, user }) {
+function MessageList({ data, user, conversationMutation }) {
   const messageListRef = useRef<HTMLDivElement | null>(null);
 
   const messages = data.conversation.messages;
@@ -181,6 +182,7 @@ function MessageList({ data, user }) {
             data={data}
             key={message.id}
             user={user}
+            conversationMutation={conversationMutation}
           />
         ))}
       </div>
@@ -233,7 +235,11 @@ export function ChatSection({ conversationId }: { conversationId: string }) {
   return (
     <div className="flex-1 flex flex-col relative max-lg:absolute max-lg:inset-0 bg-white">
       <ChatHeader data={data} />
-      <MessageList data={data} user={user} />
+      <MessageList
+        data={data}
+        user={user}
+        conversationMutation={conversationMutation}
+      />
       <TypeMessageSection
         data={data}
         conversationMutation={conversationMutation}
