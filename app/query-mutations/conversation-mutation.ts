@@ -2,13 +2,20 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
 import { Post } from "../utils/type";
 import { deleteConversation } from "../lib/actions/conversation.";
-import { createMessage, MessageProps } from "../lib/actions/message";
+import {
+  createMessage,
+  deleteMessage,
+  MessageProps
+} from "../lib/actions/message";
 import {
   mutateMessageInChats,
   mutateMessageInConversation
 } from "../utils/mutation-helper";
 
-export function useConversationMutation(conversationId: string) {
+export function useConversationMutation(
+  conversationId?: string,
+  messageId?: string
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -32,8 +39,17 @@ export function useConversationMutation(conversationId: string) {
         return response;
       }
 
-      if (action === "delete") {
+      if (action === "delete" && conversationId) {
         const response = await deleteConversation(null, conversationId);
+
+        if (!response.success) {
+          throw new Error(response.error?.message, response.error);
+        }
+        return response;
+      }
+
+      if (action === "delete" && messageId) {
+        const response = await deleteMessage(null, messageId);
 
         if (!response.success) {
           throw new Error(response.error?.message, response.error);
@@ -44,11 +60,11 @@ export function useConversationMutation(conversationId: string) {
 
     onMutate: async ({ message, action }) => {
       await queryClient.cancelQueries({
-        queryKey: queryKeys.conversation(conversationId)
+        queryKey: queryKeys.currentConversation
       });
 
       const previousConversation = queryClient.getQueryData<Post[]>(
-        queryKeys.conversation(conversationId)
+        queryKeys.currentConversation
       );
 
       const previousChats = queryClient.getQueryData(queryKeys.chats);
@@ -56,9 +72,8 @@ export function useConversationMutation(conversationId: string) {
       // Optimistically update the post detail
       mutateMessageInConversation({
         queryClient,
-        conversationId,
         message,
-        messageId: "",
+        messageId,
         action
       });
 
@@ -76,7 +91,7 @@ export function useConversationMutation(conversationId: string) {
       if (!context) return;
       // Roll back detail
       queryClient.setQueryData(
-        queryKeys.conversation(conversationId),
+        queryKeys.currentConversation,
         context.previousConversation
       );
 
@@ -87,7 +102,7 @@ export function useConversationMutation(conversationId: string) {
     onSettled: () => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
-        queryKey: queryKeys.conversation(conversationId)
+        queryKey: queryKeys.currentConversation
       });
 
       queryClient.invalidateQueries({

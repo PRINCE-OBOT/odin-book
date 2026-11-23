@@ -353,9 +353,8 @@ export function queryConversation({
   conversationId: string;
 }) {
   const queryClient = useQueryClient();
-
   return useQuery({
-    queryKey: queryKeys.conversation(conversationId),
+    queryKey: ["conversation", conversationId],
 
     queryFn: async () => {
       const response = await getConversation(null, conversationId);
@@ -363,8 +362,6 @@ export function queryConversation({
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
-
-      queryKeys.currentConversation.set(conversationId);
 
       return response.conversation;
     },
@@ -394,7 +391,7 @@ export function queryMessage({ messageId }: { messageId: string }) {
 
     placeholderData: () => {
       const conversationObj = queryClient.getQueryData(
-        queryKeys.currentConversation.get()
+        queryKeys.currentConversation
       );
 
       return conversationObj?.conversation?.messages?.find(

@@ -7,11 +7,12 @@ import { queryMessage } from "../hooks-server";
 import { useMessageMutation } from "../query-mutations/message-mutation";
 import { useContext } from "react";
 import { AuthContext } from "../utils/helper";
+import { useConversationMutation } from "../query-mutations/conversation-mutation";
 
 export function MessageOptionsContent({ messageId }) {
   const { user } = useContext(AuthContext);
 
-  const messageMutation = useMessageMutation({ messageId });
+  const messageMutation = useConversationMutation("", messageId);
   const { data } = queryMessage({ messageId });
 
   const router = useRouter();
@@ -31,7 +32,6 @@ export function MessageOptionsContent({ messageId }) {
   };
 
   function handleDeleteMessage(e) {
-    e.stopPropagation();
     messageMutation.mutate({ action: "delete" });
     router.back();
   }
@@ -39,10 +39,9 @@ export function MessageOptionsContent({ messageId }) {
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ scale: 0.9, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0 }}
-        onClick={() => router.back()}
+        initial={{ y: 40 }}
+        animate={{ y: 0 }}
+        exit={{ y: 40 }}
         className="absolute bottom-60 left-0 right-0 flex flex-col"
       >
         <div className={`${msgAlign[`${isUserMe}`]} flex flex-col gap-y-2`}>
@@ -55,7 +54,7 @@ export function MessageOptionsContent({ messageId }) {
           <div className="max-w-fit bg-gray-700 rounded-lg py-2 px-3">
             <div
               onClick={handleDeleteMessage}
-              className="grid grid-cols-[max-content_20px] gap-x-4 text-red-500 text-sm font-bold"
+              className="grid grid-cols-[max-content_20px] gap-x-4 text-red-500 text-sm font-bold cursor-pointer"
             >
               <div>Delete for all</div> <Delete />
             </div>

@@ -131,24 +131,17 @@ export async function getMessage(_prevState: null, messageId: string) {
   }
 }
 
-export async function deleteMessage(_prevState: null, messageId: string) {
-  const session = await auth();
-  if (!session?.user) {
-    throw new AppError(`${LOGGED_IN_MSG} to delete message.`);
-  }
-
-  try {
-    const message = await prisma.message.delete({
-      where: {
-        id: messageId
-      }
-    });
-
-    if (!message) {
-      throw new AppError("Failed to delete message");
+async function messageDeletion({ messageId }: { messageId: string }) {
+  await prisma.message.delete({
+    where: {
+      id: messageId
     }
+  });
+}
 
-    updateTag(`message-${messageId}`);
+export async function deleteMessage(_prevState: null, messageId: string) {
+  try {
+    await messageDeletion({ messageId });
 
     return { success: true };
   } catch (error) {
@@ -159,11 +152,3 @@ export async function deleteMessage(_prevState: null, messageId: string) {
     throw new Error("Something went wrong");
   }
 }
-
-/* 
->> Add later
-1. Check the list in the ui the both users are just communicating for the first time,
-   if so, create a conversation, use the conversation id derived, to create a message
-
-   check if the link contain conversation id, if not create one and push to it
-*/

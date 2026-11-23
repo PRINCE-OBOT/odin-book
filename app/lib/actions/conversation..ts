@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "../prisma";
-import { cacheTag, updateTag } from "next/cache";
+import { cacheTag, unstable_noStore, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
@@ -121,8 +121,7 @@ async function conversationGet({
   conversationId: string;
   userId: string;
 }) {
-  "use cache";
-  cacheTag(`conversation-${conversationId}`);
+  unstable_noStore();
 
   return await prisma.conversationParticipant.findFirst({
     where: {

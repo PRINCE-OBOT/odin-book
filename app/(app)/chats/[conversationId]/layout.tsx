@@ -8,7 +8,7 @@ export default function ConversationLayout({
   messageOptions: React.ReactNode
 }) {
   return (
-    <div className="flex-1 flex relative max-lg:absolute inset-0 bg-black">
+    <div className="flex-1 flex relative max-lg:absolute inset-0 bg-white">
       {children}
       {messageOptions}
     </div>

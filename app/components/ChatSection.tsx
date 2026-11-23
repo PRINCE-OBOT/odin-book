@@ -13,6 +13,7 @@ import { useLongPress } from "use-long-press";
 import { AuthContext, queryKeys } from "../utils/helper";
 import { AnimatePresence, motion } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
 
 function getParticipant(data) {
   return data.conversation.participants[0].user;
@@ -99,10 +100,9 @@ function ParticipantDetails({ data }) {
   return (
     <div className="flex-1 max-h-[50dvh] flex justify-center min-h-0">
       <div className="self-end flex flex-col items-center">
-        {/* <div className="text-faint">
-          Joined {`${participant.createdAt}`.slice(-5)}
-        </div> */}
-        <div className="text-faint">Joined 20 July 2026</div>
+        <div className="text-faint">
+          Joined {format(`${participant.createdAt}`, "d MMMM yyyy")}
+        </div>
         <div className="text-faint mb-4">
           {participant._count.followers} Followers
         </div>
@@ -136,9 +136,11 @@ function MessageCard({ message, data, user, conversationMutation }) {
       <motion.div
         initial={{ scale: 0.5 }}
         animate={{ scale: 1 }}
-        className="flex flex-col origin-bottom-right"
+        className="flex flex-col origin-bottom-right cursor-pointer"
       >
-        <div className="self-center">{`${message.createdAt}`}</div>
+        <div className="self-center">
+          {format(`${message.createdAt}`, "EEEE h:mm a")}
+        </div>
 
         <div
           {...handleDisplayOptions()}
@@ -193,8 +195,6 @@ function MessageList({ data, user, conversationMutation }) {
 export function ChatSection({ conversationId }: { conversationId: string }) {
   const { user } = useContext(AuthContext);
 
-  const queryClient = useQueryClient();
-
   const conversationMutation = useConversationMutation(conversationId);
   const receivedConversationMutation =
     useReceivedConversationMutation(conversationId);
@@ -233,6 +233,8 @@ export function ChatSection({ conversationId }: { conversationId: string }) {
   }, [data]);
 
   if (!data) return;
+
+  queryKeys.currentConversation = ["conversation", conversationId];
 
   return (
     <div className="flex-1 flex flex-col relative max-lg:absolute max-lg:inset-0 bg-white">

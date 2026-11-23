@@ -114,17 +114,17 @@ export function mutatedPost({
 
 export function mutateMessageInConversation({
   queryClient,
-  conversationId,
   messageId,
   message,
   action
 }) {
-  queryClient.setQueryData(queryKeys.conversation(conversationId), (old) => {
+  queryClient.setQueryData(queryKeys.currentConversation, (old) => {
+    console.log("fuck old", old, messageId);
     if (!old) return old;
 
-    if (message) {
-      const conversation = old.conversation;
+    const conversation = old.conversation;
 
+    if (message) {
       return {
         ...old,
         conversation: {
@@ -134,10 +134,21 @@ export function mutateMessageInConversation({
       };
     }
 
-    if (action === "delete") {
-      return old.conversation.messages.filter(
-        (message) => message.id === messageId
-      );
+    if (action === "delete" && messageId) {
+      const messages = conversation.messages.filter((message) => {
+        if (message.id === messageId) {
+          console.log(message);
+        }
+        return message.id !== messageId;
+      });
+
+      return {
+        ...old,
+        conversation: {
+          ...conversation,
+          messages
+        }
+      };
     }
   });
 }
