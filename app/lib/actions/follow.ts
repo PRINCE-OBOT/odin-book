@@ -43,8 +43,7 @@ async function followCreation(followerId: string, userId: string) {
 
   updateTag(`profile-${userId}`);
   updateTag(`followings-${userId}`);
-
-  updateTag(`profile-${followerId}`);
+  updateTag(`notifications-${followerId}`);
 }
 
 export async function createFollow(

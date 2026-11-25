@@ -74,7 +74,8 @@ async function commentCreation({
   updateTag(`posts-reposted-by-me-${profileId}`);
   updateTag(`posts-replied-by-me-${profileId}`);
   updateTag(`comments-${postId}`);
-
+  updateTag(`posts`);
+  updateTag(`notifications-${post.authorId}`);
   revalidateTag(`posts-${userId}`, "max");
 
   if (profileId !== userId) {

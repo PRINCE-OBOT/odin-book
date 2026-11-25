@@ -269,7 +269,7 @@ export async function deletePost(_prevState: null, postId: string) {
 
 async function forYouPosts(userId: string) {
   "use cache";
-  cacheTag(`posts-${userId}`);
+  cacheTag(`posts`);
 
   return await prisma.post.findMany({
     orderBy: {
@@ -281,7 +281,7 @@ async function forYouPosts(userId: string) {
 
 async function followingPosts(userId: string) {
   "use cache";
-  cacheTag(`posts-${userId}`);
+  cacheTag(`posts`);
 
   return await prisma.post.findMany({
     where: {
@@ -338,6 +338,7 @@ async function postCreation(formData: FormData, userId: string) {
   });
 
   updateTag(`posts-${userId}`);
+  updateTag(`posts`);
 }
 
 async function singlePost(postId: string, userId: string) {

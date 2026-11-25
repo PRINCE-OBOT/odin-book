@@ -319,8 +319,6 @@ export function RootContent({ user, children }: RootContentProps) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentComments
       });
-
-      console.log(queryKeys.currentPost, queryKeys.currentComments);
     }
   }, [showComposeCommentToast]);
 

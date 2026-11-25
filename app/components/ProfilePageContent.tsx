@@ -92,7 +92,7 @@ function ProfileAndCoverImg({
   }
 
   return (
-    <div className="relative h-25 bg-pri">
+    <div className="relative h-25 ">
       <Image
         src={data.coverImgUrl!}
         alt="Profile cover image"
@@ -172,11 +172,13 @@ function MessageAndFollow({
     }
   }
 
-  if (conversationState?.success) {
-    const conversationId = conversationState.conversation?.id;
+  useEffect(() => {
+    if (conversationState?.success) {
+      const conversationId = conversationState.conversation?.id;
 
-    router.push(`/chats/${conversationId}`);
-  }
+      router.push(`/chats/${conversationId}`);
+    }
+  }, [conversationState?.success]);
 
   return (
     <>

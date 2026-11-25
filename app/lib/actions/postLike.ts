@@ -59,8 +59,10 @@ async function postLikeCreation({
   }
 
   updateTag(`posts-${userId}`);
+  updateTag(`posts`);
   updateTag(`post-${postId}`);
   updateTag(`bookmarks-${userId}`);
+  updateTag(`notifications-${post.authorId}`);
 
   updateTag(`posts-liked-by-me-${profileId}`);
   updateTag(`posts-reposted-by-me-${profileId}`);
@@ -151,6 +153,7 @@ async function postLikeUndo({
   await prisma.postLike.deleteMany({ where });
 
   updateTag(`posts-${userId}`);
+  updateTag(`posts`);
   updateTag(`bookmarks-${userId}`);
 
   updateTag(`posts-liked-by-me-${profileId}`);

@@ -36,7 +36,7 @@ async function bookmarkCreation(postId: string, userId: string) {
   });
 
   updateTag(`bookmarks-${userId}`);
-
+  updateTag(`posts`);
   updateTag(`posts-${userId}`);
 }
 
@@ -236,6 +236,7 @@ async function bookmarkUndo(postId: string, userId: string) {
 
   updateTag(`bookmarks-${userId}`);
   updateTag(`posts-${userId}`);
+  updateTag(`posts`);
 }
 
 export async function undoBookmark(

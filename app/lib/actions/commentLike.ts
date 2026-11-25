@@ -58,6 +58,7 @@ async function commentLikeCreation({
   }
 
   updateTag(`comments-${postId}`);
+  updateTag(`notifications-${to_id}`);
 }
 
 export async function createCommentLike(

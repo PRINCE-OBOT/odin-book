@@ -46,6 +46,7 @@ async function repostCreation({
   updateTag(`reposts-${userId}`);
   updateTag(`repost-${postId}`);
   updateTag(`posts-${userId}`);
+  updateTag(`posts`);
   updateTag(`bookmarks-${userId}`);
 
   updateTag(`posts-liked-by-me-${profileId}`);
@@ -171,6 +172,7 @@ async function repostUndo({
   updateTag(`reposts-${userId}`);
   updateTag(`repost-${postId}`);
   updateTag(`posts-${userId}`);
+  updateTag(`posts`);
   updateTag(`bookmarks-${userId}`);
 
   updateTag(`posts-liked-by-me-${profileId}`);

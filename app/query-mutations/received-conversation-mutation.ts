@@ -15,11 +15,11 @@ export function useReceivedConversationMutation(conversationId: string) {
     onMutate: async ({ message, action }) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
-        queryKey: queryKeys.conversation(conversationId)
+        queryKey: queryKeys.currentConversation
       });
 
       const previousConversation = queryClient.getQueryData<Post[]>(
-        queryKeys.conversation(conversationId)
+        queryKeys.currentConversation
       );
 
       const previousChats = queryClient.getQueryData(queryKeys.chats);
@@ -47,7 +47,7 @@ export function useReceivedConversationMutation(conversationId: string) {
       if (!context) return;
       // Roll back detail
       queryClient.setQueryData(
-        queryKeys.conversation(conversationId),
+        queryKeys.currentConversation,
         context.previousConversation
       );
 
@@ -58,7 +58,7 @@ export function useReceivedConversationMutation(conversationId: string) {
     onSettled: () => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
-        queryKey: queryKeys.conversation(conversationId)
+        queryKey: queryKeys.currentConversation
       });
 
       queryClient.invalidateQueries({

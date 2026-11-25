@@ -110,7 +110,7 @@ export function HomeContent() {
             <Toast
               id="compose-post"
               message={composePostState?.success ? "Posted" : "Failed to post"}
-              color={composePostState?.success ? "success" : "error"}
+              color={composePostState?.success ? "neutral" : "error"}
             />
           )}
         </AnimatePresence>

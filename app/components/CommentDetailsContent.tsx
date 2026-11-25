@@ -80,7 +80,7 @@ function CommentDetail({ comment, commentLikeMutation }) {
   );
 }
 
-function PostUserDetails({ data, handleMutation }) {
+function PostUserDetails({isUserMe, data, handleMutation }) {
   const followQueryKeys = { postsQueryKey: queryKeys.previousPosts };
 
   return (
@@ -88,9 +88,7 @@ function PostUserDetails({ data, handleMutation }) {
       <Names data={data} />
 
       <FollowButton
-        // Add condition to check if user is me before showing the follow button
-        // check if the postId is equal to the user id
-        isUserMe={false}
+        isUserMe={isUserMe}
         data={data}
         handleMutation={handleMutation}
         queryKeys={followQueryKeys}
@@ -104,6 +102,7 @@ function VerticalLine() {
 }
 
 function PostDetailContent({
+  isUserMe,
   data,
   isPending,
   postLikeMutation,
@@ -127,7 +126,11 @@ function PostDetailContent({
               </div>
 
               <div className="flex flex-col flex-1">
-                <PostUserDetails data={data} handleMutation={followMutation} />
+                <PostUserDetails
+                  isUserMe={isUserMe}
+                  data={data}
+                  handleMutation={followMutation}
+                />
 
                 <Content text={data.caption} imgUrl={data.mediaUrl} />
 
@@ -169,6 +172,8 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
   const followMutation = useFollowMutation({});
   const commentLikeMutation = useCommentLikeMutation({ postId });
 
+  const isUserMe = post?.author?.username === user?.username;
+
   if (!data) return;
   queryKeys.currentPost = [postId];
 
@@ -178,6 +183,7 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
     <div ref={emblaRef} className="embla__viewport-comment_details ">
       <div className="embla__container-comment_details ">
         <PostDetailContent
+          isUserMe={isUserMe}
           key="post-detail-content"
           data={post}
           isPending={!post}

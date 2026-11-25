@@ -58,7 +58,12 @@ async function conversationGets({ userId }: { userId: string }) {
 
   return await prisma.conversationParticipant.findMany({
     where: {
-      userId
+      userId,
+      conversation: {
+        messages: {
+          some: {}
+        }
+      }
     },
     include: {
       conversation: {

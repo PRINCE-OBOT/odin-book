@@ -188,7 +188,7 @@ export function NotificationCardLink({ children, href }) {
   return (
     <div
       onClick={() => router.push(href)}
-      className="flex gap-x-2 p-4 border-white-trans border"
+      className="flex gap-x-2 p-4 border-white-trans border cursor-pointer"
     >
       {children}
     </div>

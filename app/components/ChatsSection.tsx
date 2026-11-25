@@ -44,7 +44,7 @@ function ChatCard({ chat, router }) {
       </div>
       <div className="text-faint">
         {" "}
-        <TimeAgo date={message.createdAt} formatter={TimeAgoFormatter} />
+        <TimeAgo date={message?.createdAt} formatter={TimeAgoFormatter} />
       </div>
     </Link>
   );

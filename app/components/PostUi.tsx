@@ -161,8 +161,6 @@ export function PostUserDetails({ data, handleMutation, queryKeys, isUserMe }) {
       <Names data={data} />
 
       <FollowButton
-        // Add condition to check if user is me before showing the follow button
-        // check if the postId is equal to the user id
         isUserMe={isUserMe}
         data={data}
         queryKeys={queryKeys}
