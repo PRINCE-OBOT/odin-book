@@ -187,41 +187,49 @@ export async function getPostsRepliedByMe(_prevState: null, profileId: string) {
   }
 }
 
-export async function getForYouPosts(_prevState: null) {
+export async function getForYouPosts(
+  _prevState: null,
+  { postCursor }: { postCursor: string }
+) {
   try {
     const session = await customAuth("get for you posts");
 
     const userId = session.user?.id;
 
-    const posts = await forYouPosts(userId!);
+    const postsObj = await forYouPosts({ userId: userId!, postCursor });
 
-    return { success: true, posts };
+    return { success: true, postsObj };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
     }
-
+    console.log(error)
     throw new Error(
       `Something went wrong while getting for you posts ${error}`
     );
   }
 }
 
-export async function getFollowingPosts(_prevState: null) {
+export async function getFollowingPosts(
+  _prevState: null,
+  { postCursor }: { postCursor: string }
+) {
   try {
     const session = await customAuth("get following posts");
 
     const userId = session.user?.id;
 
-    const posts = await followingPosts(userId!);
+    const postsObj = await followingPosts({ userId: userId!, postCursor });
 
-    return { success: true, posts };
+    return { success: true, postsObj };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong while getting following posts");
+    throw new Error(
+      `Something went wrong while getting following posts ${error}`
+    );
   }
 }
 
@@ -267,23 +275,45 @@ export async function deletePost(_prevState: null, postId: string) {
   }
 }
 
-async function forYouPosts(userId: string) {
-  "use cache";
-  cacheTag(`posts`);
+async function forYouPosts({
+  userId,
+  postCursor
+}: {
+  userId: string;
+  postCursor: string;
+}) {
+  unstable_noStore();
 
-  return await prisma.post.findMany({
+  const TAKE = 6;
+
+  const posts = await prisma.post.findMany({
     orderBy: {
       createdAt: "desc"
     },
+    take: TAKE + 1,
+    ...(postCursor ? { cursor: { id: postCursor }, skip: 1 } : {}),
     include: getPostInclude({ userId })
   });
+
+  const hasMore = posts.length > TAKE;
+  const data = hasMore ? posts.slice(0, -1) : posts;
+
+  return { posts: data, nextCursor: data[data.length - 1]?.id ?? null };
 }
 
-async function followingPosts(userId: string) {
-  "use cache";
-  cacheTag(`posts`);
+async function followingPosts({
+  userId,
+  postCursor
+}: {
+  userId: string;
+  postCursor: string;
+}) {
+  unstable_noStore();
 
-  return await prisma.post.findMany({
+  const TAKE = 6;
+  
+
+  const posts = await prisma.post.findMany({
     where: {
       author: {
         followers: {
@@ -296,8 +326,15 @@ async function followingPosts(userId: string) {
     orderBy: {
       createdAt: "desc"
     },
+    take: TAKE + 1,
+    ...(postCursor ? { cursor: { id: postCursor }, skip: 1 } : {}),
     include: getPostInclude({ userId })
   });
+
+  const hasMore = posts.length > TAKE;
+  const data = hasMore ? posts.slice(0, -1) : posts;
+
+  return { posts: data, nextCursor: data[data.length - 1]?.id ?? null };
 }
 
 async function myPosts(userId: string) {

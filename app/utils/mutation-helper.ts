@@ -1,3 +1,4 @@
+import { QueryClient } from "@tanstack/react-query";
 import { queryKeys } from "./helper";
 import { Bookmark, Post } from "./type";
 
@@ -47,40 +48,43 @@ export function mutatedBookmarks({
 }
 
 export function mutatedPosts({
-  posts,
+  postsObj,
   actionDone,
   actionKey,
   postId
 }: {
-  posts: Post[];
+  postsObj: { posts: Post[] };
   actionDone: boolean;
   actionKey: "likes" | "reposts" | "bookmarks";
   postId: string;
 }) {
-  return posts.map((post) => {
-    if (post.id === postId) {
-      if (actionDone) {
-        return {
-          ...post,
-          _count: {
-            ...post._count,
-            [actionKey]: post?._count?.[actionKey]! - 1
-          },
-          [actionKey]: []
-        };
-      } else {
-        return {
-          ...post,
-          _count: {
-            ...post._count,
-            [actionKey]: post?._count?.[actionKey]! + 1
-          },
-          [actionKey]: [{ id: crypto.randomUUID() }]
-        };
+  return {
+    ...postsObj,
+    posts: postsObj.posts.map((post) => {
+      if (post.id === postId) {
+        if (actionDone) {
+          return {
+            ...post,
+            _count: {
+              ...post._count,
+              [actionKey]: post?._count?.[actionKey]! - 1
+            },
+            [actionKey]: []
+          };
+        } else {
+          return {
+            ...post,
+            _count: {
+              ...post._count,
+              [actionKey]: post?._count?.[actionKey]! + 1
+            },
+            [actionKey]: [{ id: crypto.randomUUID() }]
+          };
+        }
       }
-    }
-    return post;
-  });
+      return post;
+    })
+  };
 }
 
 export function mutatedPost({
@@ -182,5 +186,63 @@ export function mutateMessageInChats({
     if (action === "delete") {
       return chats.filter((chat) => chat.conversationId !== conversationId);
     }
+  });
+}
+
+export const postKeyObjs = [
+  { key: queryKeys.forYou, name: "previousForYouPosts" },
+  { key: queryKeys.following, name: "previousFollowingPosts" }
+];
+
+export function getPreviousPosts({
+  queryClient
+}: {
+  queryClient: QueryClient;
+}) {
+  return postKeyObjs.map(({ key, name }) => ({
+    [name]: queryClient.getQueryData<Post[]>(key)
+  }));
+}
+
+export function setPreviousPosts({
+  queryClient,
+  context
+}: {
+  queryClient: QueryClient;
+}) {
+  postKeyObjs.forEach(({ key, name }) => {
+    queryClient.setQueryData(key, context[name]);
+  });
+}
+
+export async function cancelPostQueries({
+  queryClient
+}: {
+  queryClient: QueryClient;
+}) {
+  return Promise.all(
+    postKeyObjs.map(({ key }) => queryClient.cancelQueries({ queryKey: key }))
+  );
+}
+
+export function setCurrentPosts({
+  queryClient,
+  postId,
+  actionKey,
+  actionDone
+}: {
+  queryClient: QueryClient;
+}) {
+  postKeyObjs.forEach(({ key }) => {
+    queryClient.setQueryData<Post[]>(key, (postsObj) => {
+      if (!postsObj) return postsObj;
+
+      return mutatedPosts({
+        postsObj,
+        postId,
+        actionKey,
+        actionDone
+      });
+    });
   });
 }

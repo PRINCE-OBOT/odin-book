@@ -5,13 +5,14 @@ import type { Post, PostsCarouselProps } from "../utils/type";
 import Link from "next/link";
 import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 import { Content, PostCardFooter } from "./PostUi";
 import { usePathname, useRouter } from "next/navigation";
 import { socket } from "../lib/socket-io-client";
 import { queryKeys, TimeAgoFormatter } from "../utils/helper";
 import TimeAgo from "react-timeago";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface PostCardProps {
   post: Post;
@@ -117,52 +118,64 @@ interface PostListProps {
   category: { page: string; fn: () => { data: {} } };
 }
 
-function PostList({ category, setIsPending, profileId }: PostListProps) {
-  const { isPending, data } = category.query({ profileId });
-
-  useEffect(() => {
-    setIsPending(isPending);
-  }, [isPending]);
-
-  return (
-    <div className="flex-1 flex flex-col gap-y-4">
-      {data?.map((post) => (
-        <PostCard key={post.id} post={post} profileId={profileId} />
-      ))}
-    </div>
-  );
-}
-
-function PostListManager({ category, index, activeTab, profileId, pathname }) {
-  const [isPending, setIsPending] = useState(true);
-
+function PostList({
+  index,
+  activeTab,
+  category,
+  profileId,
+  pathname
+}: PostListProps) {
   const path = usePathname();
 
-  if (!isPending && activeTab === index && pathname === path) {
+  const observerRef = useRef<HTMLDivElement>(null);
+
+  const { data, fetchNextPage, isFetchingNextPage, hasNextPage } =
+    category.query({
+      profileId,
+      index,
+      activeTab
+    });
+
+  useEffect(() => {
+    const el = observerRef.current;
+
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isFetchingNextPage && hasNextPage) {
+          fetchNextPage();
+        }
+      },
+      {
+        threshold: 0.5
+      }
+    );
+
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [observerRef.current]);
+
+  if (activeTab === index && pathname === path) {
     queryKeys.currentPosts = category.queryKey;
   }
 
+  if (!data) return <div>post skeleton</div>;
+
+  const posts = data?.pages?.map((page) => page.posts)?.flat();
+
   return (
-    <>
-      {activeTab === index ? (
-        <>
-          {isPending && <div>Skeleton</div>}
-          <PostList
-            category={category}
-            setIsPending={setIsPending}
-            profileId={profileId}
-          />
-        </>
-      ) : !isPending ? (
-        <PostList
-          category={category}
-          setIsPending={setIsPending}
-          profileId={profileId}
-        />
-      ) : (
-        <div>Skeleton</div>
-      )}
-    </>
+    <div className="flex-1 flex flex-col gap-y-4">
+      {posts?.map((post) => (
+        <PostCard key={post.id} post={post} profileId={profileId} />
+      ))}
+
+      {isFetchingNextPage && <div className="text-black">Loading more...</div>}
+      {!hasNextPage && <div className="">No more posts</div>}
+
+      <div ref={observerRef} className="h-2"></div>
+    </div>
   );
 }
 
@@ -180,12 +193,12 @@ export function PostsCarousel({
           <div className="embla__container">
             {postCategory.map((category, index) => (
               <div className="embla__slide" key={index}>
-                <PostListManager
-                  profileId={profileId}
+                <PostList
                   category={category}
-                  activeTab={activeTab}
+                  profileId={profileId}
                   index={index}
                   pathname={pathname}
+                  activeTab={activeTab}
                 />
               </div>
             ))}
@@ -195,3 +208,7 @@ export function PostsCarousel({
     </div>
   );
 }
+
+/* 
+only invalidate current post when i want more post, not when i click like
+*/

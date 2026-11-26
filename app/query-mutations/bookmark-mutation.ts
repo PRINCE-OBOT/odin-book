@@ -4,7 +4,14 @@ import { Bookmark, Comment, Post } from "../utils/type";
 import { createRepost, undoRepost } from "../lib/actions/repost";
 import { createBookmark, undoBookmark } from "../lib/actions/bookmark";
 import { authorObj, obj } from "../(app)/page";
-import { mutatedPost, mutatedPosts } from "../utils/mutation-helper";
+import {
+  cancelPostQueries,
+  getPreviousPosts,
+  mutatedPost,
+  mutatedPosts,
+  setCurrentPosts,
+  setPreviousPosts
+} from "../utils/mutation-helper";
 
 interface BookmarkProps {
   id: string;
@@ -69,14 +76,14 @@ export function useBookmarkMutation() {
         queryKey: queryKeys.currentPost
       });
 
+      await cancelPostQueries({ queryClient });
+
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
         queryKeys.currentPost
       );
 
-      const previousPosts = queryClient.getQueryData<Post[]>(
-        queryKeys.currentPosts
-      );
+      const queryPreviousPosts = getPreviousPosts({ queryClient });
 
       const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
         queryKeys.bookmarks
@@ -94,15 +101,12 @@ export function useBookmarkMutation() {
       });
 
       // Optimistically update the home feed - if updated useQuery runs and update the post data in components
-      queryClient.setQueryData<Post[]>(queryKeys.currentPosts, (posts) => {
-        if (!posts) return posts;
 
-        return mutatedPosts({
-          posts,
-          postId,
-          actionKey: "bookmarks",
-          actionDone: bookmarked
-        });
+      setCurrentPosts({
+        queryClient,
+        postId,
+        actionKey: "bookmarks",
+        actionDone: bookmarked
       });
 
       queryClient.setQueryData<Bookmark[]>(queryKeys.bookmarks, (bookmarks) => {
@@ -129,6 +133,8 @@ export function useBookmarkMutation() {
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
 
+      setPreviousPosts({ queryClient, context });
+
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
 
@@ -137,11 +143,6 @@ export function useBookmarkMutation() {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentPost
-      });
-
-      // Mark home feed as stale and refetch if active
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.currentPosts
       });
 
       queryClient.invalidateQueries({

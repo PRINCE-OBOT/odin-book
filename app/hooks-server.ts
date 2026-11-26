@@ -1,4 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient
+} from "@tanstack/react-query";
 import { getCurrentPage, queryKeys } from "@/app/utils/helper";
 
 import {
@@ -32,18 +36,34 @@ Rules:
     e.g the above assignment should not be carried out inside queryPost, but in queryForYouPosts
 */
 
-export function queryForYouPosts() {
-  return useQuery({
+function getPostsObj({ response, previousPostsObj }) {
+  const postsObj = response.postsObj;
+
+  if (!previousPostsObj) return response.postsObj;
+
+  const posts = [...previousPostsObj?.posts, ...postsObj?.posts];
+
+  return { posts, nextCursor: postsObj?.nextCursor };
+}
+
+export function queryForYouPosts({}) {
+  return useInfiniteQuery({
     queryKey: queryKeys.forYou,
 
-    queryFn: async () => {
-      const response = await getForYouPosts(null);
+    initialPageParam: "",
+
+    getNextPageParam: (lastPage: { nextCursor: string }) => {
+      return lastPage?.nextCursor ?? undefined;
+    },
+
+    queryFn: async ({ pageParam }) => {
+      const response = await getForYouPosts(null, { postCursor: pageParam });
 
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.posts;
+      return response.postsObj;
     },
 
     placeholderData: () => {
@@ -52,18 +72,24 @@ export function queryForYouPosts() {
   });
 }
 
-export function queryFollowingPosts() {
-  return useQuery({
+export function queryFollowingPosts({}) {
+  return useInfiniteQuery({
     queryKey: queryKeys.following,
 
-    queryFn: async () => {
-      const response = await getFollowingPosts(null);
+    initialPageParam: "",
+
+    getNextPageParam: (lastPage: { nextCursor: string }) => {
+      return lastPage?.nextCursor ?? undefined;
+    },
+
+    queryFn: async ({ pageParam }) => {
+      const response = await getFollowingPosts(null, { postCursor: pageParam });
 
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.posts;
+      return response.postsObj;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
@@ -209,9 +235,13 @@ export function queryProfile(username: string, { notificationId, postId }) {
       }
 
       if (postId) {
-        const posts = queryClient.getQueryData<Post[]>(queryKeys.previousPosts);
+        const postsObj = queryClient.getQueryData<{ posts: Post[] }>(
+          queryKeys.previousPosts
+        );
 
-        const profile = posts?.find((post) => post.id === postId)?.author;
+        const profile = postsObj?.posts?.find(
+          (post) => post.id === postId
+        )?.author;
 
         return profile;
       }
@@ -253,9 +283,11 @@ export function queryPost(postId: string) {
         return notification?.post;
       }
 
-      const posts = queryClient.getQueryData<Post[]>(queryKeys.currentPosts);
+      const postsObj = queryClient.getQueryData<{ posts: Post[] }>(
+        queryKeys.currentPosts
+      );
 
-      return posts?.find((post) => post.id === postId);
+      return postsObj?.posts?.find((post) => post.id === postId);
     }
   });
 }

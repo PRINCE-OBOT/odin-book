@@ -1,12 +1,21 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient
+} from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
 import { Bookmark, Comment, Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import {
+  cancelPostQueries,
+  getPreviousPosts,
   mutatedBookmarks,
   mutatedPost,
-  mutatedPosts
+  setCurrentPosts,
+  setPreviousPosts,
 } from "../utils/mutation-helper";
+
 
 // use this part to control the like and unlike of post
 export function usePostLikeMutation({ profileId }: { profileId: string }) {
@@ -45,18 +54,14 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         queryKey: [postId]
       });
 
-      await queryClient.cancelQueries({
-        queryKey: queryKeys.currentPosts
-      });
+      await cancelPostQueries({ queryClient });
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
         queryKeys.postDetails(postId as string)
       );
 
-      const previousPosts = queryClient.getQueryData<Post[]>(
-        queryKeys.currentPosts
-      );
+      const queryPreviousPosts = getPreviousPosts({ queryClient });
 
       const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
         queryKeys.bookmarks
@@ -76,15 +81,11 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         });
       });
 
-      queryClient.setQueryData<Post[]>(queryKeys.currentPosts, (posts) => {
-        if (!posts) return posts;
-
-        return mutatedPosts({
-          posts,
-          postId,
-          actionKey: "likes",
-          actionDone: liked
-        });
+      setCurrentPosts({
+        queryClient,
+        postId,
+        actionKey: "likes",
+        actionDone: liked
       });
 
       queryClient.setQueryData<Bookmark[]>(queryKeys.bookmarks, (bookmarks) => {
@@ -106,8 +107,8 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
 
       // This is passed to onError
       return {
+        ...queryPreviousPosts,
         previousPost,
-        previousPosts,
         previousBookmarks,
         previousPostsLikedByMe
       };
@@ -126,7 +127,7 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
       );
 
       // Roll back home feed
-      queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
+      setPreviousPosts({ queryClient, context });
 
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
@@ -138,14 +139,17 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         queryKey: [postId]
       });
 
-      // Mark home feed as stale and refetch if active
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.currentPosts
-      });
-
       queryClient.invalidateQueries({
         queryKey: queryKeys.bookmarks
       });
+
+      // postKeyObjs.forEach(({ key }) => {
+      //   if (queryClient.getQueryData<Post[]>(key)) return;
+
+      //   queryClient.invalidateQueries({
+      //     queryKey: key
+      //   });
+      // });
     }
   });
 }
