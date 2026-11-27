@@ -87,7 +87,7 @@ async function postLikedByMe({
 }) {
   unstable_noStore();
 
-  const TAKE = 6;
+  const TAKE = 10;
 
   const posts = await prisma.post.findMany({
     orderBy: {
@@ -147,7 +147,7 @@ async function postRepostedByMe({
 }) {
   unstable_noStore();
 
-  const TAKE = 6;
+  const TAKE = 10;
 
   const posts = await prisma.post.findMany({
     orderBy: {
@@ -207,7 +207,7 @@ async function postRepliedByMe({
 }) {
   unstable_noStore();
 
-  const TAKE = 6;
+  const TAKE = 10;
 
   const posts = await prisma.post.findMany({
     orderBy: {
@@ -353,7 +353,7 @@ async function forYouPosts({
 }) {
   unstable_noStore();
 
-  const TAKE = 6;
+  const TAKE = 10;
 
   const posts = await prisma.post.findMany({
     orderBy: {
@@ -379,7 +379,7 @@ async function followingPosts({
 }) {
   unstable_noStore();
 
-  const TAKE = 6;
+  const TAKE = 10;
 
   const posts = await prisma.post.findMany({
     where: {
@@ -416,7 +416,7 @@ async function myPosts({
 }) {
   unstable_noStore();
 
-  const TAKE = 6;
+  const TAKE = 10;
 
   const posts = await prisma.post.findMany({
     orderBy: {

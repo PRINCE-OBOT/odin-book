@@ -11,7 +11,13 @@ import {
 } from "../utils/mutation-helper";
 
 // use this part to control the like and unlike of post
-export function useRepostMutation({ profileId }: { profileId: string }) {
+export function useRepostMutation({
+  profileId,
+  isUserMe
+}: {
+  profileId: string;
+  isUserMe: string;
+}) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -54,6 +60,7 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
       });
 
       await queryClient.cancelQueries({ queryKey: ["posts"] });
+      await queryClient.cancelQueries({ queryKey: ["profile-posts"] });
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
@@ -61,6 +68,9 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
       );
 
       const previousPosts = queryClient.getQueriesData({ queryKey: ["posts"] });
+      const previousProfilePosts = queryClient.getQueriesData({
+        queryKey: ["profile-posts"]
+      });
 
       const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
         queryKeys.bookmarks
@@ -94,6 +104,20 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
         }
       );
 
+      queryClient.setQueriesData<{ posts: Post[] }>(
+        { queryKey: ["profile-posts"] },
+        (postsObj) => {
+          if (!postsObj) return postsObj;
+
+          return mutatedPosts({
+            postsObj,
+            postId,
+            actionKey: "reposts",
+            actionDone: reposted
+          });
+        }
+      );
+
       mutatedBookmarks({
         queryClient,
         actionDone: reposted,
@@ -104,7 +128,7 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
       queryClient.setQueryData<{ pages: { posts: Post[] }[] }>(
         queryKeys.repostedByMe,
         (postsObj) => {
-          if (!postsObj) return postsObj;
+          if (!postsObj || !isUserMe) return postsObj;
           return filterPostsAfterPostAction({ postsObj, postId });
         }
       );
@@ -113,6 +137,7 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
       return {
         previousPosts,
         previousPost,
+        previousProfilePosts,
         previousBookmarks,
         previousPostsRepostedByMe
       };
@@ -135,16 +160,15 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
         context.previousPostsRepostedByMe
       );
 
+      context?.previousProfilePosts?.forEach(([queryKey, data]) => {
+        queryClient.setQueryData(queryKey, data);
+      });
+
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
 
     // Runs after success OR failure
     onSettled: (_data, _error, _variable, context) => {
-      // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.currentPost
-      });
-
       queryClient.invalidateQueries({
         queryKey: queryKeys.bookmarks
       });

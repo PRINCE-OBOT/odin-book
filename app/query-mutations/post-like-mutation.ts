@@ -15,7 +15,12 @@ import {
 } from "../utils/mutation-helper";
 
 // use this part to control the like and unlike of post
-export function usePostLikeMutation({ profileId }: { profileId: string }) {
+export function usePostLikeMutation({
+  profileId,
+  isUserMe
+}: {
+  profileId: string;
+}) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -63,6 +68,10 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
       const previousProfilePosts = queryClient.getQueriesData({
         queryKey: ["profile-posts"]
       });
+
+      const previousPostsLikedByMe = queryClient.getQueryData<Post[]>(
+        queryKeys.postsLikedByMe
+      );
 
       const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
         queryKeys.bookmarks
@@ -116,7 +125,7 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
       queryClient.setQueryData<{ pages: { posts: Post[] }[] }>(
         queryKeys.postsLikedByMe,
         (postsObj) => {
-          if (!postsObj) return postsObj;
+          if (!postsObj || !isUserMe) return postsObj;
           return filterPostsAfterPostAction({ postsObj, postId });
         }
       );
@@ -126,7 +135,8 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         previousPosts,
         previousPost,
         previousBookmarks,
-        previousProfilePosts
+        previousProfilePosts,
+        previousPostsLikedByMe
       };
     },
 
@@ -146,16 +156,16 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         queryClient.setQueryData(queryKey, data);
       });
 
+      queryClient.setQueryData(
+        queryKeys.postsLikedByMe,
+        context.previousPostsLikedByMe
+      );
+
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
 
     // Runs after success OR failure
-    onSettled: (_data, _error, { id: postId }: { id: string }, context) => {
-      // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
-      queryClient.invalidateQueries({
-        queryKey: [postId]
-      });
-
+    onSettled: (_data, _error, _variable, context) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.bookmarks
       });
@@ -170,7 +180,3 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
     }
   });
 }
-
-/* 
-get my post using pagination
- */

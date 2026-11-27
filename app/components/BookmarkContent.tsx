@@ -5,6 +5,7 @@ import { usePagination } from "../hooks";
 import { queryBookmarks } from "../hooks-server";
 import { queryKeys } from "../utils/helper";
 import { PostCard } from "./PostsCarousel";
+import { Spinner } from "./Ui";
 
 function BookmarkList({ category }) {
   const { observerRef, data, isLoading, isFetchingNextPage, hasNextPage } =
@@ -25,10 +26,15 @@ function BookmarkList({ category }) {
         ))}
 
         {isFetchingNextPage && (
-          <div className="text-black">Loading more...</div>
+          <div className="flex justify-center items-center text-faint">
+            Loading more...
+            <Spinner />
+          </div>
         )}
-        {!hasNextPage && !isLoading && <div className="">No more posts</div>}
-        
+        {!hasNextPage && !isLoading && (
+          <div className="text-center text-faint">No more posts</div>
+        )}
+
         <div ref={observerRef} className="h-2"></div>
       </div>
     </>

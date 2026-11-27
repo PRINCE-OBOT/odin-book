@@ -320,11 +320,13 @@ export function queryPost(postId: string) {
         return notification?.post;
       }
 
-      const postsObj = queryClient.getQueryData<{ posts: Post[] }>(
+      const postsObj = queryClient.getQueryData<{ pages: { posts: Post[] }[] }>(
         queryKeys.currentPosts
       );
 
-      return postsObj?.posts?.find((post) => post.id === postId);
+      return postsObj?.pages
+        .flatMap((page) => page.posts)
+        .find((post) => post?.id === postId);
     }
   });
 }

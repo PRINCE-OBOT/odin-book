@@ -76,6 +76,10 @@ export function useBookmarkMutation() {
         queryKeys.currentPost
       );
 
+      const previousProfilePosts = queryClient.getQueriesData({
+        queryKey: ["profile-posts"]
+      });
+
       const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
         queryKeys.bookmarks
       );
@@ -99,6 +103,20 @@ export function useBookmarkMutation() {
 
       queryClient.setQueriesData<{ posts: Post[] }>(
         { queryKey: ["posts"] },
+        (postsObj) => {
+          if (!postsObj) return postsObj;
+
+          return mutatedPosts({
+            postsObj,
+            postId,
+            actionKey: "bookmarks",
+            actionDone: bookmarked
+          });
+        }
+      );
+
+      queryClient.setQueriesData<{ posts: Post[] }>(
+        { queryKey: ["profile-posts"] },
         (postsObj) => {
           if (!postsObj) return postsObj;
 
@@ -140,7 +158,8 @@ export function useBookmarkMutation() {
       return {
         previousPost,
         previousPosts,
-        previousBookmarks
+        previousBookmarks,
+        previousProfilePosts
       };
     },
 
@@ -163,11 +182,6 @@ export function useBookmarkMutation() {
 
     // Runs after success OR failure
     onSettled: (_data, _error, _variable, context) => {
-      // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.currentPost
-      });
-
       context?.previousPosts?.forEach(([queryKey, data]) => {
         if (data) return;
 

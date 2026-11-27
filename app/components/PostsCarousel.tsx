@@ -1,16 +1,16 @@
 "use client";
 
-import { Period, ProfileImg } from "./Ui";
+import { Period, ProfileImg, Spinner } from "./Ui";
 import type { Post, PostsCarouselProps } from "../utils/type";
 import Link from "next/link";
 import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
 import { Content, PostCardFooter } from "./PostUi";
 import { usePathname, useRouter } from "next/navigation";
 import { socket } from "../lib/socket-io-client";
-import { queryKeys, TimeAgoFormatter } from "../utils/helper";
+import { AuthContext, queryKeys, TimeAgoFormatter } from "../utils/helper";
 import TimeAgo from "react-timeago";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -87,9 +87,13 @@ function PostCardProfile({ post, router }) {
 export function PostCard({ post, profileId }: PostCardProps) {
   const router = useRouter();
 
-  const postLikeMutation = usePostLikeMutation({ profileId });
-  const repostMutation = useRepostMutation({ profileId });
-  const bookmarkMutation = useBookmarkMutation({ profileId });
+  const { user } = useContext(AuthContext);
+
+  const isUserMe = profileId === user?.id;
+
+  const postLikeMutation = usePostLikeMutation({ profileId, isUserMe });
+  const repostMutation = useRepostMutation({ profileId, isUserMe });
+  const bookmarkMutation = useBookmarkMutation({});
 
   useEffect(() => {
     if (postLikeMutation.isSuccess) {
@@ -147,9 +151,14 @@ export function PostList({ category, profileId }: PostListProps) {
         ))}
 
         {isFetchingNextPage && (
-          <div className="text-black">Loading more...</div>
+          <div className="flex justify-center items-center text-faint">
+            Loading more...
+            <Spinner />
+          </div>
         )}
-        {!hasNextPage && !isLoading && <div className="">No more posts</div>}
+        {!hasNextPage && !isLoading && (
+          <div className="text-center text-faint">No more posts</div>
+        )}
 
         <div ref={observerRef} className="h-2"></div>
       </div>
