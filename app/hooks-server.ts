@@ -36,16 +36,6 @@ Rules:
     e.g the above assignment should not be carried out inside queryPost, but in queryForYouPosts
 */
 
-function getPostsObj({ response, previousPostsObj }) {
-  const postsObj = response.postsObj;
-
-  if (!previousPostsObj) return response.postsObj;
-
-  const posts = [...previousPostsObj?.posts, ...postsObj?.posts];
-
-  return { posts, nextCursor: postsObj?.nextCursor };
-}
-
 export function queryForYouPosts({}) {
   return useInfiniteQuery({
     queryKey: queryKeys.forYou,
@@ -185,17 +175,24 @@ export function queryPostsRepliedByMe({ profileId }: { profileId: string }) {
 }
 
 export function queryBookmarks() {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: queryKeys.bookmarks,
 
-    queryFn: async () => {
-      const response = await getBookmarks(null);
+    initialPageParam: "",
+
+    getNextPageParam: (lastPage: { nextCursor: string }) => {
+      return lastPage?.nextCursor ?? undefined;
+    },
+
+    queryFn: async ({ pageParam }) => {
+      const response = await getBookmarks(null, { bookmarkCursor: pageParam });
+
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
-      return response.bookmarks;
-    },
-    placeholderData: () => {}
+
+      return response.bookmarksObj;
+    }
   });
 }
 

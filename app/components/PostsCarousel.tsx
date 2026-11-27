@@ -13,6 +13,15 @@ import { socket } from "../lib/socket-io-client";
 import { queryKeys, TimeAgoFormatter } from "../utils/helper";
 import TimeAgo from "react-timeago";
 import { useQueryClient } from "@tanstack/react-query";
+import {
+  queryFollowingPosts,
+  queryForYouPosts,
+  queryPosts,
+  queryPostsLikedByMe,
+  queryPostsRepliedByMe,
+  queryPostsRepostedByMe
+} from "../hooks-server";
+import { usePagination } from "../hooks";
 
 interface PostCardProps {
   post: Post;
@@ -118,97 +127,111 @@ interface PostListProps {
   category: { page: string; fn: () => { data: {} } };
 }
 
-function PostList({
-  index,
-  activeTab,
-  category,
-  profileId,
-  pathname
-}: PostListProps) {
-  const path = usePathname();
-
-  const observerRef = useRef<HTMLDivElement>(null);
-
-  const { data, fetchNextPage, isFetchingNextPage, hasNextPage } =
-    category.query({
+export function PostList({ category, profileId }: PostListProps) {
+  const { observerRef, data, isLoading, isFetchingNextPage, hasNextPage } =
+    usePagination({
       profileId,
-      index,
-      activeTab
+      category
     });
 
-  useEffect(() => {
-    const el = observerRef.current;
-
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !isFetchingNextPage && hasNextPage) {
-          fetchNextPage();
-        }
-      },
-      {
-        threshold: 0.5
-      }
-    );
-
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, [observerRef.current]);
-
-  if (activeTab === index && pathname === path) {
-    queryKeys.currentPosts = category.queryKey;
-  }
+  queryKeys.currentPosts = category.queryKey;
 
   if (!data) return <div>post skeleton</div>;
 
-  const posts = data?.pages?.map((page) => page.posts)?.flat();
+  const posts = data?.pages?.map((page) => page?.posts)?.flat();
 
   return (
-    <div className="flex-1 flex flex-col gap-y-4">
-      {posts?.map((post) => (
-        <PostCard key={post.id} post={post} profileId={profileId} />
-      ))}
+    <>
+      {!data && <div>post skeleton</div>}
+      <div className="flex-1 flex flex-col gap-y-4">
+        {posts?.map((post) => (
+          <PostCard key={post.id} post={post} profileId={profileId} />
+        ))}
 
-      {isFetchingNextPage && <div className="text-black">Loading more...</div>}
-      {!hasNextPage && <div className="">No more posts</div>}
+        {isFetchingNextPage && (
+          <div className="text-black">Loading more...</div>
+        )}
+        {!hasNextPage && !isLoading && <div className="">No more posts</div>}
 
-      <div ref={observerRef} className="h-2"></div>
-    </div>
+        <div ref={observerRef} className="h-2"></div>
+      </div>
+    </>
   );
 }
 
 export function PostsCarousel({
   profileId,
-  postCategory,
-  activeTab,
   pathname,
+  activeTab,
   emblaRef
 }: PostsCarouselProps) {
+  const path = usePathname();
+
   return (
     <div className="flex-1">
       <div className="py-2">
         <div className="embla__viewport" ref={emblaRef}>
           <div className="embla__container">
-            {postCategory.map((category, index) => (
-              <div className="embla__slide" key={index}>
+            <div className="embla__slide" key={0}>
+              {activeTab === 0 && "/" === path && (
                 <PostList
-                  category={category}
-                  profileId={profileId}
-                  index={index}
-                  pathname={pathname}
-                  activeTab={activeTab}
+                  category={{
+                    query: queryForYouPosts,
+                    queryKey: queryKeys.forYou
+                  }}
                 />
-              </div>
-            ))}
+              )}
+
+              {activeTab === 0 && pathname !== path && (
+                <PostList
+                  category={{ query: queryPosts, queryKey: queryKeys.myPosts }}
+                />
+              )}
+            </div>
+            <div className="embla__slide" key={1}>
+              {activeTab === 1 && "/" === path && (
+                <PostList
+                  category={{
+                    query: queryFollowingPosts,
+                    queryKey: queryKeys.following
+                  }}
+                />
+              )}
+
+              {activeTab === 2 && pathname !== path && (
+                <PostList
+                  category={{
+                    query: queryPostsRepliedByMe,
+                    queryKey: queryKeys.repliedByMe
+                  }}
+                />
+              )}
+            </div>
+
+            <div className="embla__slide" key={2}>
+              {activeTab === 2 && pathname !== path && (
+                <PostList
+                  category={{
+                    query: queryPostsRepostedByMe,
+                    queryKey: queryKeys.repostedByMe
+                  }}
+                />
+              )}
+            </div>
+
+            <div className="embla__slide" key={3}>
+              {activeTab === 3 && pathname !== path && (
+                <PostList
+                  category={{
+                    query: queryPostsLikedByMe,
+                    queryKey: queryKeys.postsLikedByMe
+                  }}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
     </div>
   );
 }
-
-/* 
-only invalidate current post when i want more post, not when i click like
-*/

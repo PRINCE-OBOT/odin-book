@@ -8,14 +8,10 @@ import { queryKeys } from "@/app/utils/helper";
 import { Bookmark, Comment, Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import {
-  cancelPostQueries,
-  getPreviousPosts,
   mutatedBookmarks,
   mutatedPost,
-  setCurrentPosts,
-  setPreviousPosts,
+  mutatedPosts
 } from "../utils/mutation-helper";
-
 
 // use this part to control the like and unlike of post
 export function usePostLikeMutation({ profileId }: { profileId: string }) {
@@ -54,14 +50,14 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         queryKey: [postId]
       });
 
-      await cancelPostQueries({ queryClient });
+      await queryClient.cancelQueries({ queryKey: ["posts"] });
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
         queryKeys.postDetails(postId as string)
       );
 
-      const queryPreviousPosts = getPreviousPosts({ queryClient });
+      const previousPosts = queryClient.getQueriesData({ queryKey: ["posts"] });
 
       const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
         queryKeys.bookmarks
@@ -81,22 +77,25 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         });
       });
 
-      setCurrentPosts({
+      queryClient.setQueriesData<{ posts: Post[] }>(
+        { queryKey: ["posts"] },
+        (postsObj) => {
+          if (!postsObj) return postsObj;
+
+          return mutatedPosts({
+            postsObj,
+            postId,
+            actionKey: "likes",
+            actionDone: liked
+          });
+        }
+      );
+
+      mutatedBookmarks({
         queryClient,
-        postId,
+        actionDone: liked,
         actionKey: "likes",
-        actionDone: liked
-      });
-
-      queryClient.setQueryData<Bookmark[]>(queryKeys.bookmarks, (bookmarks) => {
-        if (!bookmarks) return bookmarks;
-
-        return mutatedBookmarks({
-          bookmarks,
-          actionDone: liked,
-          actionKey: "likes",
-          postId
-        });
+        postId
       });
 
       queryClient.setQueryData<Post[]>(queryKeys.postsLikedByMe, (posts) => {
@@ -107,7 +106,7 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
 
       // This is passed to onError
       return {
-        ...queryPreviousPosts,
+        previousPosts,
         previousPost,
         previousBookmarks,
         previousPostsLikedByMe
@@ -127,13 +126,15 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
       );
 
       // Roll back home feed
-      setPreviousPosts({ queryClient, context });
+      context?.previousPosts?.forEach(([queryKey, data]) => {
+        queryClient.setQueryData(queryKey, data);
+      });
 
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
 
     // Runs after success OR failure
-    onSettled: (_data, _error, { id: postId }: { id: string }) => {
+    onSettled: (_data, _error, { id: postId }: { id: string }, context) => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
         queryKey: [postId]
@@ -143,13 +144,17 @@ export function usePostLikeMutation({ profileId }: { profileId: string }) {
         queryKey: queryKeys.bookmarks
       });
 
-      // postKeyObjs.forEach(({ key }) => {
-      //   if (queryClient.getQueryData<Post[]>(key)) return;
+      context?.previousPosts?.forEach(([queryKey, data]) => {
+        if (data) return;
 
-      //   queryClient.invalidateQueries({
-      //     queryKey: key
-      //   });
-      // });
+        queryClient.invalidateQueries({
+          queryKey
+        });
+      });
     }
   });
 }
+
+/* 
+get my post using pagination
+ */

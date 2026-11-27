@@ -386,15 +386,6 @@ export function ProfilePageContent({ username }: { username: string }) {
           <PostsCarousel
             profileId={data.id}
             activeTab={activeTab}
-            postCategory={[
-              { query: queryPosts, queryKey: queryKeys.myPosts },
-              { query: queryPostsRepliedByMe, queryKey: queryKeys.repliedByMe },
-              {
-                query: queryPostsRepostedByMe,
-                queryKey: queryKeys.repostedByMe
-              },
-              { query: queryPostsLikedByMe, queryKey: queryKeys.postsLikedByMe }
-            ]}
             emblaRef={emblaRef}
             pathname={`/${username}`}
           />

@@ -3,48 +3,63 @@ import { queryKeys } from "./helper";
 import { Bookmark, Post } from "./type";
 
 export function mutatedBookmarks({
-  bookmarks,
+  queryClient,
   actionDone,
   actionKey,
   postId
 }: {
-  bookmarks: Bookmark[];
+  queryClient: QueryClient;
   actionDone: boolean;
-  actionKey: "likes" | "reposts";
+  actionKey: "likes" | "reposts" | "bookmarks";
   postId: string;
 }) {
-  return bookmarks.map((bookmark) => {
-    const post = bookmark.post;
+  queryClient.setQueryData<{ bookmarks: Bookmark[] }>(
+    queryKeys.bookmarks,
+    (bookmarkObj) => {
+      if (!bookmarkObj) return bookmarkObj;
 
-    if (postId === post?.id) {
-      if (actionDone) {
-        return {
-          ...bookmark,
-          post: {
-            ...post,
-            _count: {
-              ...post?._count,
-              [actionKey]: post?._count?.[actionKey]! - 1
-            },
-            [actionKey]: []
-          }
-        };
-      } else {
-        return {
-          ...bookmark,
-          post: {
-            ...post,
-            _count: {
-              ...post?._count,
-              [actionKey]: post?._count?.[actionKey]! + 1
-            },
-            [actionKey]: [{ id: crypto.randomUUID() }]
-          }
-        };
-      }
+      return {
+        ...bookmarkObj,
+        pages: bookmarkObj?.pages?.map((page) => {
+          return {
+            ...page,
+            bookmarks: page.bookmarks.map((bookmark) => {
+              const post = bookmark.post;
+
+              // console.log('post', post, )
+              if (postId === post?.id) {
+                if (actionDone) {
+                  return {
+                    ...bookmark,
+                    post: {
+                      ...post,
+                      _count: {
+                        ...post?._count,
+                        [actionKey]: post?._count?.[actionKey]! - 1
+                      },
+                      [actionKey]: []
+                    }
+                  };
+                }
+                return {
+                  ...bookmark,
+                  post: {
+                    ...post,
+                    _count: {
+                      ...post?._count,
+                      [actionKey]: post?._count?.[actionKey]! + 1
+                    },
+                    [actionKey]: [{ id: crypto.randomUUID() }]
+                  }
+                };
+              }
+              return bookmark;
+            })
+          };
+        })
+      };
     }
-    return bookmark;
-  });
+  );
 }
 
 export function mutatedPosts({
@@ -60,29 +75,34 @@ export function mutatedPosts({
 }) {
   return {
     ...postsObj,
-    posts: postsObj.posts.map((post) => {
-      if (post.id === postId) {
-        if (actionDone) {
-          return {
-            ...post,
-            _count: {
-              ...post._count,
-              [actionKey]: post?._count?.[actionKey]! - 1
-            },
-            [actionKey]: []
-          };
-        } else {
-          return {
-            ...post,
-            _count: {
-              ...post._count,
-              [actionKey]: post?._count?.[actionKey]! + 1
-            },
-            [actionKey]: [{ id: crypto.randomUUID() }]
-          };
-        }
-      }
-      return post;
+    pages: postsObj?.pages.map((page) => {
+      return {
+        ...page,
+        posts: page.posts.map((post) => {
+          if (post.id === postId) {
+            if (actionDone) {
+              return {
+                ...post,
+                _count: {
+                  ...post._count,
+                  [actionKey]: post?._count?.[actionKey]! - 1
+                },
+                [actionKey]: []
+              };
+            } else {
+              return {
+                ...post,
+                _count: {
+                  ...post._count,
+                  [actionKey]: post?._count?.[actionKey]! + 1
+                },
+                [actionKey]: [{ id: crypto.randomUUID() }]
+              };
+            }
+          }
+          return post;
+        })
+      };
     })
   };
 }
@@ -123,7 +143,6 @@ export function mutateMessageInConversation({
   action
 }) {
   queryClient.setQueryData(queryKeys.currentConversation, (old) => {
-    console.log("fuck old", old, messageId);
     if (!old) return old;
 
     const conversation = old.conversation;
@@ -186,63 +205,5 @@ export function mutateMessageInChats({
     if (action === "delete") {
       return chats.filter((chat) => chat.conversationId !== conversationId);
     }
-  });
-}
-
-export const postKeyObjs = [
-  { key: queryKeys.forYou, name: "previousForYouPosts" },
-  { key: queryKeys.following, name: "previousFollowingPosts" }
-];
-
-export function getPreviousPosts({
-  queryClient
-}: {
-  queryClient: QueryClient;
-}) {
-  return postKeyObjs.map(({ key, name }) => ({
-    [name]: queryClient.getQueryData<Post[]>(key)
-  }));
-}
-
-export function setPreviousPosts({
-  queryClient,
-  context
-}: {
-  queryClient: QueryClient;
-}) {
-  postKeyObjs.forEach(({ key, name }) => {
-    queryClient.setQueryData(key, context[name]);
-  });
-}
-
-export async function cancelPostQueries({
-  queryClient
-}: {
-  queryClient: QueryClient;
-}) {
-  return Promise.all(
-    postKeyObjs.map(({ key }) => queryClient.cancelQueries({ queryKey: key }))
-  );
-}
-
-export function setCurrentPosts({
-  queryClient,
-  postId,
-  actionKey,
-  actionDone
-}: {
-  queryClient: QueryClient;
-}) {
-  postKeyObjs.forEach(({ key }) => {
-    queryClient.setQueryData<Post[]>(key, (postsObj) => {
-      if (!postsObj) return postsObj;
-
-      return mutatedPosts({
-        postsObj,
-        postId,
-        actionKey,
-        actionDone
-      });
-    });
   });
 }

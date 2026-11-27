@@ -30,13 +30,11 @@ function CurrentConversation() {
   return { set, get };
 }
 
-const currentConversation = CurrentConversation();
-
 export const queryKeys = {
-  forYou: ["forYou"] as "forYou"[],
-  following: ["following"] as "following"[],
+  forYou: ["posts", "forYou"],
+  following: ["posts", "following"],
+  bookmarks: ["bookmarks"],
   myPosts: ["my-posts"] as "my-posts"[],
-  bookmarks: ["bookmarks"] as "bookmarks"[],
 
   postsLikedByMe: ["posts-liked-by-me"] as "posts-liked-by-me"[],
   repostedByMe: ["posts-reposted-by-me"] as "posts-reposted-by-me"[],

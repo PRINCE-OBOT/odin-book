@@ -140,17 +140,26 @@ export async function getBookmark(_prevState: null, bookmarkId: string) {
   }
 }
 
-async function bookmarkGets({ userId }: { userId: string }) {
-  "use cache";
-  cacheTag(`bookmarks-${userId}`);
+async function bookmarkGets({
+  userId,
+  bookmarkCursor
+}: {
+  userId: string;
+  bookmarkCursor: string;
+}) {
+  unstable_noStore();
 
-  return prisma.bookmark.findMany({
+  const TAKE = 10;
+
+  const bookmarks = await prisma.bookmark.findMany({
     orderBy: {
       createdAt: "desc"
     },
     where: {
       authorId: userId
     },
+    take: TAKE + 1,
+    ...(bookmarkCursor ? { cursor: { id: bookmarkCursor }, skip: 1 } : {}),
     include: {
       post: {
         select: {
@@ -198,22 +207,33 @@ async function bookmarkGets({ userId }: { userId: string }) {
       }
     }
   });
+
+  const hasMore = bookmarks?.length > TAKE;
+  const data = hasMore ? bookmarks.slice(0, -1) : bookmarks;
+
+  return {
+    bookmarks: data,
+    nextCursor: data[data.length - 1]?.id ?? null
+  };
 }
 
-export async function getBookmarks(_prevState: null) {
+export async function getBookmarks(
+  _prevState: null,
+  { bookmarkCursor }: { bookmarkCursor: string }
+) {
   try {
     const session = await customAuth("get my bookmarks");
 
     const userId = session.user?.id;
 
-    const bookmarks = await bookmarkGets({ userId });
+    const bookmarksObj = await bookmarkGets({ userId, bookmarkCursor });
 
-    return { success: true, bookmarks };
+    return { success: true, bookmarksObj };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
     }
-
+    
     throw new Error("Something went wrong");
   }
 }

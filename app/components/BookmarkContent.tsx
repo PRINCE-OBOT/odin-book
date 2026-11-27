@@ -1,27 +1,49 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { usePagination } from "../hooks";
 import { queryBookmarks } from "../hooks-server";
+import { queryKeys } from "../utils/helper";
 import { PostCard } from "./PostsCarousel";
 
-function PostList() {
-  const { isPending, data } = queryBookmarks();
+function BookmarkList({ category }) {
+  const { observerRef, data, isLoading, isFetchingNextPage, hasNextPage } =
+    usePagination({
+      category
+    });
 
-  if (!data) return <div>Bookmark Skeleton </div>;
+  queryKeys.currentPosts = category.queryKey;
+
+  const bookmarks = data?.pages?.map((page) => page?.bookmarks)?.flat();
 
   return (
-    <div className="flex flex-col pt-18">
-      {/* should remove the index as key and bookmark.post.id instead */}
-      {data?.map((bookmark, index) => (
-        <PostCard key={index} post={bookmark.post} />
-      ))}
-    </div>
+    <>
+      {!data && <div>bookmark skeleton</div>}
+      <div className="flex flex-col pt-18">
+        {bookmarks?.map((bookmark) => (
+          <PostCard key={bookmark.id} post={bookmark.post} />
+        ))}
+
+        {isFetchingNextPage && (
+          <div className="text-black">Loading more...</div>
+        )}
+        {!hasNextPage && !isLoading && <div className="">No more posts</div>}
+        
+        <div ref={observerRef} className="h-2"></div>
+      </div>
+    </>
   );
 }
 
 export function BookmarkContent() {
   return (
     <div className="flex flex-col h-dvh bg-background">
-      <PostList />
+      <BookmarkList
+        category={{
+          query: queryBookmarks,
+          queryKey: queryKeys.bookmarks
+        }}
+      />{" "}
     </div>
   );
 }

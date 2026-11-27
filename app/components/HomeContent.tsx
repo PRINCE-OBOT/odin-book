@@ -82,12 +82,8 @@ export function HomeContent() {
       >
         <PostsCarousel
           activeTab={activeTab}
-          postCategory={[
-            { query: queryForYouPosts, queryKey: queryKeys.forYou },
-            { query: queryFollowingPosts, queryKey: queryKeys.following }
-          ]}
           emblaRef={emblaRef}
-          pathname="/"
+          pathname='/'
         />
 
         <AnimatePresence>

@@ -1,7 +1,7 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getCurrentPage, local, odinBook } from "@/app/utils/helper";
 import { ScrollHistory } from "./utils/type";
 
@@ -81,7 +81,7 @@ export function useEmbla(pathname?: string) {
 
 export function useScrollHistory({ homePage }: { homePage: ScrollHistory }) {
   const [windowScrollY, setWindowScrollY] = useState(0);
-  const currentPage: string = getCurrentPage({ homePage }) || '';
+  const currentPage: string = getCurrentPage({ homePage }) || "";
 
   useEffect(() => {
     function handleScroll() {
@@ -135,4 +135,36 @@ export function useLockScroll() {
       document.body.style.overflow = "auto";
     };
   }, []);
+}
+
+export function usePagination({ profileId, category }) {
+  const observerRef = useRef<HTMLDivElement>(null);
+
+  const { data, fetchNextPage, isLoading, isFetchingNextPage, hasNextPage } =
+    category.query({
+      profileId
+    });
+
+  useEffect(() => {
+    const el = observerRef.current;
+
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isFetchingNextPage && hasNextPage) {
+          fetchNextPage();
+        }
+      },
+      {
+        threshold: 0.5
+      }
+    );
+
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [observerRef.current]);
+
+  return { observerRef, data, isFetchingNextPage, hasNextPage, isLoading };
 }

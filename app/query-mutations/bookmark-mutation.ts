@@ -4,14 +4,7 @@ import { Bookmark, Comment, Post } from "../utils/type";
 import { createRepost, undoRepost } from "../lib/actions/repost";
 import { createBookmark, undoBookmark } from "../lib/actions/bookmark";
 import { authorObj, obj } from "../(app)/page";
-import {
-  cancelPostQueries,
-  getPreviousPosts,
-  mutatedPost,
-  mutatedPosts,
-  setCurrentPosts,
-  setPreviousPosts
-} from "../utils/mutation-helper";
+import { mutatedPost, mutatedPosts } from "../utils/mutation-helper";
 
 interface BookmarkProps {
   id: string;
@@ -76,18 +69,20 @@ export function useBookmarkMutation() {
         queryKey: queryKeys.currentPost
       });
 
-      await cancelPostQueries({ queryClient });
+      await queryClient.cancelQueries({ queryKey: ["posts"] });
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
         queryKeys.currentPost
       );
 
-      const queryPreviousPosts = getPreviousPosts({ queryClient });
-
       const previousBookmarks = queryClient.getQueryData<Bookmark[]>(
         queryKeys.bookmarks
       );
+
+      const previousPosts = queryClient.getQueriesData({
+        queryKey: ["posts"]
+      });
 
       // Optimistically update the post detail
       queryClient.setQueryData<Post>(queryKeys.currentPost, (post) => {
@@ -102,18 +97,44 @@ export function useBookmarkMutation() {
 
       // Optimistically update the home feed - if updated useQuery runs and update the post data in components
 
-      setCurrentPosts({
-        queryClient,
-        postId,
-        actionKey: "bookmarks",
-        actionDone: bookmarked
-      });
+      queryClient.setQueriesData<{ posts: Post[] }>(
+        { queryKey: ["posts"] },
+        (postsObj) => {
+          if (!postsObj) return postsObj;
 
-      queryClient.setQueryData<Bookmark[]>(queryKeys.bookmarks, (bookmarks) => {
-        if (!bookmarks) return bookmarks;
+          return mutatedPosts({
+            postsObj,
+            postId,
+            actionKey: "bookmarks",
+            actionDone: bookmarked
+          });
+        }
+      );
 
-        return bookmarks.filter((bookmark) => bookmark?.post?.id !== postId);
-      });
+      queryClient.setQueryData<{ bookmarks: Bookmark[] }>(
+        queryKeys.bookmarks,
+        (bookmarkObj) => {
+          if (!bookmarked) {
+            queryClient.invalidateQueries({
+              queryKey: queryKeys.bookmarks
+            });
+          } else {
+            if (!bookmarkObj) return bookmarkObj;
+
+            return {
+              ...bookmarkObj,
+              pages: bookmarkObj?.pages?.map((page) => {
+                return {
+                  ...page,
+                  bookmarks: page.bookmarks.filter(
+                    (bookmark) => bookmark?.post?.id !== postId
+                  )
+                };
+              })
+            };
+          }
+        }
+      );
 
       // This is passed to onError
       return {
@@ -133,20 +154,26 @@ export function useBookmarkMutation() {
       // Roll back home feed
       queryClient.setQueryData(queryKeys.currentPosts, context.previousPosts);
 
-      setPreviousPosts({ queryClient, context });
+      context?.previousPosts?.forEach(([queryKey, data]) => {
+        queryClient.setQueryData(queryKey, data);
+      });
 
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
 
     // Runs after success OR failure
-    onSettled: () => {
+    onSettled: (_data, _error, _variable, context) => {
       // Mark detail as stale and refetch if active(active means, data is used on the screen or when visit again)
       queryClient.invalidateQueries({
         queryKey: queryKeys.currentPost
       });
 
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.bookmarks
+      context?.previousPosts?.forEach(([queryKey, data]) => {
+        if (data) return;
+
+        queryClient.invalidateQueries({
+          queryKey
+        });
       });
     }
   });
