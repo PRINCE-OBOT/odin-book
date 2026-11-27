@@ -26,9 +26,9 @@ function BookmarkList({ category }) {
         ))}
 
         {isFetchingNextPage && (
-          <div className="flex justify-center items-center text-faint">
-            Loading more...
+          <div className="flex justify-center items-center text-faint gap-x-2">
             <Spinner />
+            Loading more...
           </div>
         )}
         {!hasNextPage && !isLoading && (

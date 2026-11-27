@@ -197,10 +197,6 @@ export function useFollowMutation({
       queryClient.invalidateQueries({
         queryKey: queryKeys.profile(username as string)
       });
-
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.currentPost
-      });
     }
   });
 }

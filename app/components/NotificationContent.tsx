@@ -6,8 +6,9 @@ import Link from "next/link";
 import { Period } from "../components/Ui";
 import { useRouter } from "next/navigation";
 import { queryNotifications } from "../hooks-server";
-import { queryKeys, trim } from "../utils/helper";
+import { queryKeys, TimeAgoFormatter, trim } from "../utils/helper";
 import { useQueryClient } from "@tanstack/react-query";
+import TimeAgo from "react-timeago";
 
 interface PostProps {
   caption: string;
@@ -48,7 +49,7 @@ function NotificationCardDetails({ children }) {
   return <div className="flex flex-1 flex-col gap-y-2">{children}</div>;
 }
 
-function FollowedNotification({ from, id }) {
+function FollowedNotification({ from, id, createdAt }) {
   return (
     <NotificationCardLink href={`/${from.username}?notificationId=${id}`}>
       <div>
@@ -59,7 +60,10 @@ function FollowedNotification({ from, id }) {
         <div className="">
           <span className="font-bold">{from.name} </span>
           <span className="font-normal">Followed you</span> <Period />{" "}
-          <span className="text-faint">13h</span>
+          <span className="text-faint">
+            {" "}
+            <TimeAgo date={createdAt} formatter={TimeAgoFormatter} />
+          </span>
         </div>
       </NotificationCardDetails>
     </NotificationCardLink>
@@ -68,7 +72,8 @@ function FollowedNotification({ from, id }) {
 
 function PostLikeNotification({
   post,
-  notificationId
+  notificationId,
+  createdAt
 }: PostLikeNotificationProps) {
   return (
     <NotificationCardLink
@@ -84,7 +89,10 @@ function PostLikeNotification({
             <div className="">
               <span className="font-bold">Fred Hall</span>
               <span className="font-normal"> liked your post</span> <Period />
-              <span className="text-faint">13h</span>
+              <span className="text-faint">
+                {" "}
+                <TimeAgo date={createdAt} formatter={TimeAgoFormatter} />
+              </span>
             </div>
 
             <div className="text-faint">{trim(`${post.caption}`, 100)}</div>
@@ -105,7 +113,7 @@ function PostLikeNotification({
   );
 }
 
-function CommentLikeNotification({ comment, id }) {
+function CommentLikeNotification({ comment, id, createdAt }) {
   return (
     <NotificationCardLink
       href={`/posts/${comment.postId}/comments/${comment.id}?notificationId=${id}`}
@@ -120,7 +128,10 @@ function CommentLikeNotification({ comment, id }) {
             <span className="font-bold">John</span>
             <span className="font-normal"> liked your reply</span>
             <Period />
-            <span className="text-faint">13h</span>
+            <span className="text-faint">
+              {" "}
+              <TimeAgo date={createdAt} formatter={TimeAgoFormatter} />
+            </span>
           </div>
 
           <div className="text-faint">{trim(`${comment?.content}`, 100)}</div>
@@ -138,7 +149,8 @@ export function CommentNotification({
   id,
   comment,
   from,
-  to
+  to,
+  createdAt
 }: CommentNotificationProps) {
   return (
     <NotificationCardLink
@@ -148,7 +160,7 @@ export function CommentNotification({
         onClick={(e) => e.stopPropagation()}
         href={`/${from?.username}?notificationId=${id}`}
       >
-        <PostImg imgUrl={from?.profileImgUrl || ''} />
+        <PostImg imgUrl={from?.profileImgUrl || ""} />
       </Link>
 
       <NotificationCardDetails>
@@ -157,7 +169,8 @@ export function CommentNotification({
             <div>
               <span className="font-bold">{from?.name} </span>
               <span className="font-normal text-faint">
-                {from?.username} <Period /> 3d
+                {from?.username} <Period />{" "}
+                <TimeAgo date={createdAt} formatter={TimeAgoFormatter} />
               </span>
             </div>
 
@@ -196,18 +209,32 @@ export function NotificationCardLink({ children, href }) {
 }
 
 function NotificationCardManager({ notification }: { notification: props }) {
-  const { id, type, post, comment, from, to } = notification;
+  const { id, type, post, comment, from, to, createdAt } = notification;
 
   return (
     <>
       {type === "FOLLOW" ? (
-        <FollowedNotification from={from} id={id} />
+        <FollowedNotification from={from} id={id} createdAt={createdAt} />
       ) : type === "COMMENT" ? (
-        <CommentNotification comment={comment} from={from} to={to} id={id} />
+        <CommentNotification
+          comment={comment}
+          from={from}
+          to={to}
+          id={id}
+          createdAt={createdAt}
+        />
       ) : type === "POST_LIKE" ? (
-        <PostLikeNotification post={post} notificationId={id} />
+        <PostLikeNotification
+          post={post}
+          notificationId={id}
+          createdAt={createdAt}
+        />
       ) : type === "COMMENT_LIKE" ? (
-        <CommentLikeNotification comment={comment} id={id} />
+        <CommentLikeNotification
+          comment={comment}
+          id={id}
+          createdAt={createdAt}
+        />
       ) : (
         ""
       )}

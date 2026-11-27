@@ -142,18 +142,20 @@ export function PostList({ category, profileId }: PostListProps) {
 
   const posts = data?.pages?.map((page) => page?.posts)?.flat();
 
+  if (!data) return <div>post skeleton</div>;
+
   return (
     <>
-      {!data && <div>post skeleton</div>}
+      {/* {!data && <div>post skeleton</div>} */}
       <div className="flex-1 flex flex-col gap-y-4">
         {posts?.map((post) => (
           <PostCard key={post.id} post={post} profileId={profileId} />
         ))}
 
         {isFetchingNextPage && (
-          <div className="flex justify-center items-center text-faint">
-            Loading more...
+          <div className="flex justify-center items-center text-faint gap-x-2">
             <Spinner />
+            Loading more...
           </div>
         )}
         {!hasNextPage && !isLoading && (

@@ -99,6 +99,8 @@ export function PostDetailContent({ postId }: { postId: string }) {
           iconSize={20}
         />
 
+        <div className="border-b-[0.1px] border-b-faint-lg pt-1"></div>
+
         <CommentList
           post={data}
           comments={comments}
@@ -133,7 +135,7 @@ function CommentCard({ post, comment, commentLikeMutation }) {
         exit={{ scale: 0 }}
         className="flex flex-1 gap-x-2 py-2"
       >
-        <Link href="/username" className="flex">
+        <Link href={comment?.author?.username} className="flex">
           <ProfileImg profileImgUrl={comment?.author?.profileImgUrl} />
         </Link>
 
@@ -152,7 +154,10 @@ function CommentCard({ post, comment, commentLikeMutation }) {
               <Period />
               <div className="text-nowrap">
                 {" "}
-                <TimeAgo date={comment.createdAt} formatter={TimeAgoFormatter} />
+                <TimeAgo
+                  date={comment.createdAt}
+                  formatter={TimeAgoFormatter}
+                />
               </div>
             </div>
 
@@ -179,16 +184,19 @@ function CommentCard({ post, comment, commentLikeMutation }) {
 
 function CommentList({ post, comments, commentLikeMutation }) {
   return (
-    <div className=" border-y-[0.1px] border-y-faint-lg pt-1">
+    <div>
       {comments ? (
-        comments.map((comment) => (
-          <CommentCard
-            post={post}
-            key={comment.id}
-            comment={comment}
-            commentLikeMutation={commentLikeMutation}
-          />
-        ))
+        <>
+          {comments.map((comment) => (
+            <CommentCard
+              post={post}
+              key={comment.id}
+              comment={comment}
+              commentLikeMutation={commentLikeMutation}
+            />
+          ))}
+          <div className="border-b-[0.1px] border-b-faint-lg pt-1"></div>
+        </>
       ) : (
         <div>Comment Skeleton</div>
       )}
