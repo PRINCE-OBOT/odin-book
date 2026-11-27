@@ -57,22 +57,6 @@ async function postLikeCreation({
       postId: postId
     });
   }
-
-  updateTag(`posts-${userId}`);
-  updateTag(`posts`);
-  updateTag(`post-${postId}`);
-  updateTag(`bookmarks-${userId}`);
-  updateTag(`notifications-${post.authorId}`);
-
-  updateTag(`posts-liked-by-me-${profileId}`);
-  updateTag(`posts-reposted-by-me-${profileId}`);
-  updateTag(`posts-replied-by-me-${profileId}`);
-
-  if (profileId === userId) return;
-
-  revalidateTag(`posts-liked-by-me-${userId}`, "max");
-  revalidateTag(`posts-reposted-by-me-${userId}`, "max");
-  revalidateTag(`posts-replied-by-me-${userId}`, "max");
 }
 
 export async function createPostLike(
@@ -151,20 +135,6 @@ async function postLikeUndo({
   if (postLikes.length === 0) return;
 
   await prisma.postLike.deleteMany({ where });
-
-  updateTag(`posts-${userId}`);
-  updateTag(`posts`);
-  updateTag(`bookmarks-${userId}`);
-
-  updateTag(`posts-liked-by-me-${profileId}`);
-  updateTag(`posts-reposted-by-me-${profileId}`);
-  updateTag(`posts-replied-by-me-${profileId}`);
-
-  if (profileId === userId) return;
-
-  revalidateTag(`posts-liked-by-me-${userId}`, "max");
-  revalidateTag(`posts-reposted-by-me-${userId}`, "max");
-  revalidateTag(`posts-replied-by-me-${userId}`, "max");
 }
 
 export async function undoPostLike(

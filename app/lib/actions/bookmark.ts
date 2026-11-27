@@ -34,10 +34,6 @@ async function bookmarkCreation(postId: string, userId: string) {
       postId
     }
   });
-
-  updateTag(`bookmarks-${userId}`);
-  updateTag(`posts`);
-  updateTag(`posts-${userId}`);
 }
 
 export async function createBookmark(
@@ -233,7 +229,7 @@ export async function getBookmarks(
     if (error instanceof AppError) {
       return { success: false, error };
     }
-    
+
     throw new Error("Something went wrong");
   }
 }
@@ -253,10 +249,6 @@ async function bookmarkUndo(postId: string, userId: string) {
   if (bookmarks.length === 0) return;
 
   await prisma.bookmark.deleteMany({ where });
-
-  updateTag(`bookmarks-${userId}`);
-  updateTag(`posts-${userId}`);
-  updateTag(`posts`);
 }
 
 export async function undoBookmark(

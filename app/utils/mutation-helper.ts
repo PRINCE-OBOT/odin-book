@@ -207,3 +207,21 @@ export function mutateMessageInChats({
     }
   });
 }
+
+export function filterPostsAfterPostAction({
+  postsObj,
+  postId
+}: {
+  postsObj: { pages: { posts: Post[] }[] },
+  postId: string
+}) {
+  return {
+    ...postsObj,
+    pages: postsObj?.pages?.map((page) => {
+      return {
+        ...page,
+        posts: page.posts.filter((post) => post?.id !== postId)
+      };
+    })
+  };
+}

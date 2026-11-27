@@ -4,6 +4,7 @@ import { Bookmark, Comment, Post } from "../utils/type";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import { createRepost, undoRepost } from "../lib/actions/repost";
 import {
+  filterPostsAfterPostAction,
   mutatedBookmarks,
   mutatedPost,
   mutatedPosts
@@ -100,11 +101,13 @@ export function useRepostMutation({ profileId }: { profileId: string }) {
         postId
       });
 
-      queryClient.setQueryData<Post[]>(queryKeys.repostedByMe, (posts) => {
-        if (!posts) return posts;
-
-        return posts.filter((post) => post?.id !== postId);
-      });
+      queryClient.setQueryData<{ pages: { posts: Post[] }[] }>(
+        queryKeys.repostedByMe,
+        (postsObj) => {
+          if (!postsObj) return postsObj;
+          return filterPostsAfterPostAction({ postsObj, postId });
+        }
+      );
 
       // This is passed to onError
       return {

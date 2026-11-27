@@ -34,11 +34,11 @@ export const queryKeys = {
   forYou: ["posts", "forYou"],
   following: ["posts", "following"],
   bookmarks: ["bookmarks"],
-  myPosts: ["my-posts"] as "my-posts"[],
 
-  postsLikedByMe: ["posts-liked-by-me"] as "posts-liked-by-me"[],
-  repostedByMe: ["posts-reposted-by-me"] as "posts-reposted-by-me"[],
-  repliedByMe: ["posts-replied-by-me"] as "posts-replied-by-me"[],
+  myPosts: ["profile-posts", "my-posts"],
+  postsLikedByMe: ["profile-posts", "posts-liked-by-me"],
+  repostedByMe: ["profile-posts", "posts-reposted-by-me"],
+  repliedByMe: ["profile-posts", "posts-replied-by-me"],
 
   postDetails: (postId: string) => [postId],
   comments: (postId: string) => ["comments", postId],

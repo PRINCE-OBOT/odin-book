@@ -42,20 +42,6 @@ async function repostCreation({
       postId
     }
   });
-
-  updateTag(`reposts-${userId}`);
-  updateTag(`repost-${postId}`);
-  updateTag(`posts-${userId}`);
-  updateTag(`posts`);
-  updateTag(`bookmarks-${userId}`);
-
-  updateTag(`posts-liked-by-me-${profileId}`);
-  updateTag(`posts-reposted-by-me-${profileId}`);
-  updateTag(`posts-replied-by-me-${profileId}`);
-
-  if (profileId === userId) return;
-
-  revalidateTag(`posts-reposted-by-me-${userId}`, "max");
 }
 
 export async function createRepost(
@@ -167,21 +153,7 @@ async function repostUndo({
 
   if (isRepost.length === 0) return;
 
-  const repost = await prisma.repost.deleteMany({ where });
-
-  updateTag(`reposts-${userId}`);
-  updateTag(`repost-${postId}`);
-  updateTag(`posts-${userId}`);
-  updateTag(`posts`);
-  updateTag(`bookmarks-${userId}`);
-
-  updateTag(`posts-liked-by-me-${profileId}`);
-  updateTag(`posts-reposted-by-me-${profileId}`);
-  updateTag(`posts-replied-by-me-${profileId}`);
-
-  if (profileId === userId) return;
-
-  updateTag(`posts-reposted-by-me-${userId}`);
+  await prisma.repost.deleteMany({ where });
 }
 
 export async function undoRepost(
