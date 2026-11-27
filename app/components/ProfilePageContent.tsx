@@ -384,6 +384,7 @@ export function ProfilePageContent({ username }: { username: string }) {
           </div>
 
           <PostsCarousel
+            key="profile-post-carousel"
             profileId={data.id}
             activeTab={activeTab}
             emblaRef={emblaRef}

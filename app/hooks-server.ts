@@ -87,17 +87,27 @@ export function queryFollowingPosts({}) {
   });
 }
 
-export function queryPosts() {
-  return useQuery({
+export function queryPosts({ profileId }: { profileId: string }) {
+  return useInfiniteQuery({
     queryKey: queryKeys.myPosts,
 
-    queryFn: async () => {
-      const response = await getPosts(null);
+    initialPageParam: "",
+
+    getNextPageParam: (lastPage: { nextCursor: string }) => {
+      return lastPage?.nextCursor ?? undefined;
+    },
+
+    queryFn: async ({ pageParam }) => {
+      const response = await getPosts(null, {
+        postCursor: pageParam,
+        profileId
+      });
+
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.posts;
+      return response.postsObj;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
@@ -121,16 +131,26 @@ export function queryComments(postId: string) {
 }
 
 export function queryPostsLikedByMe({ profileId }: { profileId: string }) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: queryKeys.postsLikedByMe,
 
-    queryFn: async () => {
-      const response = await getPostsLikedByMe(null, profileId);
+    initialPageParam: "",
+
+    getNextPageParam: (lastPage: { nextCursor: string }) => {
+      return lastPage?.nextCursor ?? undefined;
+    },
+
+    queryFn: async ({ pageParam }) => {
+      const response = await getPostsLikedByMe(null, {
+        postCursor: pageParam,
+        profileId
+      });
+
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.posts;
+      return response.postsObj;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
@@ -139,16 +159,26 @@ export function queryPostsLikedByMe({ profileId }: { profileId: string }) {
 }
 
 export function queryPostsRepostedByMe({ profileId }: { profileId: string }) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: queryKeys.repostedByMe,
 
-    queryFn: async () => {
-      const response = await getPostsRepostedByMe(null, profileId);
+    initialPageParam: "",
+
+    getNextPageParam: (lastPage: { nextCursor: string }) => {
+      return lastPage?.nextCursor ?? undefined;
+    },
+
+    queryFn: async ({ pageParam }) => {
+      const response = await getPostsRepostedByMe(null, {
+        postCursor: pageParam,
+        profileId
+      });
+
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.posts;
+      return response.postsObj;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
@@ -157,16 +187,26 @@ export function queryPostsRepostedByMe({ profileId }: { profileId: string }) {
 }
 
 export function queryPostsRepliedByMe({ profileId }: { profileId: string }) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: queryKeys.repliedByMe,
 
-    queryFn: async () => {
-      const response = await getPostsRepliedByMe(null, profileId);
+    initialPageParam: "",
+
+    getNextPageParam: (lastPage: { nextCursor: string }) => {
+      return lastPage?.nextCursor ?? undefined;
+    },
+
+    queryFn: async ({ pageParam }) => {
+      const response = await getPostsRepliedByMe(null, {
+        postCursor: pageParam,
+        profileId
+      });
+
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.posts;
+      return response.postsObj;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];

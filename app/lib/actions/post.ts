@@ -55,15 +55,18 @@ export async function getPost(
   }
 }
 
-export async function getPosts(_prevState: null) {
+export async function getPosts(
+  _prevState: null,
+  { postCursor, profileId }: { postCursor: string; profileId: string }
+) {
   try {
     const session = await customAuth("get my posts");
 
     const userId = session.user?.id;
 
-    const posts = await myPosts(userId!);
+    const postsObj = await myPosts({ userId: userId!, postCursor, profileId });
 
-    return { success: true, posts };
+    return { success: true, postsObj };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -73,11 +76,20 @@ export async function getPosts(_prevState: null) {
   }
 }
 
-async function postLikedByMe(userId: string, profileId: string) {
-  "use cache";
-  cacheTag(`posts-liked-by-me-${profileId}`);
+async function postLikedByMe({
+  userId,
+  postCursor,
+  profileId
+}: {
+  userId: string;
+  postCursor: string;
+  profileId: string;
+}) {
+  unstable_noStore();
 
-  return await prisma.post.findMany({
+  const TAKE = 6;
+
+  const posts = await prisma.post.findMany({
     orderBy: {
       createdAt: "desc"
     },
@@ -88,19 +100,33 @@ async function postLikedByMe(userId: string, profileId: string) {
         }
       }
     },
+    take: TAKE + 1,
+    ...(postCursor ? { cursor: { id: postCursor }, skip: 1 } : {}),
     include: getPostInclude({ userId })
   });
+
+  const hasMore = posts.length > TAKE;
+  const data = hasMore ? posts.slice(0, -1) : posts;
+
+  return { posts: data, nextCursor: data[data.length - 1]?.id ?? null };
 }
 
-export async function getPostsLikedByMe(_prevState: null, profileId: string) {
+export async function getPostsLikedByMe(
+  _prevState: null,
+  { postCursor, profileId }: { postCursor: string; profileId: string }
+) {
   try {
     const session = await customAuth("get posts liked me");
 
     const userId = session.user?.id;
 
-    const posts = await postLikedByMe(userId!, profileId);
+    const postsObj = await postLikedByMe({
+      userId: userId!,
+      postCursor,
+      profileId
+    });
 
-    return { success: true, posts };
+    return { success: true, postsObj };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -110,11 +136,20 @@ export async function getPostsLikedByMe(_prevState: null, profileId: string) {
   }
 }
 
-async function postRepostedByMe(userId: string, profileId: string) {
-  "use cache";
-  cacheTag(`posts-reposted-by-me-${profileId}`);
+async function postRepostedByMe({
+  userId,
+  postCursor,
+  profileId
+}: {
+  userId: string;
+  postCursor: string;
+  profileId: string;
+}) {
+  unstable_noStore();
 
-  return await prisma.post.findMany({
+  const TAKE = 6;
+
+  const posts = await prisma.post.findMany({
     orderBy: {
       createdAt: "desc"
     },
@@ -125,22 +160,33 @@ async function postRepostedByMe(userId: string, profileId: string) {
         }
       }
     },
+    take: TAKE + 1,
+    ...(postCursor ? { cursor: { id: postCursor }, skip: 1 } : {}),
     include: getPostInclude({ userId })
   });
+
+  const hasMore = posts.length > TAKE;
+  const data = hasMore ? posts.slice(0, -1) : posts;
+
+  return { posts: data, nextCursor: data[data.length - 1]?.id ?? null };
 }
 
 export async function getPostsRepostedByMe(
   _prevState: null,
-  profileId: string
+  { postCursor, profileId }: { postCursor: string; profileId: string }
 ) {
   try {
     const session = await customAuth("get posts reposted by me");
 
     const userId = session.user?.id;
 
-    const posts = await postRepostedByMe(userId!, profileId);
+    const postsObj = await postRepostedByMe({
+      userId: userId!,
+      postCursor,
+      profileId
+    });
 
-    return { success: true, posts };
+    return { success: true, postsObj };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -150,11 +196,20 @@ export async function getPostsRepostedByMe(
   }
 }
 
-async function postRepliedByMe(userId: string, profileId: string) {
-  "use cache";
-  cacheTag(`posts-replied-by-me-${profileId}`);
+async function postRepliedByMe({
+  userId,
+  postCursor,
+  profileId
+}: {
+  userId: string;
+  postCursor: string;
+  profileId: string;
+}) {
+  unstable_noStore();
 
-  return await prisma.post.findMany({
+  const TAKE = 6;
+
+  const posts = await prisma.post.findMany({
     orderBy: {
       createdAt: "desc"
     },
@@ -165,19 +220,33 @@ async function postRepliedByMe(userId: string, profileId: string) {
         }
       }
     },
+    take: TAKE + 1,
+    ...(postCursor ? { cursor: { id: postCursor }, skip: 1 } : {}),
     include: getPostInclude({ userId })
   });
+
+  const hasMore = posts.length > TAKE;
+  const data = hasMore ? posts.slice(0, -1) : posts;
+
+  return { posts: data, nextCursor: data[data.length - 1]?.id ?? null };
 }
 
-export async function getPostsRepliedByMe(_prevState: null, profileId: string) {
+export async function getPostsRepliedByMe(
+  _prevState: null,
+  { postCursor, profileId }: { postCursor: string; profileId: string }
+) {
   try {
     const session = await customAuth("get posts reposted by me");
 
     const userId = session.user?.id;
 
-    const posts = await postRepliedByMe(userId!, profileId);
+    const postsObj = await postRepliedByMe({
+      userId: userId!,
+      postCursor,
+      profileId
+    });
 
-    return { success: true, posts };
+    return { success: true, postsObj };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -203,7 +272,7 @@ export async function getForYouPosts(
     if (error instanceof AppError) {
       return { success: false, error };
     }
-    console.log(error)
+
     throw new Error(
       `Something went wrong while getting for you posts ${error}`
     );
@@ -311,7 +380,6 @@ async function followingPosts({
   unstable_noStore();
 
   const TAKE = 6;
-  
 
   const posts = await prisma.post.findMany({
     where: {
@@ -337,19 +405,35 @@ async function followingPosts({
   return { posts: data, nextCursor: data[data.length - 1]?.id ?? null };
 }
 
-async function myPosts(userId: string) {
-  "use cache";
-  cacheTag(`posts-${userId}`);
+async function myPosts({
+  userId,
+  postCursor,
+  profileId
+}: {
+  userId: string;
+  postCursor: string;
+  profileId: string;
+}) {
+  unstable_noStore();
 
-  return await prisma.post.findMany({
+  const TAKE = 6;
+
+  const posts = await prisma.post.findMany({
     orderBy: {
       createdAt: "desc"
     },
     where: {
-      authorId: userId
+      authorId: profileId
     },
+    take: TAKE + 1,
+    ...(postCursor ? { cursor: { id: postCursor }, skip: 1 } : {}),
     include: getPostInclude({ userId })
   });
+
+  const hasMore = posts.length > TAKE;
+  const data = hasMore ? posts.slice(0, -1) : posts;
+
+  return { posts: data, nextCursor: data[data.length - 1]?.id ?? null };
 }
 
 async function postCreation(formData: FormData, userId: string) {
@@ -373,9 +457,6 @@ async function postCreation(formData: FormData, userId: string) {
       mediaType: (media as { type: string }).type
     }
   });
-
-  updateTag(`posts-${userId}`);
-  updateTag(`posts`);
 }
 
 async function singlePost(postId: string, userId: string) {

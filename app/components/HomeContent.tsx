@@ -81,9 +81,10 @@ export function HomeContent() {
         className="flex flex-col h-dvh bg-background pt-30"
       >
         <PostsCarousel
+          key="homepage-post-carousel"
           activeTab={activeTab}
           emblaRef={emblaRef}
-          pathname='/'
+          pathname="/"
         />
 
         <AnimatePresence>

@@ -136,8 +136,6 @@ export function PostList({ category, profileId }: PostListProps) {
 
   queryKeys.currentPosts = category.queryKey;
 
-  if (!data) return <div>post skeleton</div>;
-
   const posts = data?.pages?.map((page) => page?.posts)?.flat();
 
   return (
@@ -179,12 +177,14 @@ export function PostsCarousel({
                     query: queryForYouPosts,
                     queryKey: queryKeys.forYou
                   }}
+                  profileId={profileId}
                 />
               )}
 
-              {activeTab === 0 && pathname !== path && (
+              {activeTab === 0 && pathname !== "/" && (
                 <PostList
                   category={{ query: queryPosts, queryKey: queryKeys.myPosts }}
+                  profileId={profileId}
                 />
               )}
             </div>
@@ -195,37 +195,41 @@ export function PostsCarousel({
                     query: queryFollowingPosts,
                     queryKey: queryKeys.following
                   }}
+                  profileId={profileId}
                 />
               )}
 
-              {activeTab === 2 && pathname !== path && (
+              {activeTab === 2 && pathname !== "/" && (
                 <PostList
                   category={{
                     query: queryPostsRepliedByMe,
                     queryKey: queryKeys.repliedByMe
                   }}
+                  profileId={profileId}
                 />
               )}
             </div>
 
             <div className="embla__slide" key={2}>
-              {activeTab === 2 && pathname !== path && (
+              {activeTab === 2 && pathname !== "/" && (
                 <PostList
                   category={{
                     query: queryPostsRepostedByMe,
                     queryKey: queryKeys.repostedByMe
                   }}
+                  profileId={profileId}
                 />
               )}
             </div>
 
             <div className="embla__slide" key={3}>
-              {activeTab === 3 && pathname !== path && (
+              {activeTab === 3 && pathname !== "/" && (
                 <PostList
                   category={{
                     query: queryPostsLikedByMe,
                     queryKey: queryKeys.postsLikedByMe
                   }}
+                  profileId={profileId}
                 />
               )}
             </div>
