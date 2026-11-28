@@ -9,7 +9,7 @@ import {
   useState
 } from "react";
 import { ButtonCarousel, Follow, Toast } from "../components/Ui";
-import { PostsCarousel } from "../components/PostsCarousel";
+import { PostList, PostsCarousel } from "../components/PostsCarousel";
 import {
   ArrowLeft,
   Heart,
@@ -19,6 +19,7 @@ import {
   Search
 } from "lucide-react";
 import {
+  queryFollowingPosts,
   queryPosts,
   queryPostsLikedByMe,
   queryPostsRepliedByMe,
@@ -390,6 +391,53 @@ export function ProfilePageContent({ username }: { username: string }) {
             emblaRef={emblaRef}
             pathname={`/${username}`}
           />
+
+          <PostsCarousel emblaRef={emblaRef}>
+            <div className="embla__slide" key={"my-posts"}>
+              {activeTab === 0 && (
+                <PostList
+                  category={{ query: queryPosts, queryKey: queryKeys.myPosts }}
+                  profileId={data?.id}
+                />
+              )}
+            </div>
+
+            <div className="embla__slide" key={"post-replied-by-me"}>
+              {activeTab === 2 && (
+                <PostList
+                  category={{
+                    query: queryPostsRepliedByMe,
+                    queryKey: queryKeys.repliedByMe
+                  }}
+                  profileId={data.id}
+                />
+              )}
+            </div>
+
+            <div className="embla__slide" key={"post-reposted-by-me"}>
+              {activeTab === 2 && (
+                <PostList
+                  category={{
+                    query: queryPostsRepostedByMe,
+                    queryKey: queryKeys.repostedByMe
+                  }}
+                  profileId={data?.id}
+                />
+              )}
+            </div>
+
+            <div className="embla__slide" key={"post-liked-by-me"}>
+              {activeTab === 3 && (
+                <PostList
+                  category={{
+                    query: queryPostsLikedByMe,
+                    queryKey: queryKeys.postsLikedByMe
+                  }}
+                  profileId={data?.id}
+                />
+              )}
+            </div>
+          </PostsCarousel>
         </motion.div>
       </AnimatePresence>
     </>

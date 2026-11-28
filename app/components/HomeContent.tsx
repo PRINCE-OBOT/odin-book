@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { queryFollowingPosts, queryForYouPosts } from "../hooks-server";
 
-import { PostsCarousel } from "./PostsCarousel";
+import { PostList, PostsCarousel } from "./PostsCarousel";
 import {
   HomeEmblaContext,
   pathnames,
@@ -86,6 +86,32 @@ export function HomeContent() {
           emblaRef={emblaRef}
           pathname="/"
         />
+
+        <PostsCarousel emblaRef={emblaRef}>
+          <div className="embla__slide" key={"forYouPosts"}>
+            {activeTab === 0 && (
+              <PostList
+                category={{
+                  query: queryForYouPosts,
+                  queryKey: queryKeys.forYou
+                }}
+                profileId={""}
+              />
+            )}
+          </div>
+
+          <div className="embla__slide" key={"followingPosts"}>
+            {activeTab === 1 && (
+              <PostList
+                category={{
+                  query: queryFollowingPosts,
+                  queryKey: queryKeys.following
+                }}
+                profileId={""}
+              />
+            )}
+          </div>
+        </PostsCarousel>
 
         <AnimatePresence>
           {show && (

@@ -168,83 +168,14 @@ export function PostList({ category, profileId }: PostListProps) {
   );
 }
 
-export function PostsCarousel({
-  profileId,
-  pathname,
-  activeTab,
-  emblaRef
-}: PostsCarouselProps) {
+export function PostsCarousel({ children, emblaRef }: PostsCarouselProps) {
   const path = usePathname();
 
   return (
     <div className="flex-1">
       <div className="py-2">
         <div className="embla__viewport" ref={emblaRef}>
-          <div className="embla__container">
-            <div className="embla__slide" key={0}>
-              {activeTab === 0 && "/" === path && (
-                <PostList
-                  category={{
-                    query: queryForYouPosts,
-                    queryKey: queryKeys.forYou
-                  }}
-                  profileId={profileId}
-                />
-              )}
-
-              {activeTab === 0 && pathname !== "/" && (
-                <PostList
-                  category={{ query: queryPosts, queryKey: queryKeys.myPosts }}
-                  profileId={profileId}
-                />
-              )}
-            </div>
-            <div className="embla__slide" key={1}>
-              {activeTab === 1 && "/" === path && (
-                <PostList
-                  category={{
-                    query: queryFollowingPosts,
-                    queryKey: queryKeys.following
-                  }}
-                  profileId={profileId}
-                />
-              )}
-
-              {activeTab === 2 && pathname !== "/" && (
-                <PostList
-                  category={{
-                    query: queryPostsRepliedByMe,
-                    queryKey: queryKeys.repliedByMe
-                  }}
-                  profileId={profileId}
-                />
-              )}
-            </div>
-
-            <div className="embla__slide" key={2}>
-              {activeTab === 2 && pathname !== "/" && (
-                <PostList
-                  category={{
-                    query: queryPostsRepostedByMe,
-                    queryKey: queryKeys.repostedByMe
-                  }}
-                  profileId={profileId}
-                />
-              )}
-            </div>
-
-            <div className="embla__slide" key={3}>
-              {activeTab === 3 && pathname !== "/" && (
-                <PostList
-                  category={{
-                    query: queryPostsLikedByMe,
-                    queryKey: queryKeys.postsLikedByMe
-                  }}
-                  profileId={profileId}
-                />
-              )}
-            </div>
-          </div>
+          <div className="embla__container">{children}</div>
         </div>
       </div>
     </div>

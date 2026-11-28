@@ -1,4 +1,5 @@
 import { EmblaViewportRefType } from "embla-carousel-react";
+import React from "react";
 
 declare global {
   interface Window {
@@ -58,7 +59,7 @@ export interface Bookmark {
   authorId: string;
   createdAt: Date;
   postId: string;
-  post?: Post
+  post?: Post;
 }
 export interface PostLike {
   id: string;
@@ -104,11 +105,8 @@ export interface SvgIconProps {
 }
 
 export interface PostsCarouselProps {
-  postCategory: { fn: () => {}; page: string; data: PostProps[] }[];
   emblaRef: EmblaViewportRefType;
-  activeTab: number;
-  profileId: string;
-  pathname: string;
+  children: React.ReactNode;
 }
 
 export type ViewChangeProps = (currentView: string) => void;
