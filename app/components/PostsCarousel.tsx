@@ -140,8 +140,10 @@ export function PostList({ category, profileId }: PostListProps) {
 
   queryKeys.currentPosts = category.queryKey;
 
+  
   const posts = data?.pages?.map((page) => page?.posts)?.flat();
-
+  
+  // console.log("from post list ", category);
   if (!data) return <div>post skeleton</div>;
 
   return (

@@ -57,7 +57,10 @@ export function queryForYouPosts({}) {
     },
 
     placeholderData: () => {
-      queryKeys.previousPosts = [...queryKeys.currentPosts];
+      // previousPosts is used by ProfilePage, where instead of using current posts which would now be my post,
+      // it use the previousPost, from where the profile was clicked from
+
+      queryKeys.previousPosts = queryKeys.forYou;
     }
   });
 }
@@ -82,7 +85,10 @@ export function queryFollowingPosts({}) {
       return response.postsObj;
     },
     placeholderData: () => {
-      queryKeys.previousPosts = [...queryKeys.currentPosts];
+      // previousPosts is used by ProfilePage, where instead of using current posts which would now be my post,
+      // it use the previousPost, from where the profile was clicked from
+
+      queryKeys.previousPosts = queryKeys.following;
     }
   });
 }
@@ -108,9 +114,6 @@ export function queryPosts({ profileId }: { profileId: string }) {
       }
 
       return response.postsObj;
-    },
-    placeholderData: () => {
-      queryKeys.previousPosts = [...queryKeys.currentPosts];
     }
   });
 }
@@ -276,11 +279,9 @@ export function queryProfile(username: string, { notificationId, postId }) {
           queryKeys.previousPosts
         );
 
-        const profile = postsObj?.posts?.find(
-          (post) => post.id === postId
-        )?.author;
-
-        return profile;
+        return postsObj?.pages
+          .flatMap((page) => page.posts)
+          .find((post) => post?.id === postId).author;
       }
     }
   });

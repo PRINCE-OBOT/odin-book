@@ -585,6 +585,7 @@ function getPostInclude({ userId }: { userId: string }) {
     },
     author: {
       select: {
+        id: true,
         name: true,
         bio: true,
         username: true,

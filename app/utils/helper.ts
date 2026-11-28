@@ -55,7 +55,7 @@ export const queryKeys = {
   ] as "unseenNotificationCount"[],
   chats: ["chats"],
 
-  previousPosts: [] as PostsQueryProps[],
+  previousPosts: [] as string[],
   currentPosts: [] as PostsQueryProps[],
   currentPost: [] as string[],
   currentComment: [] as string[],

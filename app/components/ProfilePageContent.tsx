@@ -317,9 +317,10 @@ export function ProfilePageContent({ username }: { username: string }) {
 
   const isUserMe = username === user?.username;
 
-  if (!data) return <div>Loading profile skeleton</div>;
-
   queryKeys.currentProfile = [username];
+
+  
+  if (!data) return <div>Loading profile skeleton</div>;
 
   return (
     <>
@@ -370,7 +371,6 @@ export function ProfilePageContent({ username }: { username: string }) {
               router={router}
             />
           </div>
-
           <div className="flex gap-x-8 overflow-x-auto scrollbar-hide">
             {buttonCarouselData.map(({ text, Icon }, index) => (
               <ButtonCarousel
@@ -382,16 +382,7 @@ export function ProfilePageContent({ username }: { username: string }) {
                 key={index}
               />
             ))}
-          </div>
-
-          <PostsCarousel
-            key="profile-post-carousel"
-            profileId={data.id}
-            activeTab={activeTab}
-            emblaRef={emblaRef}
-            pathname={`/${username}`}
-          />
-
+          </div>{" "}
           <PostsCarousel emblaRef={emblaRef}>
             <div className="embla__slide" key={"my-posts"}>
               {activeTab === 0 && (
@@ -403,7 +394,7 @@ export function ProfilePageContent({ username }: { username: string }) {
             </div>
 
             <div className="embla__slide" key={"post-replied-by-me"}>
-              {activeTab === 2 && (
+              {activeTab === 1 && (
                 <PostList
                   category={{
                     query: queryPostsRepliedByMe,
