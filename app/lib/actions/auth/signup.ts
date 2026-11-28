@@ -1,7 +1,6 @@
-
 "use server";
 
-import { signIn } from "@/auth";
+import { signIn, signOut } from "@/auth";
 import { signupSchema } from "@/app/lib/validation/auth";
 import { createUser, SignupError } from "@/app/lib/auth/signup";
 
@@ -16,7 +15,7 @@ export async function handleSignup(
     name: formData.get("name"),
     username: formData.get("username"),
     password: formData.get("password"),
-    confirmPassword: formData.get("confirmPassword"),
+    confirmPassword: formData.get("confirmPassword")
   });
 
   if (!parsed.success) {
@@ -46,4 +45,8 @@ export const googleSignIn = async () => {
 
 export const githubSignIn = async () => {
   await signIn("github", { redirectTo: "/" });
+};
+
+export const logoutUser = async () => {
+  await signOut({ redirectTo: "/auth/login" });
 };

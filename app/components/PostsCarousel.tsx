@@ -169,8 +169,6 @@ export function PostList({ category, profileId }: PostListProps) {
 }
 
 export function PostsCarousel({ children, emblaRef }: PostsCarouselProps) {
-  const path = usePathname();
-
   return (
     <div className="flex-1">
       <div className="py-2">

@@ -1,12 +1,13 @@
 "use client";
 
-import { Bookmark, Circle, LogOut, LucideCircleCheck, Moon, User } from "lucide-react";
-import { queryProfile } from "../hooks-server";
+import { signOut } from "@/auth";
+import { Bookmark, Circle, LogOut, Moon, User } from "lucide-react";
 import { Follow, ProfileImg } from "./Ui";
 import Link from "next/link";
 import { useSidebar } from "./useHomeSidebar";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useActionState, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../utils/helper";
+import { logoutUser } from "../lib/actions/auth/signup";
 
 function SidebarHeaderContent({ data }) {
   const { closeSidebar } = useSidebar();
@@ -29,6 +30,22 @@ function SidebarHeaderContent({ data }) {
   );
 }
 
+export function LogoutButton({ text, Icon }) {
+  const [_logoutState, logoutAction, _loginPending] = useActionState(
+    logoutUser,
+    null
+  );
+
+  return (
+    <form action={logoutAction}>
+      <button type="submit" className="grid grid-cols-[20px_1fr] gap-x-4">
+        <div>{<Icon />}</div>
+        <div>{text}</div>
+      </button>
+    </form>
+  );
+}
+
 const SidebarLists = [
   {
     id: "profile",
@@ -43,7 +60,7 @@ const SidebarLists = [
     route: "/bookmark"
   },
   {
-    id: "Logout",
+    id: "logout",
     Icon: LogOut,
     text: "Logout",
     route: "/bookmark"
@@ -170,9 +187,13 @@ export function HomeSidebarContent({ data }) {
         <SidebarHeaderContent data={data} />
 
         <div className="flex flex-col gap-y-6 text-xl py-8">
-          {SidebarLists.map((list) => (
-            <List key={list.id} list={list} username={user.username}></List>
-          ))}
+          {SidebarLists.map((list) =>
+            list.id === "logout" ? (
+              <LogoutButton key={list.id} Icon={list.Icon} text={list.text} />
+            ) : (
+              <List key={list.id} list={list} username={user.username}></List>
+            )
+          )}
         </div>
 
         <div className="flex items-end pb-5">

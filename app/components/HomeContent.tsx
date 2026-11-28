@@ -80,13 +80,6 @@ export function HomeContent() {
         animate={{ scale: 1 }}
         className="flex flex-col h-dvh bg-background pt-30"
       >
-        <PostsCarousel
-          key="homepage-post-carousel"
-          activeTab={activeTab}
-          emblaRef={emblaRef}
-          pathname="/"
-        />
-
         <PostsCarousel emblaRef={emblaRef}>
           <div className="embla__slide" key={"forYouPosts"}>
             {activeTab === 0 && (
