@@ -22,6 +22,7 @@ import {
   queryPostsRepostedByMe
 } from "../hooks-server";
 import { usePagination } from "../hooks";
+import { PostSkeleton } from "./Skeleton";
 
 interface PostCardProps {
   post: Post;
@@ -140,11 +141,10 @@ export function PostList({ category, profileId }: PostListProps) {
 
   queryKeys.currentPosts = category.queryKey;
 
-  
   const posts = data?.pages?.map((page) => page?.posts)?.flat();
-  
+
   // console.log("from post list ", category);
-  if (!data) return <div>post skeleton</div>;
+  if (!data) return <PostSkeleton/>;
 
   return (
     <>

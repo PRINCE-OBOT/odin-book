@@ -5,6 +5,7 @@ import { createRepost, undoRepost } from "../lib/actions/repost";
 import { createBookmark, undoBookmark } from "../lib/actions/bookmark";
 import { authorObj, obj } from "../(app)/page";
 import { mutatedPost, mutatedPosts } from "../utils/mutation-helper";
+import { usePathname } from "next/navigation";
 
 interface BookmarkProps {
   id: string;
@@ -29,6 +30,7 @@ export const bookmarks: BookmarkProps[] = [];
 
 export function useBookmarkMutation() {
   const queryClient = useQueryClient();
+  const pathname = usePathname();
 
   return useMutation({
     mutationFn: async ({
@@ -70,6 +72,10 @@ export function useBookmarkMutation() {
       });
 
       await queryClient.cancelQueries({ queryKey: ["posts"] });
+
+      if (pathname !== "/") {
+        await queryClient.cancelQueries({ queryKey: ["profile-posts"] });
+      }
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
@@ -115,19 +121,21 @@ export function useBookmarkMutation() {
         }
       );
 
-      queryClient.setQueriesData<{ posts: Post[] }>(
-        { queryKey: ["profile-posts"] },
-        (postsObj) => {
-          if (!postsObj) return postsObj;
+      if (pathname !== "/") {
+        queryClient.setQueriesData<{ posts: Post[] }>(
+          { queryKey: ["profile-posts"] },
+          (postsObj) => {
+            if (!postsObj) return postsObj;
 
-          return mutatedPosts({
-            postsObj,
-            postId,
-            actionKey: "bookmarks",
-            actionDone: bookmarked
-          });
-        }
-      );
+            return mutatedPosts({
+              postsObj,
+              postId,
+              actionKey: "bookmarks",
+              actionDone: bookmarked
+            });
+          }
+        );
+      }
 
       queryClient.setQueryData<{ bookmarks: Bookmark[] }>(
         queryKeys.bookmarks,
@@ -177,6 +185,12 @@ export function useBookmarkMutation() {
         queryClient.setQueryData(queryKey, data);
       });
 
+      if (pathname !== "/") {
+        context?.previousProfilePosts?.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data);
+        });
+      }
+
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
 
@@ -189,6 +203,16 @@ export function useBookmarkMutation() {
           queryKey
         });
       });
+
+      if (pathname !== "/") {
+        context?.previousProfilePosts?.forEach(([queryKey, data]) => {
+          if (data) return;
+
+          queryClient.invalidateQueries({
+            queryKey
+          });
+        });
+      }
     }
   });
 }

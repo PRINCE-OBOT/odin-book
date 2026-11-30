@@ -9,6 +9,7 @@ import {
   mutatedPost,
   mutatedPosts
 } from "../utils/mutation-helper";
+import { usePathname } from "next/navigation";
 
 // use this part to control the like and unlike of post
 export function useRepostMutation({
@@ -19,6 +20,7 @@ export function useRepostMutation({
   isUserMe: string;
 }) {
   const queryClient = useQueryClient();
+  const pathname = usePathname();
 
   return useMutation({
     mutationFn: async ({
@@ -60,7 +62,10 @@ export function useRepostMutation({
       });
 
       await queryClient.cancelQueries({ queryKey: ["posts"] });
-      await queryClient.cancelQueries({ queryKey: ["profile-posts"] });
+
+      if (pathname !== "/") {
+        await queryClient.cancelQueries({ queryKey: ["profile-posts"] });
+      }
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
@@ -104,19 +109,21 @@ export function useRepostMutation({
         }
       );
 
-      queryClient.setQueriesData<{ posts: Post[] }>(
-        { queryKey: ["profile-posts"] },
-        (postsObj) => {
-          if (!postsObj) return postsObj;
+      if (pathname !== "/") {
+        queryClient.setQueriesData<{ posts: Post[] }>(
+          { queryKey: ["profile-posts"] },
+          (postsObj) => {
+            if (!postsObj) return postsObj;
 
-          return mutatedPosts({
-            postsObj,
-            postId,
-            actionKey: "reposts",
-            actionDone: reposted
-          });
-        }
-      );
+            return mutatedPosts({
+              postsObj,
+              postId,
+              actionKey: "reposts",
+              actionDone: reposted
+            });
+          }
+        );
+      }
 
       mutatedBookmarks({
         queryClient,
@@ -160,9 +167,11 @@ export function useRepostMutation({
         context.previousPostsRepostedByMe
       );
 
-      context?.previousProfilePosts?.forEach(([queryKey, data]) => {
-        queryClient.setQueryData(queryKey, data);
-      });
+      if (pathname !== "/") {
+        context?.previousProfilePosts?.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data);
+        });
+      }
 
       queryClient.setQueryData(queryKeys.bookmarks, context.previousBookmarks);
     },
@@ -180,6 +189,16 @@ export function useRepostMutation({
           queryKey
         });
       });
+
+      if (pathname !== "/") {
+        context?.previousProfilePosts?.forEach(([queryKey, data]) => {
+          if (data) return;
+
+          queryClient.invalidateQueries({
+            queryKey
+          });
+        });
+      }
     }
   });
 }

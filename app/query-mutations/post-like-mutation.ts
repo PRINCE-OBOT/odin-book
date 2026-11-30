@@ -13,6 +13,7 @@ import {
   mutatedPost,
   mutatedPosts
 } from "../utils/mutation-helper";
+import { usePathname } from "next/navigation";
 
 // use this part to control the like and unlike of post
 export function usePostLikeMutation({
@@ -22,6 +23,7 @@ export function usePostLikeMutation({
   profileId: string;
 }) {
   const queryClient = useQueryClient();
+  const pathname = usePathname();
 
   return useMutation({
     mutationFn: async ({
@@ -57,7 +59,10 @@ export function usePostLikeMutation({
       });
 
       await queryClient.cancelQueries({ queryKey: ["posts"] });
-      await queryClient.cancelQueries({ queryKey: ["profile-posts"] });
+
+      if (pathname !== "/") {
+        await queryClient.cancelQueries({ queryKey: ["profile-posts"] });
+      }
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
@@ -65,6 +70,7 @@ export function usePostLikeMutation({
       );
 
       const previousPosts = queryClient.getQueriesData({ queryKey: ["posts"] });
+
       const previousProfilePosts = queryClient.getQueriesData({
         queryKey: ["profile-posts"]
       });
@@ -101,19 +107,21 @@ export function usePostLikeMutation({
         }
       );
 
-      queryClient.setQueriesData<{ posts: Post[] }>(
-        { queryKey: ["profile-posts"] },
-        (postsObj) => {
-          if (!postsObj) return postsObj;
+      if (pathname !== "/") {
+        queryClient.setQueriesData<{ posts: Post[] }>(
+          { queryKey: ["profile-posts"] },
+          (postsObj) => {
+            if (!postsObj) return postsObj;
 
-          return mutatedPosts({
-            postsObj,
-            postId,
-            actionKey: "likes",
-            actionDone: liked
-          });
-        }
-      );
+            return mutatedPosts({
+              postsObj,
+              postId,
+              actionKey: "likes",
+              actionDone: liked
+            });
+          }
+        );
+      }
 
       mutatedBookmarks({
         queryClient,
@@ -152,9 +160,11 @@ export function usePostLikeMutation({
         queryClient.setQueryData(queryKey, data);
       });
 
-      context?.previousProfilePosts?.forEach(([queryKey, data]) => {
-        queryClient.setQueryData(queryKey, data);
-      });
+      if (pathname !== "/") {
+        context?.previousProfilePosts?.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data);
+        });
+      }
 
       queryClient.setQueryData(
         queryKeys.postsLikedByMe,
@@ -177,6 +187,16 @@ export function usePostLikeMutation({
           queryKey
         });
       });
+
+      if (pathname !== "/") {
+        context?.previousProfilePosts?.forEach(([queryKey, data]) => {
+          if (data) return;
+
+          queryClient.invalidateQueries({
+            queryKey
+          });
+        });
+      }
     }
   });
 }

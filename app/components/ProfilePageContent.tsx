@@ -12,6 +12,7 @@ import { ButtonCarousel, Follow, Toast } from "../components/Ui";
 import { PostList, PostsCarousel } from "../components/PostsCarousel";
 import {
   ArrowLeft,
+  Calendar,
   Heart,
   MessageCircle,
   PenLine,
@@ -37,6 +38,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { TOAST_TIMEOUT } from "../auth/login/page";
 import { socket } from "../lib/socket-io-client";
 import Image from "next/image";
+import { ProfileSkeleton } from "./Skeleton";
+import { format } from "date-fns";
 
 const buttonCarouselData = [
   {
@@ -117,7 +120,7 @@ function ProfileAndCoverImg({
       {isUserMe && (
         <button
           onClick={navigateToEditProfile}
-          className="absolute bg-gray-800 border-faint border-1 bottom-[-50px] right-4 py-1 px-3 font-bold rounded-3xl text-sm"
+          className="absolute border-faint border bottom-12.5 right-4 py-1 px-3 font-bold rounded-3xl text-sm text-black bg-white"
         >
           Edit Profile
         </button>
@@ -184,7 +187,7 @@ function MessageAndFollow({
   return (
     <>
       {!isUserMe && (
-        <div className="flex items-center gap-x-2 max-w-[340px] flex-wrap">
+        <div className="flex items-center gap-x-2 max-w-85 flex-wrap">
           <button
             onClick={handleNavigateToConversation}
             className="flex-1 bg-white text-black px-4 py-2 font-bold rounded-3xl border-1 border-black-trans"
@@ -227,7 +230,7 @@ function ProfileDetailData({
       </div>
 
       <div>{data?.bio}</div>
-      <div className="text-faint">{`${data?.createdAt}`}</div>
+      <div className="text-faint flex gap-x-1 items-center"><Calendar size={16}/> Joined {format(data?.createdAt, "MMMM yyyy")}</div>
       <div className="flex gap-x-6">
         <Follow count={data?._count?.followings} text="Following" />
         <Follow count={data?._count?.followers} text="Followers" />
@@ -319,8 +322,9 @@ export function ProfilePageContent({ username }: { username: string }) {
 
   queryKeys.currentProfile = [username];
 
-  
-  if (!data) return <div>Loading profile skeleton</div>;
+  if (isLoading) return <ProfileSkeleton />;
+
+  if (!data) return <div>Invalid username</div>;
 
   return (
     <>

@@ -9,6 +9,7 @@ import { queryNotifications } from "../hooks-server";
 import { queryKeys, TimeAgoFormatter, trim } from "../utils/helper";
 import { useQueryClient } from "@tanstack/react-query";
 import TimeAgo from "react-timeago";
+import { NotificationListSkeleton } from "./Skeleton";
 
 interface PostProps {
   caption: string;
@@ -245,7 +246,7 @@ function NotificationCardManager({ notification }: { notification: props }) {
 export function NotificationContent() {
   const { data } = queryNotifications();
 
-  if (!data) return;
+  if (!data) return <NotificationListSkeleton />;
 
   return (
     <div className="mt-20 flex-1">

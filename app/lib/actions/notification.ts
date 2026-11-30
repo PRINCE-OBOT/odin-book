@@ -77,6 +77,7 @@ async function notificationGets({ userId }: { userId: string }) {
 
   const profile = {
     select: {
+      id: true,
       name: true,
       bio: true,
       username: true,
