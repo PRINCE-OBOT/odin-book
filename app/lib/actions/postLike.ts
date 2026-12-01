@@ -29,9 +29,9 @@ async function postLikeCreation({
     where: {
       AND: [
         {
-          authorId: userId,
-          postId
-        }
+          authorId: userId
+        },
+        { postId }
       ]
     }
   });
@@ -122,9 +122,9 @@ async function postLikeUndo({
   const where = {
     AND: [
       {
-        postId,
-        authorId: userId
-      }
+        postId
+      },
+      { authorId: userId }
     ]
   };
 

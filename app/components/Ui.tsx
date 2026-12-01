@@ -339,17 +339,11 @@ export function AnimateCount({
         exit={{ y: boolean ? -10 : 10, opacity: 0 }}
         transition={{ duration: 0.2 }}
         className={`absolute left-0`}
-        onAnimationStart={(def) => {
+        onAnimationStart={() => {
           setIsLayoutAnimating(true);
-          if (def === "animate") {
-            console.log(true, def);
-          }
         }}
-        onAnimationComplete={(def) => {
+        onAnimationComplete={() => {
           setIsLayoutAnimating(false);
-          if (def === "animate") {
-            console.log(false, def);
-          }
         }}
       >
         {count}

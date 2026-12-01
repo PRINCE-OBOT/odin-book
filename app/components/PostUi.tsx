@@ -130,7 +130,7 @@ export function PostDetailsHeader() {
   );
 }
 
-export function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
+export function FollowButton({ isUserMe, data, handleMutation }) {
   const followed = data.author.followers.length > 0;
 
   return (
@@ -149,7 +149,7 @@ export function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
   );
 }
 
-export function PostUserDetails({ data, handleMutation, queryKeys, isUserMe }) {
+export function PostUserDetails({ data, handleMutation,  isUserMe }) {
   const profileImgUrl = data?.author?.profileImgUrl;
 
   return (
@@ -163,7 +163,6 @@ export function PostUserDetails({ data, handleMutation, queryKeys, isUserMe }) {
       <FollowButton
         isUserMe={isUserMe}
         data={data}
-        queryKeys={queryKeys}
         handleMutation={handleMutation}
       />
     </UserDetailsWrap>

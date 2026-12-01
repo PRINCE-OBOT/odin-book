@@ -19,9 +19,9 @@ async function bookmarkCreation(postId: string, userId: string) {
     where: {
       AND: [
         {
-          authorId: userId,
-          postId
-        }
+          authorId: userId
+        },
+        { postId }
       ]
     }
   });
@@ -238,9 +238,9 @@ async function bookmarkUndo(postId: string, userId: string) {
   const where = {
     AND: [
       {
-        postId,
-        authorId: userId
-      }
+        postId
+      },
+      { authorId: userId }
     ]
   };
 

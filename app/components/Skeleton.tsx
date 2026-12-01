@@ -24,20 +24,12 @@ function Avatar({
   );
 }
 
-function Divider() {
-  return (
-    <div
-      aria-hidden="true"
-      className="h-px w-full bg-[#eff3f4] dark:bg-[#2f3336]"
-    />
-  );
-}
 
 export function PostSkeleton({ className = "" }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={`w-full border-b border-[#eff3f4] px-4 py-3 dark:border-[#2f3336] ${className}`}
+      className={`w-full px-4 py-3 dark:border-[#2f3336] ${className}`}
     >
       <div className="flex gap-3">
         <Avatar />
@@ -53,15 +45,25 @@ export function PostSkeleton({ className = "" }: SkeletonProps) {
             <div className={line("w-[68%]")} />
           </div>
 
-          <div className={`${pulse} mt-3 aspect-[16/9] w-full rounded-2xl`} />
+          <div className={`${pulse} mt-3 aspect-video w-full rounded-2xl`} />
 
-          <div className="mt-3 flex max-w-[425px] items-center justify-between px-1">
+          <div className="mt-3 flex max-w-106.25 items-center justify-between px-1">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className={`${pulse} h-4 w-4 rounded-full`} />
             ))}
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+export function PostListSkeleton({ count = 4, className = "" }: SkeletonProps) {
+  return (
+    <div className={className}>
+      {Array.from({ length: count }).map((_, index) => (
+        <PostSkeleton key={index} />
+      ))}
     </div>
   );
 }
@@ -163,6 +165,50 @@ export function ChatListSkeleton({ count = 6, className = "" }: SkeletonProps) {
     <div className={className}>
       {Array.from({ length: count }).map((_, index) => (
         <ChatCardSkeleton key={index} />
+      ))}
+    </div>
+  );
+}
+
+export function CommentSkeleton({ className = "" }: SkeletonProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`w-full border-b border-[#eff3f4] px-4 py-3 dark:border-[#2f3336] ${className}`}
+    >
+      <div className="flex gap-3">
+        <Avatar />
+        <div className="min-w-0 flex-1">
+          <div className="mb-2 flex items-center gap-2">
+            <div className={line("w-28", "h-3.5")} />
+            <div className={line("w-20", "h-3")} />
+            <div className={line("w-8", "h-3")} />
+          </div>
+
+          <div className="space-y-2">
+            <div className={line("w-[94%]")} />
+            <div className={line("w-[68%]")} />
+          </div>
+
+          <div className="mt-3 flex max-w-[425px] items-center justify-between px-1">
+            {Array.from({ length: 1 }).map((_, index) => (
+              <div key={index} className={`${pulse} h-4 w-4 rounded-full`} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CommentListSkeleton({
+  count = 4,
+  className = ""
+}: SkeletonProps) {
+  return (
+    <div className={className}>
+      {Array.from({ length: count }).map((_, index) => (
+        <CommentSkeleton key={index} />
       ))}
     </div>
   );

@@ -23,6 +23,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { User } from "lucide-react";
 import { useContext } from "react";
 import Link from "next/link";
+import { CommentSkeleton } from "./Skeleton";
 
 function DateData({ date }) {
   return (
@@ -80,7 +81,7 @@ function CommentDetail({ comment, commentLikeMutation }) {
   );
 }
 
-function PostUserDetails({isUserMe, data, handleMutation }) {
+function PostUserDetails({ isUserMe, data, handleMutation }) {
   const followQueryKeys = { postsQueryKey: queryKeys.previousPosts };
 
   return (
@@ -174,7 +175,8 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
 
   const isUserMe = post?.author?.username === user?.username;
 
-  if (!data) return;
+  if (!data) return <CommentSkeleton />
+  
   queryKeys.currentPost = [postId];
 
   queryKeys.currentComment = ["comment", commentId];

@@ -33,6 +33,7 @@ import { AuthContext, queryKeys, TimeAgoFormatter } from "../utils/helper";
 import { socket } from "../lib/socket-io-client";
 import { AnimatePresence, motion } from "motion/react";
 import TimeAgo from "react-timeago";
+import { CommentListSkeleton, PostSkeleton } from "./Skeleton";
 
 export function PostDetailContent({ postId }: { postId: string }) {
   const { user } = useContext(AuthContext);
@@ -64,11 +65,9 @@ export function PostDetailContent({ postId }: { postId: string }) {
     }
   }, [postLikeMutation.isSuccess]);
 
-  const followQueryKeys = { postsQueryKey: queryKeys.currentPosts };
-
   const isUserMe = data?.author?.username === user?.username;
 
-  if (!data) return <div>Skeleton: useful on page refresh</div>;
+  if (!data) return <PostSkeleton />;
 
   queryKeys.currentPost = [postId];
   queryKeys.currentComments = ["comments", postId];
@@ -81,14 +80,13 @@ export function PostDetailContent({ postId }: { postId: string }) {
         <PostUserDetails
           data={data}
           handleMutation={followMutation}
-          queryKeys={followQueryKeys}
           isUserMe={isUserMe}
         />
 
         <Content
           text={data.caption}
           mediaType={data.mediaType}
-          imgUrl={data.mediaUrl}
+          mediaUrl={data.mediaUrl}
         />
 
         <PostCardFooter
@@ -198,7 +196,7 @@ function CommentList({ post, comments, commentLikeMutation }) {
           <div className="border-b-[0.1px] border-b-faint-lg pt-1"></div>
         </>
       ) : (
-        <div>Comment Skeleton</div>
+        <CommentListSkeleton />
       )}
     </div>
   );

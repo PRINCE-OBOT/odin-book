@@ -6,6 +6,7 @@ import { queryBookmarks } from "../hooks-server";
 import { queryKeys } from "../utils/helper";
 import { PostCard } from "./PostsCarousel";
 import { Spinner } from "./Ui";
+import { PostListSkeleton } from "./Skeleton";
 
 function BookmarkList({ category }) {
   const { observerRef, data, isLoading, isFetchingNextPage, hasNextPage } =
@@ -19,7 +20,7 @@ function BookmarkList({ category }) {
 
   return (
     <>
-      {!data && <div>bookmark skeleton</div>}
+      {!data && <PostListSkeleton />}
       <div className="flex flex-col pt-18">
         {bookmarks?.map((bookmark) => (
           <PostCard key={bookmark.id} post={bookmark.post} />

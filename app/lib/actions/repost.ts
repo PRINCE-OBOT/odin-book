@@ -26,9 +26,9 @@ async function repostCreation({
   const where = {
     AND: [
       {
-        postId,
-        authorId: userId
-      }
+        postId
+      },
+      { authorId: userId }
     ]
   };
 
@@ -143,9 +143,9 @@ async function repostUndo({
   const where = {
     AND: [
       {
-        postId,
-        authorId: userId
-      }
+        postId
+      },
+      { authorId: userId }
     ]
   };
 
