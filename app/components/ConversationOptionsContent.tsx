@@ -29,7 +29,7 @@ export function ConversationOptionsContent({ conversationId }) {
   return (
     <div
       onClick={() => router.back()}
-      className="absolute inset-0 flex flex-col bg-white/50"
+      className="absolute inset-0 flex flex-col bg-white/50 pointer-events-none"
     >
       <AnimatePresence>
         <motion.div

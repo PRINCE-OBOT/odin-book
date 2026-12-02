@@ -202,9 +202,3 @@ export function usePostLikeMutation({
   });
 }
 
-/* 
-click on post and quickly click the like button
-goes to the post list and update the like using the appropriate postId
-but the actual post in server does not get updated just yet
-the actual server get updated after the post detail is liked
-*/

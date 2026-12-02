@@ -42,7 +42,7 @@ export function MessageOptionsContent({ messageId }) {
         initial={{ y: 40 }}
         animate={{ y: 0 }}
         exit={{ y: 40 }}
-        className="absolute bottom-60 left-0 right-0 flex flex-col"
+        className="absolute bottom-60 left-0 right-0 flex flex-col pointer-events-none"
       >
         <div className={`${msgAlign[`${isUserMe}`]} flex flex-col gap-y-2`}>
           <div
