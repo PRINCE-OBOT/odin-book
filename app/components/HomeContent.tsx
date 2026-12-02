@@ -15,6 +15,7 @@ import { usePathname } from "next/navigation";
 import { TOAST_TIMEOUT } from "../auth/login/page";
 import { Toast } from "./Ui";
 import { queryKeys } from "../utils/helper";
+import { ErrorBoundary } from "../custom-error";
 
 function ComposePostButton() {
   const pathname = usePathname();
@@ -83,25 +84,29 @@ export function HomeContent() {
         <PostsCarousel emblaRef={emblaRef}>
           <div className="embla__slide" key={"forYouPosts"}>
             {activeTab === 0 && (
-              <PostList
-                category={{
-                  query: queryForYouPosts,
-                  queryKey: queryKeys.forYou
-                }}
-                profileId={""}
-              />
+              <ErrorBoundary title="Failed to load for you posts">
+                <PostList
+                  category={{
+                    query: queryForYouPosts,
+                    queryKey: queryKeys.forYou
+                  }}
+                  profileId={""}
+                />
+              </ErrorBoundary>
             )}
           </div>
 
           <div className="embla__slide" key={"followingPosts"}>
             {activeTab === 1 && (
-              <PostList
-                category={{
-                  query: queryFollowingPosts,
-                  queryKey: queryKeys.following
-                }}
-                profileId={""}
-              />
+              <ErrorBoundary title="Failed to load following posts">
+                <PostList
+                  category={{
+                    query: queryFollowingPosts,
+                    queryKey: queryKeys.following
+                  }}
+                  profileId={""}
+                />
+              </ErrorBoundary>
             )}
           </div>
         </PostsCarousel>

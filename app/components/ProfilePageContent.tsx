@@ -27,7 +27,7 @@ import {
   queryPostsRepostedByMe,
   queryProfile
 } from "../hooks-server";
-import { useRouter, useSearchParams } from "next/navigation";
+import { notFound, useRouter, useSearchParams } from "next/navigation";
 import { AuthorProps } from "../utils/type";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
 import { AuthContext, queryKeys } from "../utils/helper";
@@ -41,6 +41,7 @@ import Image from "next/image";
 import { ProfileSkeleton } from "./Skeleton";
 import { format } from "date-fns";
 import Link from "next/link";
+import { ErrorBoundary } from "../custom-error";
 
 const buttonCarouselData = [
   {
@@ -386,23 +387,27 @@ export function ProfilePageContent({ username }: { username: string }) {
           exit={{ scale: 0 }}
           className="flex flex-col gap-y-3"
         >
-          <ProfileHeader data={data} router={router} />
-          <div>
-            <ProfileAndCoverImg
-              data={data}
-              isUserMe={isUserMe}
-              router={router}
-            />
+          <ErrorBoundary title="An Error Occurred on Profile Page">
+            <>
+              <ProfileHeader data={data} router={router} />
+              <div>
+                <ProfileAndCoverImg
+                  data={data}
+                  isUserMe={isUserMe}
+                  router={router}
+                />
 
-            <ProfileDetailData data={data} isUserMe={isUserMe} />
+                <ProfileDetailData data={data} isUserMe={isUserMe} />
 
-            <MessageAndFollow
-              data={data}
-              isUserMe={isUserMe}
-              handleMutation={followMutation}
-              router={router}
-            />
-          </div>
+                <MessageAndFollow
+                  data={data}
+                  isUserMe={isUserMe}
+                  handleMutation={followMutation}
+                  router={router}
+                />
+              </div>
+            </>
+          </ErrorBoundary>
           <div className="flex gap-x-8 overflow-x-auto scrollbar-hide">
             {buttonCarouselData.map(({ text, Icon }, index) => (
               <ButtonCarousel
@@ -418,46 +423,57 @@ export function ProfilePageContent({ username }: { username: string }) {
           <PostsCarousel emblaRef={emblaRef}>
             <div className="embla__slide" key={"my-posts"}>
               {activeTab === 0 && (
-                <PostList
-                  category={{ query: queryPosts, queryKey: queryKeys.myPosts }}
-                  profileId={data?.id}
-                />
+                <ErrorBoundary title="Failed to load your posts">
+                  <PostList
+                    category={{
+                      query: queryPosts,
+                      queryKey: queryKeys.myPosts
+                    }}
+                    profileId={data?.id}
+                  />
+                </ErrorBoundary>
               )}
             </div>
 
             <div className="embla__slide" key={"post-replied-by-me"}>
               {activeTab === 1 && (
-                <PostList
-                  category={{
-                    query: queryPostsRepliedByMe,
-                    queryKey: queryKeys.repliedByMe
-                  }}
-                  profileId={data.id}
-                />
+                <ErrorBoundary title="Failed to load posts you replied to">
+                  <PostList
+                    category={{
+                      query: queryPostsRepliedByMe,
+                      queryKey: queryKeys.repliedByMe
+                    }}
+                    profileId={data.id}
+                  />
+                </ErrorBoundary>
               )}
             </div>
 
             <div className="embla__slide" key={"post-reposted-by-me"}>
               {activeTab === 2 && (
-                <PostList
-                  category={{
-                    query: queryPostsRepostedByMe,
-                    queryKey: queryKeys.repostedByMe
-                  }}
-                  profileId={data?.id}
-                />
+                <ErrorBoundary title="Failed to load posts you reposted">
+                  <PostList
+                    category={{
+                      query: queryPostsRepostedByMe,
+                      queryKey: queryKeys.repostedByMe
+                    }}
+                    profileId={data?.id}
+                  />
+                </ErrorBoundary>
               )}
             </div>
 
             <div className="embla__slide" key={"post-liked-by-me"}>
               {activeTab === 3 && (
-                <PostList
-                  category={{
-                    query: queryPostsLikedByMe,
-                    queryKey: queryKeys.postsLikedByMe
-                  }}
-                  profileId={data?.id}
-                />
+                <ErrorBoundary title="Failed to load posts you liked">
+                  <PostList
+                    category={{
+                      query: queryPostsLikedByMe,
+                      queryKey: queryKeys.postsLikedByMe
+                    }}
+                    profileId={data?.id}
+                  />
+                </ErrorBoundary>
               )}
             </div>
           </PostsCarousel>

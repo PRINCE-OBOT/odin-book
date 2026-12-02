@@ -19,5 +19,7 @@ export async function proxy(request: Request) {
 
 // The config tell next.js to only invoke the middleware here when the page route run matches the pattern
 export const config = {
-  matcher: ["/", "/auth/login", "/auth/signup", "/edit-profile", "/post"]
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$).*)"
+  ]
 };
