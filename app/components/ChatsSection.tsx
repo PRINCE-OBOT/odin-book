@@ -101,7 +101,7 @@ export function ChatsSection({
   if (!data) return;
 
   return (
-    <div className="flex-1 pt-5 flex flex-col gap-y-4 relative">
+    <div className="flex-1 pt-6.5 flex flex-col gap-y-4 relative">
       <ChatHeader router={router} />
       <SearchBar router={router} />
       <ChatList data={data} router={router} />

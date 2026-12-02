@@ -83,7 +83,7 @@ export function EditProfileContent() {
       <form
         onSubmit={handleSubmit}
         action={editProfileAction}
-        className="rounded-md bg-white border border-white-trans py-4 px-2"
+        className="rounded-md bg-white border border-white-trans py-4 px-2 max-w-tablet m-auto"
       >
         <div className="grid grid-cols-[auto_1fr_auto] items-center py-4">
           <EditProfileClose />
@@ -98,7 +98,7 @@ export function EditProfileContent() {
         </div>
 
         {/* Cover picture */}
-        <div className="relative h-[100px] bg-pri">
+        <div className="relative h-25 bg-pri ">
           <div className="absolute inset-0 bg-white/50 flex justify-center items-center gap-x-6">
             <EditIcon Icon={Camera} />
           </div>

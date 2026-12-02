@@ -24,6 +24,8 @@
   --sz-sm: 40px;
 
   --mobile: 490px;
+  --tablet: 600px;
+  --desktop: 900px;
 
   /* embla */
   /* max-width: 48rem; */
@@ -34,7 +36,7 @@
 }
 
 :root.dark-theme {
-  --white-trans: rgba(7, 1, 1, 0.6);
+  --white-trans: rgba(255, 255, 255, 0.6);
   --black-trans: rgb(255, 255, 255, 0.1);
   --background: #171717;
   --foreground: #ffffff;
@@ -93,6 +95,8 @@
   --max-width-ssm: var(--sz-sm);
 
   --max-width-mobile: var(--mobile);
+  --max-width-desktop: var(--desktop);
+  --max-width-tablet: var(--tablet);
 }
 
 @utility flex-profile {

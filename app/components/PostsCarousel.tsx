@@ -139,16 +139,16 @@ export function PostList({ category, profileId }: PostListProps) {
       category
     });
 
-  queryKeys.currentPosts = category.queryKey;
+  useEffect(() => {
+    queryKeys.currentPosts = category.queryKey;
+  }, []);
 
   const posts = data?.pages?.map((page) => page?.posts)?.flat();
 
-  // console.log("from post list ", category);
-  if (!data) return <PostListSkeleton/>;
+  if (!data) return <PostListSkeleton />;
 
   return (
     <>
-      {/* {!data && <div>post skeleton</div>} */}
       <div className="flex-1 flex flex-col gap-y-4">
         {posts?.map((post) => (
           <PostCard key={post.id} post={post} profileId={profileId} />

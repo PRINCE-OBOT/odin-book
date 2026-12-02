@@ -44,7 +44,7 @@ function BookmarkList({ category }) {
 
 export function BookmarkContent() {
   return (
-    <div className="flex flex-col h-dvh bg-background">
+    <div className="h-dvh bg-background  max-w-tablet m-auto">
       <BookmarkList
         category={{
           query: queryBookmarks,

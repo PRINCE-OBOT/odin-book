@@ -29,7 +29,7 @@ export function PostSkeleton({ className = "" }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={`w-full px-4 py-3 dark:border-[#2f3336] ${className}`}
+      className={`w-full px-4 py-3 dark:border-[#2f3336] ${className} max-w-tablet m-auto`}
     >
       <div className="flex gap-3">
         <Avatar />
@@ -60,7 +60,7 @@ export function PostSkeleton({ className = "" }: SkeletonProps) {
 
 export function PostListSkeleton({ count = 4, className = "" }: SkeletonProps) {
   return (
-    <div className={className}>
+    <div className={`${className} max-w-tablet m-auto`}>
       {Array.from({ length: count }).map((_, index) => (
         <PostSkeleton key={index} />
       ))}
@@ -71,7 +71,10 @@ export function PostListSkeleton({ count = 4, className = "" }: SkeletonProps) {
 /** X profile header placeholder: banner, overlapping avatar, bio and tabs. */
 export function ProfileSkeleton({ className = "" }: SkeletonProps) {
   return (
-    <div aria-hidden="true" className={`w-full ${className}`}>
+    <div
+      aria-hidden="true"
+      className={`w-full ${className} max-w-tablet m-auto`}
+    >
       <div className={`${pulse} h-32 w-full sm:h-48`} />
 
       <div className="px-4 pb-3">
@@ -133,7 +136,7 @@ export function NotificationListSkeleton({
   className = ""
 }: SkeletonProps) {
   return (
-    <div className={className}>
+    <div className={`${className} max-w-tablet m-auto`}>
       {Array.from({ length: count }).map((_, index) => (
         <NotificationCardSkeleton key={index} />
       ))}
@@ -174,7 +177,7 @@ export function CommentSkeleton({ className = "" }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={`w-full border-b border-[#eff3f4] px-4 py-3 dark:border-[#2f3336] ${className}`}
+      className={`w-full border-b border-[#eff3f4] px-4 py-3 dark:border-[#2f3336]  max-w-tablet m-auto ${className}`}
     >
       <div className="flex gap-3">
         <Avatar />
@@ -206,7 +209,7 @@ export function CommentListSkeleton({
   className = ""
 }: SkeletonProps) {
   return (
-    <div className={className}>
+    <div className={`${className} max-w-tablet m-auto`}>
       {Array.from({ length: count }).map((_, index) => (
         <CommentSkeleton key={index} />
       ))}

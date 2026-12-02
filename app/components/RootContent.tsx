@@ -152,7 +152,7 @@ function HeaderContent({
           transition={{
             bounce: 0.1
           }}
-          className="flex flex-col fixed top-0 left-0 right-0 z-2  mx-auto border-gray-200 py-3 text-black bg-white"
+          className="flex flex-col fixed top-0 left-0 right-0 z-2 max-w-tablet mx-auto border-gray-200 py-3 text-black bg-white"
         >
           <div className="flex flex-col gap-y-6">
             <div className="flex justify-between gap-y-6 px-2">
@@ -228,7 +228,7 @@ function FooterContent({
         <motion.footer
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "100%", opacity: 0 }}
-          className="fixed bottom-0 left-0 right-0  mx-auto border-gray-200 px-4 py-3 flex justify-between text-black bg-white-trans backdrop-blur-3xl"
+          className="fixed bottom-0 left-0 right-0  mx-auto max-w-tablet border-gray-200 px-4 py-3 flex justify-between text-black bg-white-trans backdrop-blur-3xl"
         >
           {footerNavLists.map(({ href, Icon }) => {
             const isActive = pathname === href;

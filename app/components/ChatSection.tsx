@@ -25,7 +25,7 @@ function ChatHeader({ data }: { data: AuthorProps }) {
   const participant = getParticipant(data);
 
   return (
-    <div className="py-6 pl-4 max-h-fit grid grid-cols-[repeat(3,max-content)] items-center gap-x-2">
+    <div className="pt-5 pl-4 max-h-fit grid grid-cols-[repeat(3,max-content)] items-center gap-x-2">
       <div className="pr-4" onClick={() => router.back()}>
         <ArrowLeft />
       </div>

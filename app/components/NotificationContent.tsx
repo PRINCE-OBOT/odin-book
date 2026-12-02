@@ -249,7 +249,7 @@ export function NotificationContent() {
   if (!data) return <NotificationListSkeleton />;
 
   return (
-    <div className="mt-20 flex-1">
+    <div className="mt-20 flex-1  max-w-tablet m-auto">
       {data.map((notification, index) => (
         <NotificationCardManager notification={notification} key={index} />
       ))}

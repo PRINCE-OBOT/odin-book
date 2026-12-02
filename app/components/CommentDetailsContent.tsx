@@ -182,7 +182,10 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
   queryKeys.currentComment = ["comment", commentId];
 
   return (
-    <div ref={emblaRef} className="embla__viewport-comment_details ">
+    <div
+      ref={emblaRef}
+      className="embla__viewport-comment_details  max-w-tablet m-auto"
+    >
       <div className="embla__container-comment_details ">
         <PostDetailContent
           isUserMe={isUserMe}

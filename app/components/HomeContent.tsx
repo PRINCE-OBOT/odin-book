@@ -29,7 +29,7 @@ function ComposePostButton() {
         <motion.button
           animate={{ scale: 1 }}
           exit={{ scale: 0 }}
-          className="origin-bottom-right rounded-full bg-pri absolute right-5 bottom-20 w-[70px] h-[70px]"
+          className="origin-bottom-right rounded-full bg-pri absolute right-5 bottom-20 w-17.5 h-17.5"
         >
           <Link
             href="compose/post"
@@ -79,7 +79,7 @@ export function HomeContent() {
       <motion.div
         initial={{ scale: 1.05 }}
         animate={{ scale: 1 }}
-        className="flex flex-col h-dvh bg-background pt-30"
+        className="flex relative flex-col h-dvh bg-background pt-30 max-w-tablet m-auto"
       >
         <PostsCarousel emblaRef={emblaRef}>
           <div className="embla__slide" key={"forYouPosts"}>

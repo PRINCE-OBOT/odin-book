@@ -17,7 +17,6 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import Image from "next/image";
 
 export function LikeButton({ handleMutation, iconSize, liked, data }) {
   const [isLayoutAnimating, setIsLayoutAnimating] = useState(false);
@@ -170,7 +169,7 @@ export function PostUserDetails({ data, handleMutation,  isUserMe }) {
 }
 
 export function DetailsWrap({ children }) {
-  return <div className="pt-4">{children}</div>;
+  return <div className="pt-4  max-w-tablet m-auto">{children}</div>;
 }
 
 export function UserDetailsWrap({ children }) {

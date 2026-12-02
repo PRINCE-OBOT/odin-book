@@ -70,7 +70,7 @@ export default function ComposePostPage() {
 
       initial={{ scale: 0.9 }}
       animate={{ scale: 1 }}
-      className="absolute inset-0 flex flex-col gap-y-3 py-2 px-2"
+      className="absolute inset-0 flex flex-col gap-y-3 py-2 px-2 max-w-tablet m-auto"
     >
       <ComposeHeader
         isDisabledBtn={isDisabledBtn}

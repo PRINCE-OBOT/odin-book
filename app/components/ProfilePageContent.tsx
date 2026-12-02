@@ -385,7 +385,7 @@ export function ProfilePageContent({ username }: { username: string }) {
           initial={{ scale: 0.95 }}
           animate={{ scale: 1 }}
           exit={{ scale: 0 }}
-          className="flex flex-col gap-y-3"
+          className="flex flex-col gap-y-3 max-w-tablet m-auto"
         >
           <ErrorBoundary title="An Error Occurred on Profile Page">
             <>
