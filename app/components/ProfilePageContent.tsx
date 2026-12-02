@@ -40,6 +40,7 @@ import { socket } from "../lib/socket-io-client";
 import Image from "next/image";
 import { ProfileSkeleton } from "./Skeleton";
 import { format } from "date-fns";
+import Link from "next/link";
 
 const buttonCarouselData = [
   {
@@ -230,10 +231,37 @@ function ProfileDetailData({
       </div>
 
       <div>{data?.bio}</div>
-      <div className="text-faint flex gap-x-1 items-center"><Calendar size={16}/> Joined {format(data?.createdAt, "MMMM yyyy")}</div>
+      <div className="text-faint flex gap-x-1 items-center">
+        <Calendar size={16} /> Joined {format(data?.createdAt, "MMMM yyyy")}
+      </div>
       <div className="flex gap-x-6">
         <Follow count={data?._count?.followings} text="Following" />
         <Follow count={data?._count?.followers} text="Followers" />
+      </div>
+    </div>
+  );
+}
+
+function UserNameDoNotExist() {
+  return (
+    <div>
+      <div className="pt-2 grid grid-cols-[max-content_1fr_max-content] items-center flex-1">
+        <Link href="/" className="pl-4 pr-8">
+          {" "}
+          <ArrowLeft />
+        </Link>
+        <div>
+          <div className="text-black font-bold">User does not exist</div>
+        </div>
+      </div>
+
+      <div className="flex justify-center flex-col items-center gap-y-4 pt-40">
+        <h1 className="text-black font-bold text-2xl text-center">
+          Hmm... this user doesn't exist. Try searching for something else.
+        </h1>
+        <Link href="/" className="text-black font-bold p-2 bg-pri rounded-2xl">
+          Home
+        </Link>
       </div>
     </div>
   );
@@ -324,7 +352,7 @@ export function ProfilePageContent({ username }: { username: string }) {
 
   if (isLoading) return <ProfileSkeleton />;
 
-  if (!data) return <div>Invalid username</div>;
+  if (!data) return <UserNameDoNotExist />;
 
   return (
     <>

@@ -15,7 +15,7 @@ export default function NotFoundPage() {
       </div>
 
       <div className="flex justify-center flex-col items-center gap-y-4 pt-40">
-        <p className="text-faint">
+        <p className="text-faint text-center">
           Hmm... this page doesn't exist. Try searching for something else.
         </p>
         <Link href="/" className="text-black font-bold p-2 bg-pri rounded-2xl">
