@@ -41,7 +41,7 @@ export function ConversationOptionsContent({ conversationId }) {
         >
           <div
             onClick={handleDeleteConversation}
-            className="grid grid-cols-[20px_max-content] gap-x-4 text-red-500 text-sm"
+            className="grid grid-cols-[20px_max-content] gap-x-4 text-red-500 text-sm pointer-events-auto"
           >
             <DeleteIcon size={20} /> <div>Delete conversation</div>
           </div>

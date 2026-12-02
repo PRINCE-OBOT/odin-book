@@ -13,15 +13,20 @@ import TimeAgo from "react-timeago";
 function ChatCard({ chat, router }) {
   const chatCardRef = useRef<HTMLAnchorElement | null>(null);
 
-  const bindHandleDisplayOptions = useLongPress((e) => {
-    e.preventDefault();
+  const bindHandleDisplayOptions = useLongPress(
+    (e) => {
+      e.preventDefault();
 
-    const chatCardY = chatCardRef.current?.getBoundingClientRect();
+      const chatCardY = chatCardRef.current?.getBoundingClientRect();
 
-    router.push(
-      `/chats/options/${chat.conversationId}?chatCardY=${chatCardY?.bottom}`
-    );
-  });
+      router.push(
+        `/chats/options/${chat.conversationId}?chatCardY=${chatCardY?.bottom}`
+      );
+    },
+    {
+      threshold: 200
+    }
+  );
   const conversation = chat?.conversation;
   const [message] = conversation?.messages.slice(-1);
   const user = conversation?.participants[0].user;

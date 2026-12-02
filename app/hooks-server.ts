@@ -280,8 +280,8 @@ export function queryProfile(username: string, { notificationId, postId }) {
         );
 
         return postsObj?.pages
-          ?.flatMap((page) => page.posts)
-          ?.find((post) => post?.id === postId).author;
+          ?.flatMap((page) => page?.posts)
+          ?.find((post) => post?.id === postId)?.author;
       }
     }
   });

@@ -51,7 +51,7 @@ export function MessageOptionsContent({ messageId }) {
             {data.content}
           </div>
 
-          <div className="max-w-fit bg-gray-700 rounded-lg py-2 px-3">
+          <div className="max-w-fit bg-gray-700 rounded-lg py-2 px-3 pointer-events-auto">
             <div
               onClick={handleDeleteMessage}
               className="grid grid-cols-[max-content_20px] gap-x-4 text-red-500 text-sm font-bold cursor-pointer"

@@ -123,13 +123,18 @@ function MessageCard({ message, data, user, conversationMutation }) {
   const isUserMe = message.senderId === user.id;
 
   const msgStyles = {
-    true: "self-end bg-pri",
-    false: "bg-gray-800 self-start"
+    true: "self-end bg-pri text-white",
+    false: "bg-black self-start text-white"
   };
 
-  const handleDisplayOptions = useLongPress(() => {
-    router.push(`/chats/${data.conversationId}/options/${message.id}`);
-  });
+  const handleDisplayOptions = useLongPress(
+    () => {
+      router.push(`/chats/${data.conversationId}/options/${message.id}`);
+    },
+    {
+      threshold: 200
+    }
+  );
 
   return (
     <AnimatePresence initial={conversationMutation.isPending}>
@@ -144,7 +149,7 @@ function MessageCard({ message, data, user, conversationMutation }) {
 
         <div
           {...handleDisplayOptions()}
-          className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-65`}
+          className={`${msgStyles[`${isUserMe}`]} relative p-2 rounded-lg max-w-65 `}
         >
           {message.content}
 
