@@ -67,10 +67,14 @@ export function PostDetailContent({ postId }: { postId: string }) {
 
   const isUserMe = data?.author?.username === user?.username;
 
-  if (!data) return <PostSkeleton />;
+  useEffect(() => {
+    queryKeys.currentPost = [postId];
+    queryKeys.currentComments = ["comments", postId];
+  }, [postId]);
 
-  queryKeys.currentPost = [postId];
-  queryKeys.currentComments = ["comments", postId];
+  if (!data) {
+    return <PostSkeleton />;
+  }
 
   return (
     <DetailsWrap>

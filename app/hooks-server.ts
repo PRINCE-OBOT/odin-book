@@ -302,7 +302,7 @@ export function queryPost(postId: string) {
       const response = await getPost(null, postId);
 
       if (!response.success) {
-        throw new Error(response.error?.message, response.error);
+        throw new Error(response?.error?.message, response.error);
       }
 
       return response.post;
@@ -325,9 +325,13 @@ export function queryPost(postId: string) {
         queryKeys.currentPosts
       );
 
-      return postsObj?.pages
+      const post = postsObj?.pages
         .flatMap((page) => page.posts)
         .find((post) => post?.id === postId);
+
+      queryClient.setQueryData<Post>([post?.id], () => post);
+
+      return post;
     }
   });
 }

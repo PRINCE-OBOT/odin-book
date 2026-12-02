@@ -55,7 +55,7 @@ export function usePostLikeMutation({
     onMutate: async ({ id: postId, liked }: { id: string; liked: boolean }) => {
       // Stop ongoing queries from overwriting our optimistic update
       await queryClient.cancelQueries({
-        queryKey: [postId]
+        queryKey: queryKeys.currentPost
       });
 
       await queryClient.cancelQueries({ queryKey: ["posts"] });
@@ -66,7 +66,7 @@ export function usePostLikeMutation({
 
       // Save current cache values for rollback
       const previousPost = queryClient.getQueryData<Post>(
-        queryKeys.postDetails(postId as string)
+        queryKeys.currentPost
       );
 
       const previousPosts = queryClient.getQueriesData({ queryKey: ["posts"] });
@@ -134,6 +134,7 @@ export function usePostLikeMutation({
         queryKeys.postsLikedByMe,
         (postsObj) => {
           if (!postsObj || !isUserMe) return postsObj;
+
           return filterPostsAfterPostAction({ postsObj, postId });
         }
       );
@@ -200,3 +201,10 @@ export function usePostLikeMutation({
     }
   });
 }
+
+/* 
+click on post and quickly click the like button
+goes to the post list and update the like using the appropriate postId
+but the actual post in server does not get updated just yet
+the actual server get updated after the post detail is liked
+*/

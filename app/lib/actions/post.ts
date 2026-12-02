@@ -30,10 +30,7 @@ export async function createPost(
   }
 }
 
-export async function getPost(
-  _prevState: null,
-  postId: string
-): Promise<{ success: boolean; post?: Post }> {
+export async function getPost(_prevState: null, postId: string): Promise<PostState> {
   try {
     const session = await customAuth("get single post");
 
