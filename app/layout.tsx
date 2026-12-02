@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Mountains_of_Christmas } from "next/font/google";
 import "./globals.css";
-import React, { ReactNode, Suspense } from "react";
-import { auth } from "@/auth";
-import { Session } from "next-auth";
 
-// const geistSans = Geist({
-//   variable: "--font-geist-sans",
-//   subsets: ["latin"]
-// });
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"]
+});
 
-// const geistMono = Geist_Mono({
-//   variable: "--font-geist-mono",
-//   subsets: ["latin"]
-// });
+const mountain = Mountains_of_Christmas({
+  weight: "400",
+  subsets: ["latin"]
+});
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -22,7 +19,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`antialiased flex h-dvh justify-center`}>
+    <html
+      lang="en"
+      className={`${mountain.className} antialiased flex h-dvh justify-center`}
+    >
       <body className="flex-1 max-w-desktop relative px-2">{children}</body>
     </html>
   );
