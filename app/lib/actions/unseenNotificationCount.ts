@@ -6,11 +6,12 @@ import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
 import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
+import { unseenNotificationCountProps } from "@/app/tests/backend/notification.test";
 
 export type UnseenNotificationState = {
   success: boolean;
   error?: AppError;
-  unseenNotificationCount?: number;
+  unseenNotificationCount?: { count: number };
 };
 
 // next feat: notification count

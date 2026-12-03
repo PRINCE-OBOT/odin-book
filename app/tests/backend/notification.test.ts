@@ -17,7 +17,9 @@ vi.mock("@/app/lib/cloudinary", () => ({
 
 vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
-  cacheTag: vi.fn()
+  cacheTag: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_noStore: vi.fn()
 }));
 
 interface PostProps {
@@ -30,7 +32,7 @@ interface notifications {
   notifications: {}[];
 }
 
-interface unseenNotificationCountProps {
+export interface unseenNotificationCountProps {
   unseenNotificationCount: { count: number };
 }
 
@@ -102,13 +104,13 @@ describe("Comment", () => {
 
     const commentId = (
       (await fm.createComment(
+        { postId, profileId: "user-id" },
         null,
-        { postId, to_id: "user-id" },
         formDataComment
       )) as CommentProps
     )?.comment?.id;
-    await fm2.createPostLike(null, { postId, to_id: "user-id" });
-    await fm3.createFollow(null, { followingId: "user-id" });
+    await fm2.createPostLike(null, { postId, profileId: "user-id" });
+    await fm3.createFollow(null, { followerId: "user-id" });
     await fn3.createCommentLike(null, {
       postId,
       commentId,
@@ -133,7 +135,6 @@ describe("Comment", () => {
       (await fn4.getUnseenNotificationCount()) as unseenNotificationCountProps
     ).unseenNotificationCount;
 
-    console.log(userIdTwoNotifications);
     // Assert
     expect(unseenNotification1.count).toBe(3);
     expect(unseenNotification2.count).toBe(0);

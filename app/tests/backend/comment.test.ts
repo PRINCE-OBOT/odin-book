@@ -90,7 +90,7 @@ describe("Comment", () => {
         null,
         formDataComment
       )) as {
-        comment: Comment;
+        comment: Omit<Comment, 'author' | '_count'>;
       }
     )?.comment?.id;
 
