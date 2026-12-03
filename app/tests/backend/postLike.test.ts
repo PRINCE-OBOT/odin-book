@@ -20,7 +20,9 @@ vi.mock("@/app/lib/cloudinary", () => ({
 
 vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
-  cacheTag: vi.fn()
+  cacheTag: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_noStore: vi.fn()
 }));
 
 describe("Post", () => {
@@ -46,7 +48,7 @@ describe("Post", () => {
     ).post?.id as string;
 
     // Action
-    await createPostLike(null, { postId, to_id: "user-id" });
+    await createPostLike(null, { postId, profileId: "user-id" });
     const res = await getPost(null, postId);
 
     // Assert
@@ -65,14 +67,16 @@ describe("Post", () => {
       (await createPost(null, formData)) as { post: { id: string } }
     ).post?.id as string;
 
-    const postLikeId = (
-      (await createPostLike(null, { postId, to_id: "user-id" })) as {
-        postLike: PostLike;
-      }
-    )?.postLike.id;
+    const postLikeId = await createPostLike(null, {
+      postId,
+      profileId: "user-id"
+    });
 
     // Action
-    await undoPostLike(null, postLikeId);
+    await undoPostLike(null, {
+      postId,
+      profileId: "user-id"
+    });
     const res = await getPost(null, postId);
 
     // Assert
