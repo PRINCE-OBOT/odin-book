@@ -478,16 +478,13 @@ async function singlePost(postId: string, userId: string) {
       // `Greater than 0` is equivalent to `current user already (commented | liked | reposted)`
 
       likes: {
-        where: { authorId: userId },
-        select: { id: true }
+        where: { authorId: userId }
       },
       reposts: {
-        where: { authorId: userId },
-        select: { id: true }
+        where: { authorId: userId }
       },
       bookmarks: {
-        where: { authorId: userId },
-        select: { id: true }
+        where: { authorId: userId }
       },
       author: {
         select: {

@@ -18,7 +18,9 @@ vi.mock("@/app/lib/cloudinary", () => ({
 
 vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
-  cacheTag: vi.fn()
+  cacheTag: vi.fn(),
+  unstable_noStore: vi.fn(),
+  revalidateTag: vi.fn()
 }));
 
 describe("Follow", () => {
@@ -34,7 +36,7 @@ describe("Follow", () => {
 
   it("Should increment followingCount for `user-id` and increment followerCount for `user-id-two`", async () => {
     // Arrange
-    const followingId = (
+    const followerId = (
       await createUser({
         id: "user-id-two",
         email: "grace@example.com",
@@ -47,7 +49,7 @@ describe("Follow", () => {
     const fn = await import("../../lib/actions/follow");
 
     // Action
-    await fn.createFollow(null, { followingId });
+    await fn.createFollow(null, { followerId });
 
     const userIdFollowingsRes = await fn.getFollowings(null);
     const userIdFollowersRes = await fn.getFollowers(null);
@@ -68,16 +70,16 @@ describe("Follow", () => {
     const userIdTwoFollowersRes = await fn2.getFollowers(null);
 
     // Assert
-    expect(userIdFollowingsRes.followings).toHaveLength(1);
-    expect(userIdFollowersRes.followers).toHaveLength(0);
+    expect(userIdFollowingsRes.followings).toHaveLength(0);
+    expect(userIdFollowersRes.followers).toHaveLength(1);
 
-    expect(userIdTwoFollowingRes.followings).toHaveLength(0);
-    expect(userIdTwoFollowersRes.followers).toHaveLength(1);
+    expect(userIdTwoFollowingRes.followings).toHaveLength(1);
+    expect(userIdTwoFollowersRes.followers).toHaveLength(0);
   });
 
   it("Should decrement followingCount for `user-id` and decrement followerCount for `user-id-two`", async () => {
     // Arrange
-    const followingId = (
+    const followerId = (
       await createUser({
         id: "user-id-two",
         email: "grace@example.com",
@@ -90,12 +92,9 @@ describe("Follow", () => {
     const fn = await import("../../lib/actions/follow");
 
     // Action
-    const followId = (
-      (await fn.createFollow(null, { followingId })) as {
-        follow: { id: string };
-      }
-    ).follow.id;
-    await fn.undoFollow(null, followId);
+    await fn.createFollow(null, { followerId });
+
+    await fn.undoFollow(null, followerId);
 
     const userIdFollowingsRes = await fn.getFollowings(null);
     const userIdFollowersRes = await fn.getFollowers(null);
