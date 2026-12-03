@@ -312,9 +312,9 @@ export async function updatePost(
 
     const userId = session.user?.id;
 
-    const post = await postUpdate(formData, postId, userId);
+    await postUpdate(formData, postId, userId);
 
-    return { success: true, post };
+    return { success: true };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -546,7 +546,7 @@ async function postUpdate(formData: FormData, postId: string, userId: string) {
       authorId: userId as string,
       caption: caption as string,
       mediaUrl,
-      mediaType: (media as { type: string }).type
+      mediaType: (media as { type: string })?.type
     }
   });
 

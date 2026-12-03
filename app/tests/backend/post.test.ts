@@ -25,7 +25,9 @@ vi.mock("@/app/lib/cloudinary", () => ({
 
 vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
-  cacheTag: vi.fn()
+  cacheTag: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_noStore: vi.fn()
 }));
 
 describe("User Post", () => {
@@ -55,8 +57,8 @@ describe("User Post", () => {
     formData.set("caption", "Test caption updated");
 
     // Action
-    const res = await updatePost(null, postId, formData);
-
+    await updatePost(null, postId, formData);
+    const res = await getPost(null, postId);
     // Assert
     expect(res).toEqual({
       success: true,
@@ -89,7 +91,7 @@ describe("User Post", () => {
     expect(res.success).toBeTruthy();
   });
 
-  it.only("Get post with post id", async () => {
+  it("Get post with post id", async () => {
     //  Arrange
     const formData = new FormData();
     const fiveMB = 5 * 1024 * 1024;
@@ -111,7 +113,7 @@ describe("User Post", () => {
     expect(res?.post?.caption).toBe("Test caption");
   });
 
-  it.only("Get for you posts", async () => {
+  it("Get for you posts", async () => {
     //  Arrange
     const formData = new FormData();
     const formDataTwo = new FormData();
@@ -126,10 +128,10 @@ describe("User Post", () => {
     await createPost(null, formDataTwo);
 
     // Action
-    const res = await getPosts(null);
+    const res = await getPosts(null, { postCursor: "", profileId: "user-id" });
 
     // Assert
     expect(res.success).toBeTruthy();
-    expect(res.posts).toHaveLength(2);
+    expect(res?.postsObj?.posts).toHaveLength(2);
   });
 });
