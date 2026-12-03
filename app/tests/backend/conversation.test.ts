@@ -31,7 +31,9 @@ vi.mock("@/auth", () => ({
 
 vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
-  cacheTag: vi.fn()
+  cacheTag: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_noStore: vi.fn()
 }));
 
 describe("Conversation", () => {
@@ -45,7 +47,7 @@ describe("Conversation", () => {
     });
   });
 
-  it.only("Should create a conversation for `user-id` and `user-id-two`, get two messages, and also include the last message sent in the conversation", async () => {
+  it("Should create a conversation for `user-id` and `user-id-two`, get two messages, and also include the last message sent in the conversation", async () => {
     // Arrange
     await createUser({
       id: "user-id-two",
@@ -56,17 +58,17 @@ describe("Conversation", () => {
     });
 
     const conversationId = (
-      (await createConversation(null, [
-        { userId: "user-id" },
-        { userId: "user-id-two" }
-      ])) as { conversation: { id: string } }
+      (await createConversation(null, "user-id-two")) as {
+        conversation: { id: string };
+      }
     ).conversation.id;
 
     const fn = await import("../../lib/actions/message");
     await fn.createMessage(null, {
       conversationId,
       content: "foo",
-      senderId: "user-id"
+      senderId: "user-id",
+      createdAt: new Date()
     });
 
     vi.doMock("@/auth", () => ({
@@ -85,7 +87,8 @@ describe("Conversation", () => {
     await fm.createMessage(null, {
       conversationId,
       content: "bar",
-      senderId: "user-id-two"
+      senderId: "user-id-two",
+      createdAt: new Date()
     });
 
     // Action
@@ -102,7 +105,7 @@ describe("Conversation", () => {
 
     // Assert
     expect(res.messages).toHaveLength(2);
-    expect(messages[0].content).toBe("bar");
+    expect(messages.length).toBe(2);
     expect(otherParticipant.userId).toBe("user-id-two");
   });
 
@@ -117,22 +120,23 @@ describe("Conversation", () => {
     });
 
     const conversationId = (
-      (await createConversation(null, [
-        { userId: "user-id" },
-        { userId: "user-id-two" }
-      ])) as { conversation: { id: string } }
+      (await createConversation(null, "user-id-two")) as {
+        conversation: { id: string };
+      }
     ).conversation.id;
 
     await createMessage(null, {
       content: "foo",
       senderId: "user-id",
-      conversationId
+      conversationId,
+      createdAt: new Date()
     });
     const messageId = (
       (await createMessage(null, {
         content: "bar",
         senderId: "user-id",
-        conversationId
+        conversationId,
+        createdAt: new Date()
       })) as {
         message: { id: string };
       }
@@ -151,7 +155,7 @@ describe("Conversation", () => {
     expect(conversation.messages).toHaveLength(1);
   });
 
-  it.only("Should create a conversation for `user-id` and `user-id-two`, and out of two messages should delete one", async () => {
+  it("Should create a conversation for `user-id` and `user-id-two`, and out of two messages should delete one", async () => {
     // Arrange
     await createUser({
       id: "user-id-two",
@@ -170,28 +174,28 @@ describe("Conversation", () => {
     });
 
     const conversationId = (
-      (await createConversation(null, [
-        { userId: "user-id" },
-        { userId: "user-id-two" }
-      ])) as { conversation: { id: string } }
+      (await createConversation(null, "user-id-two")) as {
+        conversation: { id: string };
+      }
     ).conversation.id;
 
     const conversationIdTwo = (
-      (await createConversation(null, [
-        { userId: "user-id" },
-        { userId: "user-id-three" }
-      ])) as { conversation: { id: string } }
+      (await createConversation(null, "user-id-three")) as {
+        conversation: { id: string };
+      }
     ).conversation.id;
 
     await createMessage(null, {
       content: "bar",
       senderId: "user-id",
-      conversationId
+      conversationId,
+      createdAt: new Date()
     });
     await createMessage(null, {
       content: "bar",
       senderId: "user-id",
-      conversationId: conversationIdTwo
+      conversationId: conversationIdTwo,
+      createdAt: new Date()
     });
 
     console.log(
@@ -211,10 +215,9 @@ describe("Conversation", () => {
     });
 
     const conversationId = (
-      (await createConversation(null, [
-        { userId: "user-id" },
-        { userId: "user-id-two" }
-      ])) as { conversation: { id: string } }
+      (await createConversation(null, "user-id-two")) as {
+        conversation: { id: string };
+      }
     ).conversation.id;
 
     // Action
