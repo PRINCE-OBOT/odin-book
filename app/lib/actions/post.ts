@@ -7,7 +7,7 @@ import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
 import { Post } from "@/app/utils/type";
 
-export type PostState = { success: boolean; error?: AppError };
+export type PostState = { success: boolean; error?: AppError; post?: Post };
 
 export async function createPost(
   _prevState: null | PostState,
@@ -18,9 +18,9 @@ export async function createPost(
 
     const userId = session.user?.id;
 
-    await postCreation(formData, userId);
+    const post = await postCreation(formData, userId);
 
-    return { success: true };
+    return { success: true, post };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false, error };
@@ -30,7 +30,10 @@ export async function createPost(
   }
 }
 
-export async function getPost(_prevState: null, postId: string): Promise<PostState> {
+export async function getPost(
+  _prevState: null,
+  postId: string
+): Promise<PostState> {
   try {
     const session = await customAuth("get single post");
 
@@ -446,7 +449,7 @@ async function postCreation(formData: FormData, userId: string) {
       ? ((await uploadToCloudinary(media)) as { secure_url: string }).secure_url
       : null;
 
-  await prisma.post.create({
+  return await prisma.post.create({
     data: {
       authorId: userId,
       caption: caption as string,

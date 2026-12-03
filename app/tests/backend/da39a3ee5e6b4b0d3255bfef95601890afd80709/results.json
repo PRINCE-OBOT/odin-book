@@ -1,1 +1,10 @@
-{"version":"4.1.11","results":[[":post.test.ts",{"duration":0,"failed":true}],[":repost.test.ts",{"duration":0,"failed":true}],[":postLike.test.ts",{"duration":0,"failed":true}],[":comment.test.ts",{"duration":0,"failed":true}],[":login.test.ts",{"duration":0,"failed":true}]]}
+{
+  "version": "4.1.11",
+  "results": [
+    [":post.test.ts", { "duration": 0, "failed": true }],
+    [":repost.test.ts", { "duration": 0, "failed": true }],
+    [":postLike.test.ts", { "duration": 0, "failed": true }],
+    [":comment.test.ts", { "duration": 0, "failed": true }],
+    [":login.test.ts", { "duration": 0, "failed": true }]
+  ]
+}

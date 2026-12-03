@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server.ts",
+    "dev": "node server.ts",                 
     "build": "next build",
     "start": "NODE_ENV=production node server.ts",
     "lint": "eslint",

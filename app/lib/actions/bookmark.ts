@@ -229,8 +229,8 @@ export async function getBookmarks(
     if (error instanceof AppError) {
       return { success: false, error };
     }
-
-    throw new Error("Something went wrong");
+    
+    throw new Error(`Something went wrong ${error}`);
   }
 }
 
