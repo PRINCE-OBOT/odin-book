@@ -14,9 +14,9 @@ import { createNotification } from "./notification";
 import { AppError } from "../error";
 import { uploadToCloudinary } from "../cloudinary";
 import { customAuth } from "@/app/utils/helper-server";
-import { Post } from "@/app/utils/type";
+import { Comment, Post } from "@/app/utils/type";
 
-export type CommentState = { success: boolean; post?: Post };
+export type CommentState = { success: boolean; post?: Post, comment?: Comment };
 
 interface Data {
   postId: string;
@@ -52,7 +52,7 @@ async function commentCreation({
       postId,
       content: content as string,
       commentMediaUrl,
-      commentMediaType: (commentMedia as { type: string }).type
+      commentMediaType: (commentMedia as { type: string })?.type
     }
   });
 
@@ -84,7 +84,7 @@ async function commentCreation({
     revalidateTag(`posts-replied-by-me-${userId}`, "max");
   }
 
-  return { post };
+  return { post, comment };
 }
 
 export async function createComment(
@@ -97,19 +97,19 @@ export async function createComment(
 
     const userId = session.user?.id;
 
-    const { post } = await commentCreation({
+    const { post , comment} = await commentCreation({
       postId,
       userId,
       profileId,
       formData
     });
 
-    return { success: true, post };
+    return { success: true, post, comment };
   } catch (error) {
     if (error instanceof AppError) {
       return { success: false };
     }
-
+console.log(error)
     throw new Error("Something went wrong");
   }
 }

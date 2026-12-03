@@ -19,6 +19,7 @@ interface Author {
   passwordHash: string | null;
   emailVerified: Date | null;
   image: string | null;
+  
 }
 
 export type AuthorProps = Author & {
@@ -75,6 +76,8 @@ export interface Comment {
   postId: string;
   createdAt: Date;
   author: Author;
+  commentMediaUrl: string | null;
+  commentMediaType: string | null;
   _count: {
     likes: number;
   };

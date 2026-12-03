@@ -454,7 +454,7 @@ async function postCreation(formData: FormData, userId: string) {
       authorId: userId,
       caption: caption as string,
       mediaUrl,
-      mediaType: (media as { type: string }).type
+      mediaType: (media as { type: string })?.type
     }
   });
 }

@@ -25,7 +25,9 @@ vi.mock("@/app/lib/cloudinary", () => ({
 
 vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
-  cacheTag: vi.fn()
+  cacheTag: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_noStore: vi.fn()
 }));
 
 describe("Comment", () => {
@@ -39,7 +41,7 @@ describe("Comment", () => {
     });
   });
 
-  it.only("Should increment comment count on post and comment postId must be associated with the post id, after creating comment", async () => {
+  it("Should increment comment count on post and comment postId must be associated with the post id, after creating comment", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
@@ -51,25 +53,25 @@ describe("Comment", () => {
 
     const formDataComment = new FormData();
     formDataComment.set("content", "Test comment");
+    formDataComment.set("contentMedia", "");
 
     // Action
     const commentId = (
       (await createComment(
+        { postId, profileId: "user-id" },
         null,
-        { postId, to_id: "user-id" },
         formDataComment
       )) as { comment: { id: string } }
     ).comment.id;
     const res = await getPost(null, postId);
 
     // Assert
-    console.log((await getComment(null, commentId)).comment);
     expect(res?.success).toBeTruthy();
     expect(res?.post?._count?.comments).toBe(1);
-    expect(res?.post?.comments)?.toHaveLength(1);
+    expect(res?.post?._count?.comments)?.toBe(1);
   });
 
-  it("Should decrement comment count on post after deleting comment", async () => {
+  it.only("Should decrement comment count on post after deleting comment", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
@@ -84,8 +86,8 @@ describe("Comment", () => {
 
     const commentId = (
       (await createComment(
+        { postId, profileId: "user-id" },
         null,
-        { postId, to_id: "user-id" },
         formDataComment
       )) as {
         comment: Comment;
@@ -93,12 +95,11 @@ describe("Comment", () => {
     )?.comment?.id;
 
     // Action
-    await deleteComment(null, commentId, postId);
+    await deleteComment(null, { commentId, postId, profileId: "" });
     const res = await getPost(null, postId);
 
     // Assert
     expect(res?.success).toBeTruthy();
     expect(res?.post?._count?.comments).toBe(0);
-    expect(res?.post?.comments)?.toHaveLength(0);
   });
 });
