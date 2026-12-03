@@ -16,7 +16,11 @@ import { uploadToCloudinary } from "../cloudinary";
 import { customAuth } from "@/app/utils/helper-server";
 import { Comment, Post } from "@/app/utils/type";
 
-export type CommentState = { success: boolean; post?: Post, comment?: Comment };
+export type CommentState = {
+  success: boolean;
+  post?: Post;
+  comment?: Omit<Comment, "author" | "_count">;
+};
 
 interface Data {
   postId: string;
@@ -97,7 +101,7 @@ export async function createComment(
 
     const userId = session.user?.id;
 
-    const { post , comment} = await commentCreation({
+    const { post, comment } = await commentCreation({
       postId,
       userId,
       profileId,
@@ -109,7 +113,6 @@ export async function createComment(
     if (error instanceof AppError) {
       return { success: false };
     }
-console.log(error)
     throw new Error("Something went wrong");
   }
 }

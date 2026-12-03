@@ -24,7 +24,9 @@ vi.mock("@/app/lib/cloudinary", () => ({
 
 vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
-  cacheTag: vi.fn()
+  cacheTag: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_noStore: vi.fn()
 }));
 
 describe("Post", () => {
@@ -51,11 +53,12 @@ describe("Post", () => {
 
     const formDataComment = new FormData();
     formDataComment.set("content", "Test comment");
+    formDataComment.set("contentMedia", "");
 
     const commentId = (
       (await createComment(
+        { postId, profileId: "user-id" },
         null,
-        { postId, to_id: "user-id" },
         formDataComment
       )) as {
         comment: { id: string };
@@ -63,7 +66,7 @@ describe("Post", () => {
     ).comment.id;
 
     // Action
-    await createCommentLike(null, { commentId, to_id: "user-id" });
+    await createCommentLike(null, { commentId, to_id: "user-id", postId });
     const res = await getComment(null, commentId);
 
     // Assert
@@ -71,7 +74,7 @@ describe("Post", () => {
     expect(res?.comment?._count?.likes).toBe(1);
   });
 
-  it.only("Should decrement comment like count", async () => {
+  it("Should decrement comment like count", async () => {
     // Arrange
     const formData = new FormData();
 
@@ -87,8 +90,8 @@ describe("Post", () => {
 
     const commentId = (
       (await createComment(
+        { postId, profileId: "user-id" },
         null,
-        { postId, to_id: "user-id" },
         formDataComment
       )) as {
         comment: { id: string };
@@ -96,17 +99,9 @@ describe("Post", () => {
     ).comment.id;
 
     // Action
-    const commentLikeId = (
-      (await createCommentLike(null, {
-        commentId,
-    
-        to_id: "user-id"
-      })) as {
-        commentLike: { id: string };
-      }
-    ).commentLike.id;
+    await createCommentLike(null, { commentId, to_id: "user-id", postId });
 
-    await undoCommentLike(null,  {  commentId });
+    await undoCommentLike(null, { commentId, postId });
     const res = await getComment(null, commentId);
     const notifications = (
       (await getNotifications(null)) as { notifications: {}[] }
