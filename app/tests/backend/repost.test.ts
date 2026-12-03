@@ -21,7 +21,9 @@ vi.mock("@/app/lib/cloudinary", () => ({
 
 vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
-  cacheTag: vi.fn()
+  cacheTag: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_noStore: vi.fn()
 }));
 
 describe("Post", () => {
@@ -47,7 +49,10 @@ describe("Post", () => {
     ).post?.id as string;
 
     // Action
-    await createRepost(null, postId);
+    await createRepost(null, {
+      postId,
+      profileId: "user-id"
+    });
     const res = await getPost(null, postId);
 
     // Assert
@@ -66,11 +71,18 @@ describe("Post", () => {
       (await createPost(null, formData)) as { post: { id: string } }
     ).post?.id as string;
 
-    const repostId = ((await createRepost(null, postId)) as { repost: Repost })
-      ?.repost?.id;
+    const repostId = (
+      (await createRepost(null, {
+        postId,
+        profileId: "user-id"
+      })) as { repost: Repost }
+    )?.repost?.id;
 
     // Action
-    await undoRepost(null, postId);
+    await undoRepost(null, {
+      postId,
+      profileId: "user-id"
+    });
     const res = await getPost(null, postId);
 
     // Assert
@@ -96,8 +108,14 @@ describe("Post", () => {
       (await createPost(null, formDataTwo)) as { post: { id: string } }
     ).post?.id as string;
 
-    await createRepost(null, postId);
-    await createRepost(null, postIdTwo);
+    await createRepost(null, {
+      postId,
+      profileId: "user-id"
+    });
+    await createRepost(null, {
+      postId: postIdTwo,
+      profileId: "user-id"
+    });
 
     // Action
     const res = await getReposts(null);
