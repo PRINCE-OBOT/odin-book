@@ -9,8 +9,15 @@ import { useRouter } from "next/navigation";
 import React, { useRef } from "react";
 import { useLongPress } from "use-long-press";
 import TimeAgo from "react-timeago";
+import { ConversationProps } from "../utils/type";
 
-function ChatCard({ chat, router }) {
+function ChatCard({
+  chat,
+  router
+}: {
+  chat: ConversationProps;
+  router: ReturnType<typeof useRouter>;
+}) {
   const chatCardRef = useRef<HTMLAnchorElement | null>(null);
 
   const bindHandleDisplayOptions = useLongPress(
@@ -39,7 +46,7 @@ function ChatCard({ chat, router }) {
       className="flex gap-x-2 items-center cursor-pointer"
     >
       <div>
-        <ProfileImg profileImgUrl={user.profileImgUrl} />
+        <ProfileImg profileImgUrl={user.profileImgUrl!} />
       </div>
       <div className="flex-1">
         <div>{user.name}</div>
@@ -55,7 +62,13 @@ function ChatCard({ chat, router }) {
   );
 }
 
-function ChatList({ data, router }) {
+function ChatList({
+  data,
+  router
+}: {
+  data: ConversationProps[];
+  router: ReturnType<typeof useRouter>;
+}) {
   if (!data) return <div>Chat skeleton</div>;
 
   return (
@@ -67,7 +80,7 @@ function ChatList({ data, router }) {
   );
 }
 
-function SearchBar({ router }) {
+function SearchBar({ router }: { router: ReturnType<typeof useRouter> }) {
   function handleClick() {
     router.push("/coming-soon");
   }
@@ -82,7 +95,7 @@ function SearchBar({ router }) {
   );
 }
 
-function ChatHeader({ router }) {
+function ChatHeader({ router }: { router: ReturnType<typeof useRouter> }) {
   function handleClick() {
     router.push("/coming-soon");
   }

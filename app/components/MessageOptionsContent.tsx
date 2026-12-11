@@ -1,16 +1,17 @@
 "use client";
 
-import { Camera, Delete, LucideIcon, X } from "lucide-react";
+import { Delete } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { queryMessage } from "../hooks-server";
-import { useMessageMutation } from "../query-mutations/message-mutation";
 import { useContext } from "react";
 import { AuthContext } from "../utils/helper";
 import { useConversationMutation } from "../query-mutations/conversation-mutation";
 
-export function MessageOptionsContent({ messageId }) {
-  const { user } = useContext(AuthContext);
+export function MessageOptionsContent({ messageId }: { messageId: string }) {
+  const userObj = useContext(AuthContext);
+  if (!userObj) return;
+  const user = userObj.user;
 
   const messageMutation = useConversationMutation("", messageId);
   const { data } = queryMessage({ messageId });
@@ -31,7 +32,7 @@ export function MessageOptionsContent({ messageId }) {
     false: "self-start"
   };
 
-  function handleDeleteMessage(e) {
+  function handleDeleteMessage(e: React.MouseEvent<HTMLDivElement>) {
     messageMutation.mutate({ action: "delete" });
     router.back();
   }

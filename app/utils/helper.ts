@@ -9,26 +9,7 @@ import { AuthorProps } from "./type";
 
 export const LOGGED_IN_MSG = "You must be logged in";
 
-export type PostsQueryProps =
-  | "forYou"
-  | "following"
-  | "my-posts"
-  | "posts-liked-by-me"
-  | "posts-reposted-by-me"
-  | "posts-replied-by-me";
 export type RecentPostsQueryProps = "forYou" | "following" | "my-posts";
-
-function CurrentConversation() {
-  let conversationId = "";
-
-  const set = (id: string): void => {
-    conversationId = id;
-  };
-
-  const get = (): string[] => ["chats", conversationId];
-
-  return { set, get };
-}
 
 export const queryKeys = {
   forYou: ["posts", "forYou"],
@@ -56,7 +37,7 @@ export const queryKeys = {
   chats: ["chats"],
 
   previousPosts: [] as string[],
-  currentPosts: [] as PostsQueryProps[],
+  currentPosts: [] as string[],
   currentPost: [] as string[],
   currentComment: [] as string[],
   currentComments: [] as string[],
@@ -100,7 +81,7 @@ export function trim(text: string, MAX_TEXT_LEN: number) {
   return trimText;
 }
 
-export const AuthContext = createContext<AuthorProps | null>(null);
+export const AuthContext = createContext<{ user: AuthorProps } | null>(null);
 
 export const TimeAgoFormatter = (value: string, unit: string) =>
   `${value}${unit.slice(0, 1)}`;

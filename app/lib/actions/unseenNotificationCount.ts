@@ -1,12 +1,11 @@
 "use server";
 
-import { auth } from "@/auth";
-import { prisma } from "../prisma";
-import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
-import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
-import { unseenNotificationCountProps } from "@/app/tests/backend/notification.test";
+import { auth } from "@/auth";
+import { cacheTag, updateTag } from "next/cache";
+import { AppError } from "../error";
+import { prisma } from "../prisma";
 
 export type UnseenNotificationState = {
   success: boolean;
@@ -14,18 +13,6 @@ export type UnseenNotificationState = {
   unseenNotificationCount?: { count: number };
 };
 
-// next feat: notification count
-
-// get unseen notification count
-// user perform an action
-// increment the count of the unseenNotificationcount
-// send plus one to the user
-// user update the ui with plus one
-// when the user finally click on the notification bell,
-// it reset the unseenNotificationCount count to 0
-// and return  the zero to update the ui notification count
-
-// DELETE THIS SERVER FUNCTION
 export async function incrementUnseenNotificationCount({
   userId
 }: {
@@ -104,7 +91,6 @@ export async function getUnseenNotificationCount(): Promise<UnseenNotificationSt
 }
 
 async function unseenNotificationCountReset({ userId }: { userId: string }) {
-  
   await prisma.unseenNotificationCount.upsert({
     where: {
       userId
@@ -117,7 +103,7 @@ async function unseenNotificationCountReset({ userId }: { userId: string }) {
       count: 0
     }
   });
-  
+
   updateTag(`unseen-notification-count-${userId}`);
   updateTag(`notifications-${userId}`);
 }
@@ -136,6 +122,8 @@ export async function resetUnseenNotificationCount(): Promise<UnseenNotification
       return { success: false, error };
     }
 
-    throw new Error(`Something went wrong when resetting unseen notification ${error}`);
+    throw new Error(
+      `Something went wrong when resetting unseen notification ${error}`
+    );
   }
 }

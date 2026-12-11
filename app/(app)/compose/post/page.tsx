@@ -2,27 +2,28 @@
 
 import { motion } from "motion/react";
 
-import { useActionState, useContext, useEffect, useRef } from "react";
-import { createPost } from "../../../lib/actions/post";
-import { useRouter } from "next/navigation";
 import {
   ComposeHeader,
   ComposeMain,
   ComposeMediaFooter,
   ComposeMediaPreview
 } from "@/app/components/ComposeUi";
+import { ServerActionContext } from "@/app/components/RootContent";
 import {
   useContentFocus,
   useMedia,
   useTextLengthIndicator
 } from "@/app/compose-hook";
-import { ServerActionContext } from "@/app/components/RootContent";
 import { AuthContext } from "@/app/utils/helper";
+import { useRouter } from "next/navigation";
+import { useContext, useEffect, useRef } from "react";
 
 export default function ComposePostPage() {
   const router = useRouter();
 
-  const { user } = useContext(AuthContext);
+  const userObj = useContext(AuthContext);
+  if (!userObj) return;
+  const user = userObj.user;
 
   const formRef = useRef<HTMLFormElement | null>(null);
 
@@ -39,10 +40,12 @@ export default function ComposePostPage() {
     useMedia();
   const { contentRef } = useContentFocus();
 
+  const serverActionContext = useContext(ServerActionContext);
+  if (!serverActionContext) return;
   const { composePostActionState, setShowComposePostToast } =
-    useContext(ServerActionContext);
+    serverActionContext;
 
-  const [postState, postAction, postPending] = composePostActionState;
+  const [_postState, postAction, _postPending] = composePostActionState;
 
   const isDisabledBtn =
     content.length <= 0 || textLengthError < 0 ? true : false;

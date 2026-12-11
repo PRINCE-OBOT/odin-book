@@ -1,7 +1,18 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { format } from "date-fns";
+import useEmblaCarousel from "embla-carousel-react";
+import Link from "next/link";
+import { useContext } from "react";
+import { useLockScroll } from "../hooks";
 import { queryComment, queryPost } from "../hooks-server";
+import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
+import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
+import { useFollowMutation } from "../query-mutations/follow-mutation";
+import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
+import { useRepostMutation } from "../query-mutations/repost-mutation";
+import { AuthContext, queryKeys } from "../utils/helper";
+import { Comment, NotificationPost, Post } from "../utils/type";
 import {
   Content,
   FollowButton,
@@ -11,31 +22,34 @@ import {
   PostDetailsHeader,
   UserDetailsWrap
 } from "./PostUi";
-import { Period, ProfileImg } from "./Ui";
-import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
-import { useLockScroll } from "../hooks";
-import { AuthContext, queryKeys } from "../utils/helper";
-import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
-import { useRepostMutation } from "../query-mutations/repost-mutation";
-import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
-import { useFollowMutation } from "../query-mutations/follow-mutation";
-import useEmblaCarousel from "embla-carousel-react";
-import { User } from "lucide-react";
-import { useContext } from "react";
-import Link from "next/link";
 import { CommentSkeleton } from "./Skeleton";
+import { Period, ProfileImg } from "./Ui";
 
-function DateData({ date }) {
+export type CommentLikeMutationProps = ReturnType<
+  typeof useCommentLikeMutation
+>;
+export type PostLikeMutationProps = ReturnType<typeof usePostLikeMutation>;
+export type RepostMutationProps = ReturnType<typeof useRepostMutation>;
+export type BookmarkMutationProps = ReturnType<typeof useBookmarkMutation>;
+export type FollowMutationProps = ReturnType<typeof useFollowMutation>;
+
+function DateData({ date }: { date: Date }) {
   return (
     <span className="text-faint">
-      <span>4:35</span>
+      <span>{format(date, "h:mm a")}</span>
       <Period />
-      <span>17 Sept 5</span>
+      <span>{format(date, "d MMM")}</span>
     </span>
   );
 }
 
-function CommentFooter({ comment, commentLikeMutation }) {
+function CommentFooter({
+  comment,
+  commentLikeMutation
+}: {
+  comment: Comment;
+  commentLikeMutation: CommentLikeMutationProps;
+}) {
   const liked = comment.likes.length > 0;
 
   return (
@@ -50,7 +64,13 @@ function CommentFooter({ comment, commentLikeMutation }) {
   );
 }
 
-function CommentDetail({ comment, commentLikeMutation }) {
+function CommentDetail({
+  comment,
+  commentLikeMutation
+}: {
+  comment: Comment;
+  commentLikeMutation: CommentLikeMutationProps;
+}) {
   return (
     <div className="embla__slide-comment_details flex-[0_0_100%]">
       <div className="flex flex-col h-8 w-ssm">
@@ -59,7 +79,7 @@ function CommentDetail({ comment, commentLikeMutation }) {
 
       <UserDetailsWrap>
         <Link href={`/${comment?.author?.username}`}>
-          <ProfileImg profileImgUrl={comment?.author?.profileImgUrl} />
+          <ProfileImg profileImgUrl={comment?.author?.profileImgUrl!} />
         </Link>
 
         <Names data={comment} />
@@ -67,8 +87,8 @@ function CommentDetail({ comment, commentLikeMutation }) {
 
       <Content
         text={comment.content}
-        mediaType={comment.mediaType}
-        mediaUrl={comment.mediaUrl}
+        mediaType={comment.commentMediaType}
+        mediaUrl={comment.commentMediaUrl}
       />
 
       <DateData date={comment.createdAt} />
@@ -81,9 +101,15 @@ function CommentDetail({ comment, commentLikeMutation }) {
   );
 }
 
-function PostUserDetails({ isUserMe, data, handleMutation }) {
-  const followQueryKeys = { postsQueryKey: queryKeys.previousPosts };
-
+function PostUserDetails({
+  isUserMe,
+  data,
+  handleMutation
+}: {
+  isUserMe: boolean;
+  data: Post | NotificationPost;
+  handleMutation: FollowMutationProps;
+}) {
   return (
     <UserDetailsWrap>
       <Names data={data} />
@@ -92,7 +118,6 @@ function PostUserDetails({ isUserMe, data, handleMutation }) {
         isUserMe={isUserMe}
         data={data}
         handleMutation={handleMutation}
-        queryKeys={followQueryKeys}
       />
     </UserDetailsWrap>
   );
@@ -110,6 +135,14 @@ function PostDetailContent({
   repostMutation,
   bookmarkMutation,
   followMutation
+}: {
+  isUserMe: boolean;
+  data: Post | NotificationPost;
+  isPending: boolean;
+  postLikeMutation: PostLikeMutationProps;
+  repostMutation: RepostMutationProps;
+  bookmarkMutation: BookmarkMutationProps;
+  followMutation: FollowMutationProps;
 }) {
   return (
     <>
@@ -121,7 +154,7 @@ function PostDetailContent({
             <div className="flex gap-x-2 pt-6">
               <div className="flex flex-col">
                 <Link href={`/${data?.author?.username}`}>
-                  <ProfileImg profileImgUrl={data?.author?.profileImgUrl} />
+                  <ProfileImg profileImgUrl={data?.author?.profileImgUrl!} />
                 </Link>
                 <VerticalLine />
               </div>
@@ -133,7 +166,11 @@ function PostDetailContent({
                   handleMutation={followMutation}
                 />
 
-                <Content text={data.caption} imgUrl={data.mediaUrl} />
+                <Content
+                  text={data.caption}
+                  mediaType={data.mediaType}
+                  mediaUrl={data.mediaUrl}
+                />
 
                 <PostCardFooter
                   post={data}
@@ -153,7 +190,9 @@ function PostDetailContent({
 
 export function CommentDetailContent({ commentId }: { commentId: string }) {
   useLockScroll();
-  const { user } = useContext(AuthContext);
+  const userObj = useContext(AuthContext);
+  if (!userObj) return;
+  const user = userObj.user;
 
   const [emblaRef] = useEmblaCarousel({
     axis: "y",
@@ -163,20 +202,20 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
 
   const { data } = queryComment(commentId);
 
-  const postId = data?.postId || "postId_placeholder";
+  const postId = data?.postId!;
 
   const { data: post } = queryPost(postId);
 
   const postLikeMutation = usePostLikeMutation({ profileId: "" });
   const repostMutation = useRepostMutation({ profileId: "" });
-  const bookmarkMutation = useBookmarkMutation({ profileId: "" });
+  const bookmarkMutation = useBookmarkMutation();
   const followMutation = useFollowMutation({});
   const commentLikeMutation = useCommentLikeMutation({ postId });
 
   const isUserMe = post?.author?.username === user?.username;
 
-  if (!data) return <CommentSkeleton />
-  
+  if (!data) return <CommentSkeleton />;
+
   queryKeys.currentPost = [postId];
 
   queryKeys.currentComment = ["comment", commentId];
@@ -187,16 +226,18 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
       className="embla__viewport-comment_details  max-w-tablet m-auto"
     >
       <div className="embla__container-comment_details ">
-        <PostDetailContent
-          isUserMe={isUserMe}
-          key="post-detail-content"
-          data={post}
-          isPending={!post}
-          postLikeMutation={postLikeMutation}
-          repostMutation={repostMutation}
-          bookmarkMutation={bookmarkMutation}
-          followMutation={followMutation}
-        />
+        {post && (
+          <PostDetailContent
+            isUserMe={isUserMe}
+            key="post-detail-content"
+            data={post}
+            isPending={!post}
+            postLikeMutation={postLikeMutation}
+            repostMutation={repostMutation}
+            bookmarkMutation={bookmarkMutation}
+            followMutation={followMutation}
+          />
+        )}
 
         <CommentDetail
           key="comment-detail-content"

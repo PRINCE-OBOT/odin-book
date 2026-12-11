@@ -1,10 +1,16 @@
+import { queryKeys } from "@/app/utils/helper";
 import {
   useInfiniteQuery,
   useQuery,
   useQueryClient
 } from "@tanstack/react-query";
-import { getCurrentPage, queryKeys } from "@/app/utils/helper";
 
+import { useSearchParams } from "next/navigation";
+import { getBookmarks } from "./lib/actions/bookmark";
+import { getComment, getComments } from "./lib/actions/comment";
+import { getConversation, getConversations } from "./lib/actions/conversation.";
+import { getMessage } from "./lib/actions/message";
+import { getNotifications } from "./lib/actions/notification";
 import {
   getFollowingPosts,
   getForYouPosts,
@@ -14,27 +20,18 @@ import {
   getPostsRepliedByMe,
   getPostsRepostedByMe
 } from "./lib/actions/post";
-import { authorObj, obj, obj2 } from "./(app)/page";
-import { AuthorProps, Comment, NotificationProps, Post } from "./utils/type";
-import { getNotifications } from "./lib/actions/notification";
-import { notifications } from "./(app)/notifications/page";
-import { useSearchParams } from "next/navigation";
 import { getProfile } from "./lib/actions/profile";
-import { getConversation, getConversations } from "./lib/actions/conversation.";
-import { getMessage, getMessages } from "./lib/actions/message";
-import { getBookmarks } from "./lib/actions/bookmark";
-import { bookmarks } from "./query-mutations/bookmark-mutation";
+import { getUnseenNotificationCount } from "./lib/actions/unseenNotificationCount";
+import { InfinitePostProps } from "./query-mutations/bookmark-mutation";
 import {
-  getUnseenNotificationCount,
-  resetUnseenNotificationCount
-} from "./lib/actions/unseenNotificationCount";
-import { getComments, getComment } from "./lib/actions/comment";
-
-/* 
-Rules:
-1.  Only change `queryKeys.previousPosts` to `[...queryKey.currentPost] amongst the post(s) server custom hook
-    e.g the above assignment should not be carried out inside queryPost, but in queryForYouPosts
-*/
+  AuthorProps,
+  Comment,
+  ConversationProps,
+  MessageProps,
+  NotificationPost,
+  NotificationProps,
+  Post
+} from "./utils/type";
 
 export function queryForYouPosts({}) {
   return useInfiniteQuery({
@@ -53,7 +50,7 @@ export function queryForYouPosts({}) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.postsObj;
+      return response.postsObj!;
     },
 
     placeholderData: () => {
@@ -82,7 +79,7 @@ export function queryFollowingPosts({}) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.postsObj;
+      return response.postsObj!;
     },
     placeholderData: () => {
       // previousPosts is used by ProfilePage, where instead of using current posts which would now be my post,
@@ -113,7 +110,7 @@ export function queryPosts({ profileId }: { profileId: string }) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.postsObj;
+      return response.postsObj!;
     }
   });
 }
@@ -153,7 +150,7 @@ export function queryPostsLikedByMe({ profileId }: { profileId: string }) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.postsObj;
+      return response.postsObj!;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
@@ -181,7 +178,7 @@ export function queryPostsRepostedByMe({ profileId }: { profileId: string }) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.postsObj;
+      return response.postsObj!;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
@@ -209,7 +206,7 @@ export function queryPostsRepliedByMe({ profileId }: { profileId: string }) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.postsObj;
+      return response.postsObj!;
     },
     placeholderData: () => {
       queryKeys.previousPosts = [...queryKeys.currentPosts];
@@ -234,12 +231,15 @@ export function queryBookmarks() {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.bookmarksObj;
+      return response.bookmarksObj!;
     }
   });
 }
 
-export function queryProfile(username: string, { notificationId, postId }) {
+export function queryProfile(
+  username: string,
+  { notificationId, postId }: { notificationId: string; postId: string }
+) {
   const queryClient = useQueryClient();
 
   return useQuery<AuthorProps, Error>({
@@ -249,6 +249,10 @@ export function queryProfile(username: string, { notificationId, postId }) {
       const response = await getProfile(null, username);
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
+      }
+
+      if (!response.user) {
+        throw new Error("Not found");
       }
 
       return response.user;
@@ -268,14 +272,14 @@ export function queryProfile(username: string, { notificationId, postId }) {
 
         const profile =
           notification?.from?.username === username
-            ? notification.from
-            : notification.to;
+            ? notification?.from
+            : notification?.to;
 
-        return profile;
+        return profile as AuthorProps;
       }
 
       if (postId) {
-        const postsObj = queryClient.getQueryData<{ posts: Post[] }>(
+        const postsObj = queryClient.getQueryData<InfinitePostProps>(
           queryKeys.previousPosts
         );
 
@@ -293,11 +297,11 @@ export function queryPost(postId: string) {
   const notificationId = useSearchParams().get("notificationId");
 
   // Use only postId as key, that way it can still get the cache when open in another page (forYou, following or my-posts)
-  return useQuery<Post>({
+  return useQuery<Post | NotificationPost>({
     queryKey: [postId],
 
     queryFn: async () => {
-      if (!postId) return;
+      if (!postId) throw new Error("Post id should not be undefined");
 
       const response = await getPost(null, postId);
 
@@ -305,7 +309,7 @@ export function queryPost(postId: string) {
         throw new Error(response?.error?.message, response.error);
       }
 
-      return response.post;
+      return response.post!;
     },
 
     placeholderData: () => {
@@ -318,7 +322,7 @@ export function queryPost(postId: string) {
           (notification) => notification.id === notificationId
         );
 
-        return notification?.post;
+        return notification?.post!;
       }
 
       const postsObj = queryClient.getQueryData<{ pages: { posts: Post[] }[] }>(
@@ -331,7 +335,7 @@ export function queryPost(postId: string) {
 
       queryClient.setQueryData<Post>([post?.id], () => post);
 
-      return post;
+      return post!;
     }
   });
 }
@@ -352,7 +356,7 @@ export function queryComment(commentId: string) {
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.comment;
+      return response.comment!;
     },
 
     placeholderData: () => {
@@ -365,14 +369,14 @@ export function queryComment(commentId: string) {
           (notification) => notification.id === notificationId
         );
 
-        return notification?.comment;
+        return notification?.comment!;
       }
       const comments = queryClient.getQueryData<Comment[]>(
         queryKeys.currentComments
       );
 
       if (!comments) return;
-      return comments.find((comment) => comment.id === commentId);
+      return comments.find((comment) => comment.id === commentId)!;
     }
   });
 }
@@ -387,6 +391,9 @@ export function queryNotifications() {
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
+
+      if (!response.notifications)
+        throw new Error("Notifications is undefined");
 
       return response.notifications;
     }
@@ -439,11 +446,13 @@ export function queryConversation({
         throw new Error(response.error?.message, response.error);
       }
 
-      return response.conversation;
+      return response.conversation as unknown as ConversationProps;
     },
 
     placeholderData: () => {
-      const chats = queryClient.getQueryData(queryKeys.chats);
+      const chats = queryClient.getQueryData<ConversationProps[]>(
+        queryKeys.chats
+      );
 
       return chats?.find((chat) => chat.conversationId === conversationId);
     }
@@ -462,11 +471,11 @@ export function queryMessage({ messageId }: { messageId: string }) {
       if (!response.success) {
         throw new Error(response.error?.message, response.error);
       }
-      return response.message;
+      return response.message as unknown as MessageProps;
     },
 
     placeholderData: () => {
-      const conversationObj = queryClient.getQueryData(
+      const conversationObj = queryClient.getQueryData<ConversationProps>(
         queryKeys.currentConversation
       );
 

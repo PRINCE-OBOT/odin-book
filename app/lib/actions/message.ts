@@ -1,25 +1,18 @@
 "use server";
 
-import { auth } from "@/auth";
-import { prisma } from "../prisma";
-import { cacheTag, updateTag } from "next/cache";
 import { LOGGED_IN_MSG } from "@/app/utils/helper";
-import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
+import { MessageProps } from "@/app/utils/type";
+import { auth } from "@/auth";
+import { cacheTag, updateTag } from "next/cache";
+import { AppError } from "../error";
+import { prisma } from "../prisma";
 
 export type MessageState = {
   success: boolean;
   error?: AppError;
   message?: { id: string };
 };
-
-export interface MessageProps {
-  conversationId: string;
-  senderId: string;
-  content: string;
-  notSent?: string;
-  createdAt: Date;
-}
 
 async function messageCreation({
   data,

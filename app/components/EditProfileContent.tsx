@@ -26,14 +26,17 @@ function EditIcon({ Icon }: { Icon: LucideIcon }) {
 }
 
 export function EditProfileContent() {
-  const { user } = useContext(AuthContext);
+  const userObj = useContext(AuthContext);
+  if (!userObj) return;
+  const user = userObj.user;
 
-  const username = user.username;
+  const username = user.username!;
 
   const router = useRouter();
 
-  const { editProfileActionState, setShowEditToast } =
-    useContext(ServerActionContext);
+  const serverActionContextObj = useContext(ServerActionContext);
+  if (!serverActionContextObj) return;
+  const { editProfileActionState, setShowEditToast } = serverActionContextObj;
 
   const [_, editProfileAction, __] = editProfileActionState;
 
@@ -147,16 +150,3 @@ export function EditProfileContent() {
     </>
   );
 }
-
-/* 
-dislay editing profile 
-
-profile checks
-if edit successful 
-close the modal 
-and update it to profile updated successfuly
-
-else if error, upadte to could not update profile successfuly
-
-close modal after 30 second
- */

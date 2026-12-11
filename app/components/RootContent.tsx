@@ -1,35 +1,63 @@
 "use client";
 
-import { motion, AnimatePresence } from "motion/react";
+import { useQueryClient } from "@tanstack/react-query";
+import type { EmblaCarouselType } from "embla-carousel";
+import { UseEmblaCarouselType } from "embla-carousel-react";
 import { ArrowLeft, Bell, Home, MessageCircle, Search } from "lucide-react";
-import { ButtonCarousel, Pathname, ProfileImg, Toast } from "./Ui";
-import { XLogo } from "./SvgIcon";
-import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
+import { AnimatePresence, motion } from "motion/react";
+import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   createContext,
+  Dispatch,
+  SetStateAction,
   Suspense,
   useActionState,
   useEffect,
   useState
 } from "react";
-import { UseEmblaCarouselType } from "embla-carousel-react";
-import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { QueryClient, useQueryClient } from "@tanstack/react-query";
-import QueryProvider from "./QueryProvider";
-import { AuthorProps, ScrollHistory } from "../utils/type";
-import { AuthContext, local, odinBook, queryKeys } from "../utils/helper";
-import { HomeSidebar, useSidebar } from "./useHomeSidebar";
-import { HomeSidebarContent } from "./HomeSidebarContent";
-import { editProfile } from "../lib/actions/profile";
-import { queryProfile, queryUnseenNotificationCount } from "../hooks-server";
-import { createPost } from "../lib/actions/post";
-import { createComment } from "../lib/actions/comment";
 import { TOAST_TIMEOUT } from "../auth/login/page";
-import { useUnseenNotificationCountMutation } from "../query-mutations/unseen-notification-count-mutation";
+import { useEmbla, useScrollDisplay, useScrollHistory } from "../hooks";
+import { queryProfile, queryUnseenNotificationCount } from "../hooks-server";
+import { createComment } from "../lib/actions/comment";
+import { createPost } from "../lib/actions/post";
+import { editProfile } from "../lib/actions/profile";
 import { socket } from "../lib/socket-io-client";
+import { useUnseenNotificationCountMutation } from "../query-mutations/unseen-notification-count-mutation";
+import { AuthContext, local, odinBook, queryKeys } from "../utils/helper";
+import { AuthorProps, ScrollHistory } from "../utils/type";
+import { HomeSidebarContent } from "./HomeSidebarContent";
+import { XLogo } from "./SvgIcon";
+import { ButtonCarousel, Pathname, ProfileImg, Toast } from "./Ui";
+import { HomeSidebar, useSidebar } from "./useHomeSidebar";
 
-export const ServerActionContext = createContext(null);
+export type UnseenNotificationCountMutationProps = ReturnType<
+  typeof useUnseenNotificationCountMutation
+>;
+
+type ActionState = [
+  state: { success?: boolean } | null,
+  dispatch: (payload: FormData) => void,
+  isPending: boolean
+];
+
+interface ServerActionContextProps {
+  editProfileActionState: ActionState;
+  showEditToast: string;
+  setShowEditToast: Dispatch<SetStateAction<string>>;
+
+  composeCommentActionState: ActionState;
+  setShowComposeCommentToast: Dispatch<SetStateAction<string>>;
+  showComposeCommentToast: string;
+
+  composePostActionState: ActionState;
+  showComposePostToast: string;
+  setShowComposePostToast: Dispatch<SetStateAction<string>>;
+}
+
+export const ServerActionContext =
+  createContext<ServerActionContextProps | null>(null);
 
 const postActionButtonSize = 30;
 
@@ -63,13 +91,14 @@ const footerNavLists = [
 
 interface RootContentProps {
   children: React.ReactNode;
-  username: string;
+  user: AuthorProps;
 }
 
 type HomeEmblaContextType = {
   activeTab: number;
   emblaRef: UseEmblaCarouselType[0];
   emblaApi: UseEmblaCarouselType[1];
+  show: boolean;
 };
 
 export const pathnames = [
@@ -89,7 +118,7 @@ function isShowHeader(pathname: string): boolean {
   );
 }
 
-function ProfileTrigger({ data }) {
+function ProfileTrigger({ data }: { data: AuthorProps }) {
   const { openSidebar } = useSidebar();
 
   const profileImgUrl = data?.profileImgUrl;
@@ -113,7 +142,7 @@ function HeaderWrap({ children }: { children: React.ReactNode }) {
   );
 }
 
-function BookmarkHeader({ router }) {
+function BookmarkHeader({ router }: { router: AppRouterInstance }) {
   return (
     <HeaderWrap>
       <div onClick={() => router.back()}>
@@ -127,17 +156,21 @@ function BookmarkHeader({ router }) {
 function NotificationHeader() {
   return (
     <HeaderWrap>
-      <ProfileTrigger />
       <H1 text="Notification" />
     </HeaderWrap>
   );
 }
 
+// Omit<HomeEmblaContextType, "emblaRef">
 function HeaderContent({
   emblaApi,
   activeTab,
   data
-}: Omit<HomeEmblaContextType, "emblaRef">) {
+}: {
+  activeTab: number;
+  data: AuthorProps;
+  emblaApi: EmblaCarouselType;
+}) {
   const pathname = usePathname();
   const show = isShowHeader(pathname);
 
@@ -197,7 +230,11 @@ function HeaderContent({
   );
 }
 
-function UnseenNotificationCount({ unseenNotificationCount }) {
+function UnseenNotificationCount({
+  unseenNotificationCount
+}: {
+  unseenNotificationCount: { count: number } | undefined;
+}) {
   return (
     <div className="absolute top-[-5] right-[-5] text-black rounded-full min-w-5 h-5 bg-pri flex items-center justify-center text-sm px-1.5">
       {unseenNotificationCount?.count}
@@ -208,6 +245,9 @@ function UnseenNotificationCount({ unseenNotificationCount }) {
 function FooterContent({
   unseenNotificationCount,
   unseenNotificationCountMutation
+}: {
+  unseenNotificationCount: { count: number } | undefined;
+  unseenNotificationCountMutation: UnseenNotificationCountMutationProps;
 }) {
   const pathname = usePathname();
   const show =
@@ -281,7 +321,7 @@ export function RootContent({ user, children }: RootContentProps) {
     };
   }, [unseenNotificationCount]);
 
-  const { data } = queryProfile(user.username, {
+  const { data } = queryProfile(user.username!, {
     notificationId: "",
     postId: ""
   });
@@ -290,7 +330,7 @@ export function RootContent({ user, children }: RootContentProps) {
 
   const createCommentBind = createComment.bind(null, {
     postId,
-    profileId: data?.id
+    profileId: data?.id!
   });
 
   const composeCommentActionState = useActionState(createCommentBind, null);
@@ -354,7 +394,7 @@ export function RootContent({ user, children }: RootContentProps) {
   }, [showComposeCommentToast, composeCommentPending]);
 
   return (
-    <AuthContext value={{ user: data }}>
+    <AuthContext value={{ user: data! }}>
       <HomeEmblaContext value={{ activeTab, emblaApi, emblaRef, show }}>
         <ServerActionContext
           value={{
@@ -371,15 +411,15 @@ export function RootContent({ user, children }: RootContentProps) {
         >
           <HomeSidebar
             activeTab={activeTab}
-            sidebarContent={<HomeSidebarContent data={data} />}
+            sidebarContent={<HomeSidebarContent data={data!} />}
           >
             <AnimatePresence>
               {show && (
                 <Suspense>
                   <HeaderContent
-                    data={data}
+                    data={data!}
                     activeTab={activeTab}
-                    emblaApi={emblaApi}
+                    emblaApi={emblaApi!}
                   />
                 </Suspense>
               )}

@@ -1,8 +1,7 @@
+import { queryKeys } from "@/app/utils/helper";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { PostsQueryProps, queryKeys } from "@/app/utils/helper";
-import { AuthorProps, Comment, Post } from "../utils/type";
-import { createFollow, undoFollow } from "../lib/actions/follow";
 import { resetUnseenNotificationCount } from "../lib/actions/unseenNotificationCount";
+import { Post } from "../utils/type";
 
 export function useUnseenNotificationCountMutation() {
   const queryClient = useQueryClient();
@@ -31,7 +30,7 @@ export function useUnseenNotificationCountMutation() {
         queryKeys.unseenNotificationCount
       );
 
-      queryClient.setQueryData<Post[]>(
+      queryClient.setQueryData<{ count: number }>(
         queryKeys.unseenNotificationCount,
         (unseenNotificationCount) => {
           if (!unseenNotificationCount) return unseenNotificationCount;

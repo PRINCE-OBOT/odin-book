@@ -49,11 +49,15 @@ function ComposePostButton() {
 export function HomeContent() {
   const homeEmblaContext = useContext(HomeEmblaContext);
 
+  
+  const serverActionContextObj = useContext(ServerActionContext);
+  if (!serverActionContextObj) return;
   const {
     composePostActionState,
     showComposePostToast,
     setShowComposePostToast
-  } = useContext(ServerActionContext);
+  } = serverActionContextObj
+
 
   const [composePostState, _, composePostPending] = composePostActionState;
 

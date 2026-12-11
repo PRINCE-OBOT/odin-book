@@ -20,7 +20,7 @@ import Link from "next/link";
 import { ServerActionContext } from "./RootContent";
 import { AuthContext } from "../utils/helper";
 
-function ReplyTo({ username }) {
+function ReplyTo({ username }: { username: String }) {
   return (
     <div className="flex items-center gap-x-1">
       <div className="text-faint">Replying to </div>{" "}
@@ -33,7 +33,9 @@ function ReplyTo({ username }) {
 }
 
 export function ComposeCommentContent() {
-  const { user } = useContext(AuthContext);
+  const userObj = useContext(AuthContext);
+  if (!userObj) return;
+  const { user } = userObj;
 
   const router = useRouter();
 
@@ -57,8 +59,12 @@ export function ComposeCommentContent() {
 
   const { data } = queryPost(postId);
 
+  const serverActionContextObj = useContext(ServerActionContext);
+
+  if (!serverActionContextObj) return;
+
   const { composeCommentActionState, setShowComposeCommentToast } =
-    useContext(ServerActionContext);
+    serverActionContextObj;
 
   const [_, commentAction, __] = composeCommentActionState;
 
@@ -95,7 +101,7 @@ export function ComposeCommentContent() {
         actionText="Reply"
       />
 
-      <ReplyTo username={data?.author?.username} />
+      <ReplyTo username={data?.author?.username!} />
 
       <ComposeMain
         handleInputChange={handleInputChange}

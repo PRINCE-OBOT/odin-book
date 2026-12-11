@@ -1,11 +1,11 @@
 "use server";
 
-import { prisma } from "../prisma";
-import { uploadToCloudinary } from "../cloudinary";
-import { cacheLife, cacheTag, unstable_noStore, updateTag } from "next/cache";
-import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
 import { Post } from "@/app/utils/type";
+import { unstable_noStore, updateTag } from "next/cache";
+import { uploadToCloudinary } from "../cloudinary";
+import { AppError } from "../error";
+import { prisma } from "../prisma";
 
 export type PostState = { success: boolean; error?: AppError; post?: Post };
 
@@ -508,6 +508,10 @@ async function singlePost(postId: string, userId: string) {
           },
           followers: {
             where: { followingId: userId },
+            select: { id: true }
+          },
+          followings: {
+            where: { followerId: userId },
             select: { id: true }
           },
           conversationParticipants: {

@@ -6,7 +6,11 @@ import React, { useEffect, useRef } from "react";
 import { useConversationMutation } from "../query-mutations/conversation-mutation";
 import { AnimatePresence, motion } from "motion/react";
 
-export function ConversationOptionsContent({ conversationId }) {
+export function ConversationOptionsContent({
+  conversationId
+}: {
+  conversationId: string;
+}) {
   const router = useRouter();
   const optionsRef = useRef<HTMLDivElement | null>(null);
   const conversationMutation = useConversationMutation(conversationId);
@@ -19,7 +23,7 @@ export function ConversationOptionsContent({ conversationId }) {
     optionsRef.current.style.top = `${chatCardY}px`;
   }, [optionsRef]);
 
-  function handleDeleteConversation(e) {
+  function handleDeleteConversation(e: React.MouseEvent<HTMLDivElement>) {
     e.stopPropagation();
 
     conversationMutation.mutate({ action: "delete" });

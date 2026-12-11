@@ -311,7 +311,7 @@ export function Pathname({
 
 // Animation
 
-export function AnimateCountWrap({ boolean, style, children }) {
+export function AnimateCountWrap({ boolean, style, children }: { boolean: boolean; style: string; children: React.ReactNode}) {
   return (
     <div
       className={`relative flex items-center h-5 w-8 overflow-hidden ${boolean && style}`}
@@ -352,10 +352,10 @@ export function AnimateCount({
   );
 }
 
-export function AnimateHeartSpring({ boolean, children }) {
+export function AnimateHeartSpring({ boolean, children }: { boolean: boolean; children: React.ReactNode}) {
   return (
     <motion.div
-      key={boolean ? "liked" : "unliked"}
+      key={boolean ? "liked" : "unLiked"}
       initial={{ scale: 0.8 }}
       animate={{ scale: 1.1 }}
       whileTap={{ scale: 0.8 }}
@@ -382,7 +382,7 @@ export function CloseBackdrop() {
   );
 }
 
-export function Follow({ count, text }: FollowProps) {
+export function Follow({ count, text }: { count: number; text: string }) {
   return (
     <div className="flex gap-x-2">
       <div className=" font-bold">{count}</div>

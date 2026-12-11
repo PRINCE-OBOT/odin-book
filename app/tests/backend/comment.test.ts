@@ -1,12 +1,6 @@
-import {
-  createComment,
-  deleteComment,
-  getComment
-} from "../../lib/actions/comment";
+import { createComment, deleteComment } from "../../lib/actions/comment";
 import { createPost, getPost } from "../../lib/actions/post";
 import { createUser } from "../../lib/auth/signup";
-import { prisma } from "@/app/lib/prisma";
-import { Comment, Post } from "../../utils/type";
 
 vi.mock("@/auth", () => ({
   auth: vi.fn().mockResolvedValue({
@@ -71,7 +65,7 @@ describe("Comment", () => {
     expect(res?.post?._count?.comments)?.toBe(1);
   });
 
-  it.only("Should decrement comment count on post after deleting comment", async () => {
+  it("Should decrement comment count on post after deleting comment", async () => {
     // Arrange
     const formData = new FormData();
     formData.set("caption", "Test caption");
@@ -90,7 +84,7 @@ describe("Comment", () => {
         null,
         formDataComment
       )) as {
-        comment: Omit<Comment, 'author' | '_count'>;
+        comment: { id: string };
       }
     )?.comment?.id;
 

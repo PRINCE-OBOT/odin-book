@@ -1,15 +1,8 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
 import useEmblaCarousel from "embla-carousel-react";
-import {
-  startTransition,
-  useActionState,
-  useContext,
-  useEffect,
-  useState
-} from "react";
-import { ButtonCarousel, Follow, Toast } from "../components/Ui";
-import { PostList, PostsCarousel } from "../components/PostsCarousel";
 import {
   ArrowLeft,
   Calendar,
@@ -19,29 +12,37 @@ import {
   Repeat2,
   Search
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
-  queryFollowingPosts,
+  startTransition,
+  useActionState,
+  useContext,
+  useEffect,
+  useState
+} from "react";
+import { TOAST_TIMEOUT } from "../auth/login/page";
+import { PostList, PostsCarousel } from "../components/PostsCarousel";
+import { ButtonCarousel, Follow, Toast } from "../components/Ui";
+import { ErrorBoundary } from "../custom-error";
+import {
   queryPosts,
   queryPostsLikedByMe,
   queryPostsRepliedByMe,
   queryPostsRepostedByMe,
   queryProfile
 } from "../hooks-server";
-import { notFound, useRouter, useSearchParams } from "next/navigation";
-import { AuthorProps } from "../utils/type";
+import { createConversation } from "../lib/actions/conversation.";
+import { socket } from "../lib/socket-io-client";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
 import { AuthContext, queryKeys } from "../utils/helper";
-import { createConversation } from "../lib/actions/conversation.";
-import { useQueryClient } from "@tanstack/react-query";
+import { AuthorProps } from "../utils/type";
+import { FollowMutationProps } from "./CommentDetailsContent";
 import { ServerActionContext } from "./RootContent";
-import { AnimatePresence, motion } from "motion/react";
-import { TOAST_TIMEOUT } from "../auth/login/page";
-import { socket } from "../lib/socket-io-client";
-import Image from "next/image";
 import { ProfileSkeleton } from "./Skeleton";
-import { format } from "date-fns";
-import Link from "next/link";
-import { ErrorBoundary } from "../custom-error";
 
 const buttonCarouselData = [
   {
@@ -62,7 +63,13 @@ const buttonCarouselData = [
   }
 ];
 
-function ProfileHeader({ data, router }: { data: AuthorProps }) {
+function ProfileHeader({
+  data,
+  router
+}: {
+  data: AuthorProps;
+  router: AppRouterInstance;
+}) {
   function handleClick() {
     router.push("/coming-soon");
   }
@@ -92,6 +99,7 @@ function ProfileAndCoverImg({
 }: {
   data: AuthorProps;
   isUserMe: boolean;
+  router: ReturnType<typeof useRouter>;
 }) {
   function navigateToEditProfile() {
     router.push("/edit-profile");
@@ -131,7 +139,15 @@ function ProfileAndCoverImg({
   );
 }
 
-function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
+function FollowButton({
+  isUserMe,
+  data,
+  handleMutation
+}: {
+  isUserMe: boolean;
+  data: AuthorProps;
+  handleMutation: FollowMutationProps;
+}) {
   const followed = data.followers.length > 0;
 
   return (
@@ -140,7 +156,6 @@ function FollowButton({ isUserMe, data, handleMutation, queryKeys }) {
         <button
           onClick={() =>
             handleMutation.mutate({
-              postsQueryKey: queryKeys,
               followed,
               followerId: data.id
             })
@@ -162,6 +177,8 @@ function MessageAndFollow({
 }: {
   data: AuthorProps;
   isUserMe: boolean;
+  handleMutation: FollowMutationProps;
+  router: AppRouterInstance;
 }) {
   const followQueryKeys = { postsQueryKey: queryKeys.previousPosts };
 
@@ -200,7 +217,6 @@ function MessageAndFollow({
             isUserMe={isUserMe}
             data={data}
             handleMutation={handleMutation}
-            queryKeys={followQueryKeys}
           />
         </div>
       )}
@@ -215,6 +231,8 @@ function ProfileDetailData({
   data: AuthorProps;
   isUserMe: boolean;
 }) {
+  if (!data?.followings) return;
+
   const followsYou = data?.followings?.length > 0;
 
   return (
@@ -269,10 +287,16 @@ function UserNameDoNotExist() {
 }
 
 export function ProfilePageContent({ username }: { username: string }) {
-  const { user } = useContext(AuthContext);
+  const authContextObj = useContext(AuthContext);
+
+  const user = authContextObj?.user;
+
+  const serverActionContext = useContext(ServerActionContext);
+
+  if (!serverActionContext) return;
 
   const { editProfileActionState, showEditToast, setShowEditToast } =
-    useContext(ServerActionContext);
+    serverActionContext;
 
   const [editProfileState, _, editProfilePending] = editProfileActionState;
 
@@ -283,8 +307,8 @@ export function ProfilePageContent({ username }: { username: string }) {
 
   const router = useRouter();
 
-  const notificationId = useSearchParams().get("notificationId");
-  const postId = useSearchParams().get("postId");
+  const notificationId = useSearchParams().get("notificationId") || "";
+  const postId = useSearchParams().get("postId") || "";
 
   const { isLoading, data } = queryProfile(username, {
     notificationId,

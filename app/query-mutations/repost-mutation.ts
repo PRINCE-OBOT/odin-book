@@ -1,7 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
-import { Bookmark, Comment, Post } from "../utils/type";
-import { createPostLike, undoPostLike } from "../lib/actions/postLike";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { createRepost, undoRepost } from "../lib/actions/repost";
 import {
   filterPostsAfterPostAction,
@@ -9,7 +8,8 @@ import {
   mutatedPost,
   mutatedPosts
 } from "../utils/mutation-helper";
-import { usePathname } from "next/navigation";
+import { Bookmark, Post } from "../utils/type";
+import { InfinitePostProps } from "./bookmark-mutation";
 
 // use this part to control the like and unlike of post
 export function useRepostMutation({
@@ -17,7 +17,7 @@ export function useRepostMutation({
   isUserMe
 }: {
   profileId: string;
-  isUserMe: string;
+  isUserMe?: string;
 }) {
   const queryClient = useQueryClient();
   const pathname = usePathname();
@@ -92,10 +92,10 @@ export function useRepostMutation({
           post,
           actionKey: "reposts",
           actionDone: reposted
-        });
+        }) as Post;
       });
 
-      queryClient.setQueriesData<{ posts: Post[] }>(
+      queryClient.setQueriesData<InfinitePostProps>(
         { queryKey: ["posts"] },
         (postsObj) => {
           if (!postsObj) return postsObj;
@@ -105,12 +105,12 @@ export function useRepostMutation({
             postId,
             actionKey: "reposts",
             actionDone: reposted
-          });
+          }) as InfinitePostProps;
         }
       );
 
       if (pathname !== "/") {
-        queryClient.setQueriesData<{ posts: Post[] }>(
+        queryClient.setQueriesData<InfinitePostProps>(
           { queryKey: ["profile-posts"] },
           (postsObj) => {
             if (!postsObj) return postsObj;
@@ -120,7 +120,7 @@ export function useRepostMutation({
               postId,
               actionKey: "reposts",
               actionDone: reposted
-            });
+            }) as InfinitePostProps;
           }
         );
       }
@@ -132,11 +132,14 @@ export function useRepostMutation({
         postId
       });
 
-      queryClient.setQueryData<{ pages: { posts: Post[] }[] }>(
+      queryClient.setQueryData<InfinitePostProps>(
         queryKeys.repostedByMe,
         (postsObj) => {
           if (!postsObj || !isUserMe) return postsObj;
-          return filterPostsAfterPostAction({ postsObj, postId });
+          return filterPostsAfterPostAction({
+            postsObj,
+            postId
+          }) as InfinitePostProps;
         }
       );
 

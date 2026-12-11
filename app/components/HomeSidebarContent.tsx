@@ -1,15 +1,34 @@
 "use client";
 
-import { signOut } from "@/auth";
-import { Bookmark, Circle, LogOut, Moon, User } from "lucide-react";
+import {
+  Bookmark,
+  Circle,
+  LogOut,
+  LucideProps,
+  Moon,
+  User
+} from "lucide-react";
 import { Follow, ProfileImg } from "./Ui";
 import Link from "next/link";
 import { useSidebar } from "./useHomeSidebar";
-import { useActionState, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  ForwardRefExoticComponent,
+  RefAttributes,
+  useActionState,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState
+} from "react";
 import { AuthContext } from "../utils/helper";
 import { logoutUser } from "../lib/actions/auth/signup";
+import { ProfileSkeleton } from "./Skeleton";
+import { AuthorProps, ListProps, LucideIcon } from "../utils/type";
 
-function SidebarHeaderContent({ data }) {
+
+
+function SidebarHeaderContent({ data }: { data: AuthorProps }) {
   const { closeSidebar } = useSidebar();
 
   return (
@@ -30,7 +49,13 @@ function SidebarHeaderContent({ data }) {
   );
 }
 
-export function LogoutButton({ text, Icon }) {
+export function LogoutButton({
+  text,
+  Icon
+}: {
+  text: string;
+  Icon: LucideIcon;
+}) {
   const [_logoutState, logoutAction, _loginPending] = useActionState(
     logoutUser,
     null
@@ -67,7 +92,7 @@ const SidebarLists = [
   }
 ];
 
-function List({ list, username }) {
+function List({ list, username }: { list: ListProps; username: string }) {
   const { closeSidebar } = useSidebar();
 
   const { id, route, text, Icon } = list;
@@ -84,7 +109,15 @@ function List({ list, username }) {
   );
 }
 
-function ApplyTheme({ id, text, themeValue }) {
+function ApplyTheme({
+  id,
+  text,
+  themeValue
+}: {
+  id: string;
+  text: string;
+  themeValue: string;
+}) {
   return (
     <div className="font-bold flex justify-between" data-theme={id}>
       <p className="pointer-events-none">{text}</p>
@@ -95,8 +128,10 @@ function ApplyTheme({ id, text, themeValue }) {
   );
 }
 
-export function HomeSidebarContent({ data }) {
-  const { user } = useContext(AuthContext);
+export function HomeSidebarContent({ data }: { data: AuthorProps }) {
+  const userObj = useContext(AuthContext);
+  if (!userObj) return;
+  const user = userObj.user;
 
   const [themeValue, setThemeValue] = useState("device-theme");
   const [html, setHtml] = useState<HTMLHtmlElement | null>(null);
@@ -179,7 +214,7 @@ export function HomeSidebarContent({ data }) {
     html?.classList?.remove("light-theme");
   }
 
-  if (!data) return <div>Loading profile skeleton</div>;
+  if (!data) return <ProfileSkeleton />;
 
   return (
     <>
@@ -191,7 +226,7 @@ export function HomeSidebarContent({ data }) {
             list.id === "logout" ? (
               <LogoutButton key={list.id} Icon={list.Icon} text={list.text} />
             ) : (
-              <List key={list.id} list={list} username={user.username}></List>
+              <List key={list.id} list={list} username={user.username!}></List>
             )
           )}
         </div>

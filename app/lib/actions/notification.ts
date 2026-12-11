@@ -1,32 +1,26 @@
 "use server";
 
-import { auth } from "@/auth";
-import { prisma } from "../prisma";
-import { cacheTag, revalidateTag, updateTag } from "next/cache";
-import { LOGGED_IN_MSG } from "@/app/utils/helper";
-import { incrementUnseenNotificationCount } from "./unseenNotificationCount";
-import { NotificationProps, PostLike } from "@/app/utils/type";
-import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
+import { cacheTag, revalidateTag, updateTag } from "next/cache";
+import { AppError } from "../error";
+import { prisma } from "../prisma";
 
 export type NotificationState = {};
 
-// next feat: notification count
+interface Notification {
+  type: "COMMENT" | "COMMENT_LIKE" | "FOLLOW" | "POST_LIKE";
+  from_id: string;
+  to_id: string;
+  postId?: string;
+  commentId?: string;
+}
 
-// get unseen notification count
-// user perform an action
-// increment the count of the unseenNotificationcount
-// send plus one to the user
-// user update the ui with plus one
-// when the user finally click on the notification bell,
-// it reset the unseenNotification count to 0
-// and return  the zero to update the ui notification count
 async function notificationCreation({
   userId,
   data
 }: {
   userId: string;
-  data: NotificationProps;
+  data: Notification;
 }) {
   await prisma.notification.create({
     data
@@ -52,7 +46,7 @@ async function notificationCreation({
 }
 
 export async function createNotification(
-  data: NotificationProps
+  data: Notification
 ): Promise<NotificationState> {
   try {
     const session = await customAuth("create notification");
@@ -84,6 +78,10 @@ async function notificationGets({ userId }: { userId: string }) {
       coverImgUrl: true,
       createdAt: true,
       profileImgUrl: true,
+      email: true,
+      passwordHash: true,
+      emailVerified: true,
+      image: true,
       _count: {
         select: {
           followers: true,
@@ -112,17 +110,8 @@ async function notificationGets({ userId }: { userId: string }) {
           mediaUrl: true,
           authorId: true,
           createdAt: true,
-          author: {
-            select: {
-              name: true,
-              username: true,
-              profileImgUrl: true,
-              followers: {
-                where: { followingId: userId },
-                select: { id: true }
-              }
-            }
-          },
+          mediaType: true,
+          author: profile,
           _count: {
             select: {
               comments: true,
@@ -155,6 +144,8 @@ async function notificationGets({ userId }: { userId: string }) {
           authorId: true,
           content: true,
           createdAt: true,
+          commentMediaUrl: true,
+          commentMediaType: true,
           postId: true,
           author: true,
           _count: {

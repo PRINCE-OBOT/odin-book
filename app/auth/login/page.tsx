@@ -20,11 +20,11 @@ export default function LoginView() {
   const [loginData, setLoginData] = useState(loginDataInit);
   const [authUse, setAuthUse] = useState("");
 
-  const [googleState, googleAction, googlePending] = useActionState(
+  const [_googleState, googleAction, googlePending] = useActionState(
     googleSignIn,
     null
   );
-  const [githubState, githubAction, githubPending] = useActionState(
+  const [_githubState, githubAction, githubPending] = useActionState(
     githubSignIn,
     null
   );
@@ -34,10 +34,8 @@ export default function LoginView() {
     null
   );
 
-  const [loginGuestState, loginGuestAction, loginGuestPending] = useActionState(
-    handleLogin,
-    null
-  );
+  const [_loginGuestState, loginGuestAction, loginGuestPending] =
+    useActionState(handleLogin, null);
 
   function handleLoginInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     setLoginData((data) => ({ ...data, [e.target.name]: e.target.value }));
@@ -88,7 +86,7 @@ export default function LoginView() {
         >
           <AnimatePresence initial={false}>
             {showLoginGuestToast && (
-              <Toast message={loginState?.error} color="error" />
+              <Toast id="login-guest" message={loginState?.error} color="error" />
             )}
           </AnimatePresence>
 
@@ -125,7 +123,7 @@ export default function LoginView() {
         >
           <AnimatePresence initial={false}>
             {showLoginToast && (
-              <Toast message={loginState?.error} color="error" />
+              <Toast id="login-toast" message={loginState?.error} color="error" />
             )}
           </AnimatePresence>
 

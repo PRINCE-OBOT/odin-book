@@ -1,16 +1,22 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
-import { Comment, Post } from "../utils/type";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   mutateMessageInChats,
   mutateMessageInConversation
 } from "../utils/mutation-helper";
+import { MessageProps, Post } from "../utils/type";
 
 export function useReceivedConversationMutation(conversationId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {},
+    mutationFn: async ({
+      message: _message,
+      action: _action
+    }: {
+      message: MessageProps;
+      action?: string;
+    }) => {},
 
     onMutate: async ({ message, action }) => {
       // Stop ongoing queries from overwriting our optimistic update
@@ -27,13 +33,17 @@ export function useReceivedConversationMutation(conversationId: string) {
       // Optimistically update the post detail
       mutateMessageInConversation({
         queryClient,
-        conversationId,
         message,
         messageId: "",
         action
       });
 
-      mutateMessageInChats({ queryClient, conversationId, message, action });
+      mutateMessageInChats({
+        queryClient,
+        conversationId,
+        message,
+        action
+      });
 
       // This is passed to onError
       return {

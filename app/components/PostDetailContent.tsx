@@ -1,25 +1,19 @@
 "use client";
 
-import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react";
-import {
-  AnimateCount,
-  AnimateCountWrap,
-  AnimateHeartSpring,
-  Period,
-  PostActionButton,
-  ProfileImg
-} from "@/app/components/Ui";
-import { obj } from "@/app/(app)/page";
-import { ArrowLeft } from "lucide-react";
-import { useActionState, useContext, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { queryComments, queryPost } from "../hooks-server";
+import { Period, ProfileImg } from "@/app/components/Ui";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useLockScroll } from "../hooks";
+import { useContext, useEffect } from "react";
+import TimeAgo from "react-timeago";
+import { queryComments, queryPost } from "../hooks-server";
+import { socket } from "../lib/socket-io-client";
+import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
+import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
 import { useFollowMutation } from "../query-mutations/follow-mutation";
 import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
-import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
+import { AuthContext, queryKeys, TimeAgoFormatter } from "../utils/helper";
+import { Comment, NotificationPost, Post } from "../utils/type";
 import {
   Content,
   DetailsWrap,
@@ -28,15 +22,14 @@ import {
   PostDetailsHeader,
   PostUserDetails
 } from "./PostUi";
-import { useCommentLikeMutation } from "../query-mutations/comment-like-mutation";
-import { AuthContext, queryKeys, TimeAgoFormatter } from "../utils/helper";
-import { socket } from "../lib/socket-io-client";
-import { AnimatePresence, motion } from "motion/react";
-import TimeAgo from "react-timeago";
 import { CommentListSkeleton, PostSkeleton } from "./Skeleton";
 
+type CommentLikeMutationProps = ReturnType<typeof useCommentLikeMutation>;
+
 export function PostDetailContent({ postId }: { postId: string }) {
-  const { user } = useContext(AuthContext);
+  const userObj = useContext(AuthContext);
+  if (!userObj) return;
+  const user = userObj.user;
 
   const { data } = queryPost(postId);
 
@@ -47,9 +40,7 @@ export function PostDetailContent({ postId }: { postId: string }) {
   });
   const repostMutation = useRepostMutation({ profileId: data?.authorId ?? "" });
 
-  const bookmarkMutation = useBookmarkMutation({
-    profileId: data?.authorId || ""
-  });
+  const bookmarkMutation = useBookmarkMutation();
   const followMutation = useFollowMutation({});
 
   const commentLikeMutation = useCommentLikeMutation({ postId });
@@ -103,17 +94,27 @@ export function PostDetailContent({ postId }: { postId: string }) {
 
         <div className="border-b-[0.1px] border-b-faint-lg pt-1"></div>
 
-        <CommentList
-          post={data}
-          comments={comments}
-          commentLikeMutation={commentLikeMutation}
-        />
+        {comments && (
+          <CommentList
+            post={data}
+            comments={comments}
+            commentLikeMutation={commentLikeMutation}
+          />
+        )}
       </div>
     </DetailsWrap>
   );
 }
 
-function CommentCard({ post, comment, commentLikeMutation }) {
+function CommentCard({
+  post,
+  comment,
+  commentLikeMutation
+}: {
+  post: Post | NotificationPost;
+  comment: Comment;
+  commentLikeMutation: CommentLikeMutationProps;
+}) {
   useEffect(() => {
     if (commentLikeMutation.isSuccess) {
       socket.emit("unseen-notification-count", {
@@ -137,8 +138,8 @@ function CommentCard({ post, comment, commentLikeMutation }) {
         exit={{ scale: 0 }}
         className="flex flex-1 gap-x-2 py-2"
       >
-        <Link href={comment?.author?.username} className="flex">
-          <ProfileImg profileImgUrl={comment?.author?.profileImgUrl} />
+        <Link href={comment?.author?.username!} className="flex">
+          <ProfileImg profileImgUrl={comment?.author?.profileImgUrl!} />
         </Link>
 
         <div className="flex-1 flex flex-col gap-y-2">
@@ -165,8 +166,8 @@ function CommentCard({ post, comment, commentLikeMutation }) {
 
             <Content
               text={comment.content}
-              mediaType={comment.mediaType}
-              mediaUrl={comment.mediaUrl}
+              mediaType={comment.commentMediaType}
+              mediaUrl={comment.commentMediaUrl}
             />
           </Link>
 
@@ -184,12 +185,20 @@ function CommentCard({ post, comment, commentLikeMutation }) {
   );
 }
 
-function CommentList({ post, comments, commentLikeMutation }) {
+function CommentList({
+  post,
+  comments,
+  commentLikeMutation
+}: {
+  post: Post | NotificationPost;
+  comments: Comment[];
+  commentLikeMutation: CommentLikeMutationProps;
+}) {
   return (
     <div>
       {comments ? (
         <>
-          {comments.map((comment) => (
+          {comments?.map((comment) => (
             <CommentCard
               post={post}
               key={comment.id}

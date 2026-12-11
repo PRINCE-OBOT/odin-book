@@ -1,16 +1,12 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
-import { Post } from "../utils/type";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteConversation } from "../lib/actions/conversation.";
-import {
-  createMessage,
-  deleteMessage,
-  MessageProps
-} from "../lib/actions/message";
+import { createMessage, deleteMessage } from "../lib/actions/message";
 import {
   mutateMessageInChats,
   mutateMessageInConversation
 } from "../utils/mutation-helper";
+import { MessageProps, Post } from "../utils/type";
 
 export function useConversationMutation(
   conversationId?: string,
@@ -24,7 +20,7 @@ export function useConversationMutation(
       action
     }: {
       message?: MessageProps;
-      action: string;
+      action?: string;
     }) => {
       if (message) {
         const newMessage = { ...message };

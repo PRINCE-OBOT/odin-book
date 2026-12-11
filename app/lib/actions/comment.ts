@@ -1,25 +1,30 @@
 "use server";
 
-import { auth } from "@/auth";
-import { prisma } from "../prisma";
+import { customAuth } from "@/app/utils/helper-server";
+import { Post } from "@/app/utils/type";
 import {
-  cacheLife,
   cacheTag,
   revalidateTag,
   unstable_noStore,
   updateTag
 } from "next/cache";
-import { LOGGED_IN_MSG } from "@/app/utils/helper";
-import { createNotification } from "./notification";
-import { AppError } from "../error";
 import { uploadToCloudinary } from "../cloudinary";
-import { customAuth } from "@/app/utils/helper-server";
-import { Comment, Post } from "@/app/utils/type";
+import { AppError } from "../error";
+import { prisma } from "../prisma";
+import { createNotification } from "./notification";
 
 export type CommentState = {
   success: boolean;
   post?: Post;
-  comment?: Omit<Comment, "author" | "_count">;
+  comment?: {
+    id: string;
+    createdAt: Date;
+    postId: string;
+    authorId: string;
+    content: string;
+    commentMediaUrl: string | null;
+    commentMediaType: string | null;
+  };
 };
 
 interface Data {
@@ -187,6 +192,11 @@ async function commentGets(postId: string, userId: string) {
       },
       author: {
         select: {
+          id: true,
+          email: true,
+          passwordHash: true,
+          emailVerified: true,
+          image: true,
           name: true,
           bio: true,
           username: true,

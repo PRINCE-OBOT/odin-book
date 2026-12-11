@@ -1,11 +1,6 @@
-import {
-  QueryClient,
-  useMutation,
-  useQuery,
-  useQueryClient
-} from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
-import { Bookmark, Comment, Post } from "../utils/type";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { createPostLike, undoPostLike } from "../lib/actions/postLike";
 import {
   filterPostsAfterPostAction,
@@ -13,7 +8,8 @@ import {
   mutatedPost,
   mutatedPosts
 } from "../utils/mutation-helper";
-import { usePathname } from "next/navigation";
+import { Bookmark, Post } from "../utils/type";
+import { InfinitePostProps } from "./bookmark-mutation";
 
 // use this part to control the like and unlike of post
 export function usePostLikeMutation({
@@ -21,6 +17,7 @@ export function usePostLikeMutation({
   isUserMe
 }: {
   profileId: string;
+  isUserMe?: boolean;
 }) {
   const queryClient = useQueryClient();
   const pathname = usePathname();
@@ -90,10 +87,10 @@ export function usePostLikeMutation({
           post,
           actionKey: "likes",
           actionDone: liked
-        });
+        }) as Post;
       });
 
-      queryClient.setQueriesData<{ posts: Post[] }>(
+      queryClient.setQueriesData<InfinitePostProps>(
         { queryKey: ["posts"] },
         (postsObj) => {
           if (!postsObj) return postsObj;
@@ -103,12 +100,12 @@ export function usePostLikeMutation({
             postId,
             actionKey: "likes",
             actionDone: liked
-          });
+          }) as InfinitePostProps;
         }
       );
 
       if (pathname !== "/") {
-        queryClient.setQueriesData<{ posts: Post[] }>(
+        queryClient.setQueriesData<InfinitePostProps>(
           { queryKey: ["profile-posts"] },
           (postsObj) => {
             if (!postsObj) return postsObj;
@@ -118,7 +115,7 @@ export function usePostLikeMutation({
               postId,
               actionKey: "likes",
               actionDone: liked
-            });
+            }) as InfinitePostProps;
           }
         );
       }
@@ -201,4 +198,3 @@ export function usePostLikeMutation({
     }
   });
 }
-

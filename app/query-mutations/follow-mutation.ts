@@ -1,12 +1,12 @@
+import { queryKeys } from "@/app/utils/helper";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { PostsQueryProps, queryKeys } from "@/app/utils/helper";
-import { AuthorProps, Comment, Post } from "../utils/type";
 import { createFollow, undoFollow } from "../lib/actions/follow";
+import { AuthorProps, NotificationProps, Post } from "../utils/type";
 
 export function useFollowMutation({
   notificationId,
   username,
-  postId
+  postId: _postId
 }: {
   notificationId?: string | null;
   username?: string | null;
@@ -15,7 +15,13 @@ export function useFollowMutation({
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ followed, followerId }) => {
+    mutationFn: async ({
+      followed,
+      followerId
+    }: {
+      followed: boolean;
+      followerId: string;
+    }) => {
       if (followed) {
         const response = await undoFollow(null, followerId);
         if (!response.success) {
@@ -36,10 +42,11 @@ export function useFollowMutation({
     },
 
     onMutate: async ({
-      followed
+      followed,
+      followerId: _followerId
     }: {
-      postsQueryKey: PostsQueryProps[];
       followed: boolean;
+      followerId: string;
     }) => {
       if (notificationId) {
         await queryClient.cancelQueries({
@@ -66,7 +73,7 @@ export function useFollowMutation({
         queryKeys.currentPost
       );
 
-      queryClient.setQueryData<Post[]>(
+      queryClient.setQueryData<NotificationProps[]>(
         queryKeys.notifications,
         (notifications) => {
           if (!notifications) return notifications;
@@ -152,7 +159,7 @@ export function useFollowMutation({
               ...old.author,
               followers: []
             }
-          };
+          } as Post;
         } else {
           return {
             ...old,
@@ -160,7 +167,7 @@ export function useFollowMutation({
               ...old.author,
               followers: [{ id: crypto.randomUUID() }]
             }
-          };
+          } as Post;
         }
       });
 

@@ -1,8 +1,19 @@
 import { Image } from "lucide-react";
 import { InputUploader, ProfileImg } from "./Ui";
 import Link from "next/link";
+import { ChangeEvent, RefObject } from "react";
+import { AuthorProps } from "../utils/type";
+import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
-export function ComposeHeader({ isDisabledBtn, actionText, router }) {
+export function ComposeHeader({
+  isDisabledBtn,
+  actionText,
+  router
+}: {
+  isDisabledBtn: boolean;
+  actionText: string;
+  router: AppRouterInstance;
+}) {
   return (
     <div className="flex justify-between p-2">
       <button
@@ -31,13 +42,20 @@ export function ComposeMain({
   placeholder,
   textAreaName,
   user
+}: {
+  handleInputChange: (e: ChangeEvent<HTMLTextAreaElement, Element>) => void;
+  content: string;
+  contentRef: RefObject<HTMLTextAreaElement | null>;
+  placeholder: string;
+  textAreaName: string;
+  user: AuthorProps;
 }) {
   if (!user) return;
 
   return (
     <div className="flex flex-1">
       <Link href={`/${user.username}`} className="self-start">
-        <ProfileImg profileImgUrl={user.profileImgUrl} />
+        <ProfileImg profileImgUrl={user.profileImgUrl!} />
       </Link>
       <textarea
         name={textAreaName}
@@ -53,14 +71,20 @@ export function ComposeMain({
   );
 }
 
-export function ComposeMediaPreview({ mediaPreview, handleRemoveMedia }) {
+export function ComposeMediaPreview({
+  mediaPreview,
+  handleRemoveMedia
+}: {
+  mediaPreview: string;
+  handleRemoveMedia: () => void;
+}) {
   return (
     <>
       {mediaPreview && (
         <div className="relative max-w-fit">
           <img
             src={mediaPreview}
-            className="max-h-[150px] object-contain"
+            className="max-h-37.5 object-contain"
             onError={(e) => {
               (e.target as HTMLImageElement).style.display = "none";
             }}
@@ -83,11 +107,17 @@ export function ComposeMediaFooter({
   textLengthRef,
   textLengthError,
   inputUploaderName
+}: {
+  mediaRef: RefObject<HTMLInputElement | null>;
+  handleFileChange: (e: ChangeEvent<HTMLInputElement, Element>) => void;
+  textLengthRef: RefObject<HTMLDivElement | null>;
+  textLengthError: number;
+  inputUploaderName: string;
 }) {
   return (
     <div className="flex justify-between items-center text-pri sticky bottom-0 ">
       <div>
-        <div className="relative max-w-[20px] overflow-x-hidden">
+        <div className="relative max-w-5 overflow-x-hidden">
           <InputUploader
             ref={mediaRef}
             name={inputUploaderName}

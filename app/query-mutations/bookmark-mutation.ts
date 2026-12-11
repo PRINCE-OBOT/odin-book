@@ -1,32 +1,27 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
-import { Bookmark, Comment, Post } from "../utils/type";
-import { createRepost, undoRepost } from "../lib/actions/repost";
-import { createBookmark, undoBookmark } from "../lib/actions/bookmark";
-import { authorObj, obj } from "../(app)/page";
-import { mutatedPost, mutatedPosts } from "../utils/mutation-helper";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
+import { createBookmark, undoBookmark } from "../lib/actions/bookmark";
+import { mutatedPost, mutatedPosts } from "../utils/mutation-helper";
+import { Bookmark, Post } from "../utils/type";
 
-interface BookmarkProps {
-  id: string;
-  authorId: string;
-  postId: string;
-  createdAt: Date;
-  post: {
-    id: string;
-    caption: string;
-    author: {
-      id: string;
-      username: string;
-      email: string;
-      name: string;
-      bio: null;
-      coverImgUrl: string;
-    };
-  };
+export interface PagesPostProp {
+  page: { posts: Post[] };
+  posts: Post[];
+  nextPage: number | null;
+}
+export interface InfinitePostProps {
+  pages: PagesPostProp[];
 }
 
-export const bookmarks: BookmarkProps[] = [];
+export interface PagesBookmarkProp {
+  page: { bookmarks: Bookmark[] };
+  bookmarks: Bookmark[];
+  nextPage: number | null;
+}
+export interface InfiniteBookmarkProps {
+  pages: PagesBookmarkProp[];
+}
 
 export function useBookmarkMutation() {
   const queryClient = useQueryClient();
@@ -102,12 +97,12 @@ export function useBookmarkMutation() {
           post,
           actionKey: "bookmarks",
           actionDone: bookmarked
-        });
+        }) as Post;
       });
 
       // Optimistically update the home feed - if updated useQuery runs and update the post data in components
 
-      queryClient.setQueriesData<{ posts: Post[] }>(
+      queryClient.setQueriesData<InfinitePostProps>(
         { queryKey: ["posts"] },
         (postsObj) => {
           if (!postsObj) return postsObj;
@@ -117,12 +112,12 @@ export function useBookmarkMutation() {
             postId,
             actionKey: "bookmarks",
             actionDone: bookmarked
-          });
+          }) as InfinitePostProps;
         }
       );
 
       if (pathname !== "/") {
-        queryClient.setQueriesData<{ posts: Post[] }>(
+        queryClient.setQueriesData<InfinitePostProps>(
           { queryKey: ["profile-posts"] },
           (postsObj) => {
             if (!postsObj) return postsObj;
@@ -132,12 +127,12 @@ export function useBookmarkMutation() {
               postId,
               actionKey: "bookmarks",
               actionDone: bookmarked
-            });
+            }) as InfinitePostProps;
           }
         );
       }
 
-      queryClient.setQueryData<{ bookmarks: Bookmark[] }>(
+      queryClient.setQueryData<InfiniteBookmarkProps>(
         queryKeys.bookmarks,
         (bookmarkObj) => {
           if (!bookmarked) {

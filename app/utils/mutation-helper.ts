@@ -1,6 +1,10 @@
 import { QueryClient } from "@tanstack/react-query";
+import {
+  InfiniteBookmarkProps,
+  InfinitePostProps
+} from "../query-mutations/bookmark-mutation";
 import { queryKeys } from "./helper";
-import { Bookmark, Post } from "./type";
+import { ConversationProps, MessageProps, Post } from "./type";
 
 export function mutatedBookmarks({
   queryClient,
@@ -13,7 +17,7 @@ export function mutatedBookmarks({
   actionKey: "likes" | "reposts" | "bookmarks";
   postId: string;
 }) {
-  queryClient.setQueryData<{ bookmarks: Bookmark[] }>(
+  queryClient.setQueryData<InfiniteBookmarkProps>(
     queryKeys.bookmarks,
     (bookmarkObj) => {
       if (!bookmarkObj) return bookmarkObj;
@@ -57,7 +61,7 @@ export function mutatedBookmarks({
             })
           };
         })
-      };
+      } as InfiniteBookmarkProps;
     }
   );
 }
@@ -68,7 +72,7 @@ export function mutatedPosts({
   actionKey,
   postId
 }: {
-  postsObj: { posts: Post[] };
+  postsObj: InfinitePostProps;
   actionDone: boolean;
   actionKey: "likes" | "reposts" | "bookmarks";
   postId: string;
@@ -116,12 +120,15 @@ export function mutatedPost({
   actionDone: boolean;
   actionKey: "likes" | "reposts" | "bookmarks";
 }) {
+  const count = post?._count?.[actionKey];
+  if (typeof count !== "number") return post;
+
   if (actionDone) {
     return {
       ...post,
       _count: {
         ...post._count,
-        [actionKey]: post?._count?.[actionKey]! - 1
+        [actionKey]: count - 1
       },
       [actionKey]: []
     };
@@ -130,7 +137,7 @@ export function mutatedPost({
     ...post,
     _count: {
       ...post._count,
-      [actionKey]: post?._count?.[actionKey]! + 1
+      [actionKey]: count + 1
     },
     [actionKey]: [{ id: crypto.randomUUID() }]
   };
@@ -141,39 +148,47 @@ export function mutateMessageInConversation({
   messageId,
   message,
   action
+}: {
+  queryClient: QueryClient;
+  messageId: string | undefined;
+  message: MessageProps | undefined;
+  action: string | undefined;
 }) {
-  queryClient.setQueryData(queryKeys.currentConversation, (old) => {
-    if (!old) return old;
+  queryClient.setQueryData<ConversationProps>(
+    queryKeys.currentConversation,
+    (old) => {
+      if (!old) return old;
 
-    const conversation = old.conversation;
+      const conversation = old.conversation;
 
-    if (message) {
-      return {
-        ...old,
-        conversation: {
-          ...conversation,
-          messages: [...conversation.messages, message]
-        }
-      };
+      if (message) {
+        return {
+          ...old,
+          conversation: {
+            ...conversation,
+            messages: [...conversation.messages, message]
+          }
+        };
+      }
+
+      if (action === "delete" && messageId) {
+        const messages = conversation.messages.filter((message) => {
+          if (message.id === messageId) {
+            console.log(message);
+          }
+          return message.id !== messageId;
+        });
+
+        return {
+          ...old,
+          conversation: {
+            ...conversation,
+            messages
+          }
+        };
+      }
     }
-
-    if (action === "delete" && messageId) {
-      const messages = conversation.messages.filter((message) => {
-        if (message.id === messageId) {
-          console.log(message);
-        }
-        return message.id !== messageId;
-      });
-
-      return {
-        ...old,
-        conversation: {
-          ...conversation,
-          messages
-        }
-      };
-    }
-  });
+  );
 }
 
 export function mutateMessageInChats({
@@ -181,8 +196,13 @@ export function mutateMessageInChats({
   conversationId,
   message,
   action
+}: {
+  queryClient: QueryClient;
+  conversationId: string | undefined;
+  message: MessageProps | undefined;
+  action: string | undefined;
 }) {
-  queryClient.setQueryData(queryKeys.chats, (chats) => {
+  queryClient.setQueryData<ConversationProps[]>(queryKeys.chats, (chats) => {
     if (!chats) return chats;
 
     if (message) {
@@ -212,8 +232,8 @@ export function filterPostsAfterPostAction({
   postsObj,
   postId
 }: {
-  postsObj: { pages: { posts: Post[] }[] },
-  postId: string
+  postsObj: { pages: { posts: Post[] }[] };
+  postId: string;
 }) {
   return {
     ...postsObj,

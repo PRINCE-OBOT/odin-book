@@ -1,5 +1,4 @@
 import PostDetailPage from "../../posts/[postId]/page";
-import { Interceptor } from "@/app/components/Interceptor";
 
 export default function PostDetailIntercept({
   params

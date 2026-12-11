@@ -1,36 +1,31 @@
 "use client";
 
-import { Period, ProfileImg, Spinner } from "./Ui";
-import type { Post, PostsCarouselProps } from "../utils/type";
+import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useContext, useEffect } from "react";
+import TimeAgo from "react-timeago";
+import { usePagination } from "../hooks";
+import { socket } from "../lib/socket-io-client";
+import {
+  PagesPostProp,
+  useBookmarkMutation
+} from "../query-mutations/bookmark-mutation";
 import { usePostLikeMutation } from "../query-mutations/post-like-mutation";
 import { useRepostMutation } from "../query-mutations/repost-mutation";
-import { useContext, useEffect, useRef, useState } from "react";
-import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
-import { Content, PostCardFooter } from "./PostUi";
-import { usePathname, useRouter } from "next/navigation";
-import { socket } from "../lib/socket-io-client";
 import { AuthContext, queryKeys, TimeAgoFormatter } from "../utils/helper";
-import TimeAgo from "react-timeago";
-import { useQueryClient } from "@tanstack/react-query";
-import {
-  queryFollowingPosts,
-  queryForYouPosts,
-  queryPosts,
-  queryPostsLikedByMe,
-  queryPostsRepliedByMe,
-  queryPostsRepostedByMe
-} from "../hooks-server";
-import { usePagination } from "../hooks";
-import { PostListSkeleton, PostSkeleton } from "./Skeleton";
+import type { CategoryProps, Post, PostsCarouselProps } from "../utils/type";
+import { Content, PostCardFooter } from "./PostUi";
+import { PostListSkeleton } from "./Skeleton";
+import { Period, ProfileImg, Spinner } from "./Ui";
 
 interface PostCardProps {
-  post: Post;
-  profileId: string;
+  post?: Post;
+  profileId?: string;
   page?: "forYou" | "following";
 }
 
-function PostCardHeader({ post }) {
+function PostCardHeader({ post }: { post: Post }) {
   {
     /* 
       `max-w-fit` allow the container to shrink extremely, thus enabling it content to have the ellipsis, 
@@ -53,7 +48,7 @@ function PostCardHeader({ post }) {
   );
 }
 
-function PostCardMain({ post }) {
+function PostCardMain({ post }: { post: Post }) {
   return (
     <Link href={`/posts/${post.id}`}>
       <PostCardHeader post={post} />
@@ -67,7 +62,13 @@ function PostCardMain({ post }) {
   );
 }
 
-function PostCardProfile({ post, router }) {
+function PostCardProfile({
+  post,
+  router
+}: {
+  post: Post;
+  router: AppRouterInstance;
+}) {
   return (
     <>
       {post.author?.profileImgUrl ? (
@@ -88,13 +89,15 @@ function PostCardProfile({ post, router }) {
 export function PostCard({ post, profileId }: PostCardProps) {
   const router = useRouter();
 
-  const { user } = useContext(AuthContext);
+  const userObj = useContext(AuthContext);
+  if (!userObj) return;
+  const user = userObj.user;
 
   const isUserMe = profileId === user?.id;
 
-  const postLikeMutation = usePostLikeMutation({ profileId, isUserMe });
-  const repostMutation = useRepostMutation({ profileId, isUserMe });
-  const bookmarkMutation = useBookmarkMutation({});
+  const postLikeMutation = usePostLikeMutation({ profileId: profileId || "" });
+  const repostMutation = useRepostMutation({ profileId: profileId || "" });
+  const bookmarkMutation = useBookmarkMutation();
 
   useEffect(() => {
     if (postLikeMutation.isSuccess) {
@@ -129,7 +132,8 @@ export function PostCard({ post, profileId }: PostCardProps) {
 }
 
 interface PostListProps {
-  category: { page: string; fn: () => { data: {} } };
+  category: CategoryProps;
+  profileId?: string;
 }
 
 export function PostList({ category, profileId }: PostListProps) {
@@ -143,7 +147,9 @@ export function PostList({ category, profileId }: PostListProps) {
     queryKeys.currentPosts = category.queryKey;
   }, []);
 
-  const posts = data?.pages?.map((page) => page?.posts)?.flat();
+  const posts = data?.pages
+    ?.map((page) => (page as PagesPostProp)?.posts)
+    ?.flat();
 
   if (!data) return <PostListSkeleton />;
 
@@ -151,7 +157,7 @@ export function PostList({ category, profileId }: PostListProps) {
     <>
       <div className="flex-1 flex flex-col gap-y-4">
         {posts?.map((post) => (
-          <PostCard key={post.id} post={post} profileId={profileId} />
+          <PostCard key={post?.id} post={post} profileId={profileId} />
         ))}
 
         {isFetchingNextPage && (

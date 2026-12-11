@@ -1,12 +1,10 @@
 "use server";
 
-import { LOGGED_IN_MSG } from "@/app/utils/helper";
-import { auth } from "@/auth";
-import { cacheTag, revalidateTag, updateTag } from "next/cache";
-import { uploadToCloudinary } from "../cloudinary";
-import { prisma } from "../prisma";
-import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
+import { cacheTag, updateTag } from "next/cache";
+import { uploadToCloudinary } from "../cloudinary";
+import { AppError } from "../error";
+import { prisma } from "../prisma";
 
 export type EditProfileState = {} | null;
 

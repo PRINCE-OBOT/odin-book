@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/app/utils/helper";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteMessage } from "../lib/actions/message";
+import { ConversationProps, MessageProps } from "../utils/type";
 
 // use this part to control the like and unlike of post
 export function useMessageMutation({ messageId }: { messageId: string }) {
@@ -23,7 +24,7 @@ export function useMessageMutation({ messageId }: { messageId: string }) {
       });
 
       await queryClient.cancelQueries({
-        queryKey: queryKeys.currentConversation.get()
+        queryKey: queryKeys.currentConversation
       });
 
       // Save current cache values for rollback
@@ -32,22 +33,25 @@ export function useMessageMutation({ messageId }: { messageId: string }) {
       );
 
       const previousConversation = queryClient.getQueryData(
-        queryKeys.currentConversation.get()
+        queryKeys.currentConversation
       );
 
-      queryClient.setQueryData(queryKeys.message(messageId), (message) => {
-        if (!message) return message;
+      queryClient.setQueryData<MessageProps>(
+        queryKeys.message(messageId),
+        (message) => {
+          if (!message) return message;
 
-        if (action === "delete") {
-          queryClient.removeQueries({
-            queryKey: queryKeys.message(messageId),
-            exact: true
-          });
+          if (action === "delete") {
+            queryClient.removeQueries({
+              queryKey: queryKeys.message(messageId),
+              exact: true
+            });
+          }
         }
-      });
+      );
 
-      queryClient.setQueryData(
-        queryKeys.currentConversation.get(),
+      queryClient.setQueryData<ConversationProps>(
+        queryKeys.currentConversation,
         (conversationObj) => {
           if (!conversationObj) return conversationObj;
 
@@ -88,7 +92,7 @@ export function useMessageMutation({ messageId }: { messageId: string }) {
 
       // Roll back conversation
       queryClient.setQueryData(
-        queryKeys.currentConversation.get(),
+        queryKeys.currentConversation,
         context.previousConversation
       );
     },
@@ -102,7 +106,7 @@ export function useMessageMutation({ messageId }: { messageId: string }) {
 
       // Mark home feed as stale and refetch if active
       queryClient.invalidateQueries({
-        queryKey: queryKeys.currentConversation.get()
+        queryKey: queryKeys.currentConversation
       });
     }
   });

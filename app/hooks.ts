@@ -1,9 +1,13 @@
 "use client";
 
+import { getCurrentPage, local, odinBook } from "@/app/utils/helper";
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useRef, useState } from "react";
-import { getCurrentPage, local, odinBook } from "@/app/utils/helper";
-import { ScrollHistory } from "./utils/type";
+import {
+  PagesBookmarkProp,
+  PagesPostProp
+} from "./query-mutations/bookmark-mutation";
+import { CategoryProps, ScrollHistory, usePaginationProps } from "./utils/type";
 
 export function useScrollDisplay({ homePage }: { homePage: string }) {
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -137,12 +141,18 @@ export function useLockScroll() {
   }, []);
 }
 
-export function usePagination({ profileId, category }) {
+export function usePagination({
+  profileId,
+  category
+}: {
+  profileId?: string;
+  category: CategoryProps;
+}): usePaginationProps {
   const observerRef = useRef<HTMLDivElement>(null);
 
   const { data, fetchNextPage, isLoading, isFetchingNextPage, hasNextPage } =
     category.query({
-      profileId
+      profileId: profileId ?? ""
     });
 
   useEffect(() => {
@@ -166,5 +176,14 @@ export function usePagination({ profileId, category }) {
     return () => observer.disconnect();
   }, [observerRef.current]);
 
-  return { observerRef, data, isFetchingNextPage, hasNextPage, isLoading };
+  return {
+    observerRef,
+    data: data as {
+      pages: PagesPostProp[] | PagesBookmarkProp[];
+      pageParams: string | null;
+    },
+    isFetchingNextPage,
+    hasNextPage,
+    isLoading
+  };
 }

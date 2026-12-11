@@ -1,25 +1,27 @@
 "use client";
 
-import { ArrowBigUp, ArrowLeft, ArrowUp, Timer } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { queryConversation } from "../hooks-server";
-import { ProfileImg } from "./Ui";
+import { format } from "date-fns";
+import { ArrowLeft, ArrowUp, Timer } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { useLongPress } from "use-long-press";
+import { queryConversation } from "../hooks-server";
 import { socket } from "../lib/socket-io-client";
 import { useConversationMutation } from "../query-mutations/conversation-mutation";
 import { useReceivedConversationMutation } from "../query-mutations/received-conversation-mutation";
-import { useLongPress } from "use-long-press";
 import { AuthContext, queryKeys } from "../utils/helper";
-import { AnimatePresence, motion } from "motion/react";
-import { useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { AuthorProps, ConversationProps, MessageProps } from "../utils/type";
+import { ProfileImg } from "./Ui";
 
-function getParticipant(data) {
+type ConversationMutationProps = ReturnType<typeof useConversationMutation>;
+
+function getParticipant(data: ConversationProps) {
   return data.conversation.participants[0].user;
 }
 
-function ChatHeader({ data }: { data: AuthorProps }) {
+function ChatHeader({ data }: { data: ConversationProps }) {
   const router = useRouter();
 
   const participant = getParticipant(data);
@@ -42,10 +44,20 @@ const initValue = {
   message: ""
 };
 
-function TypeMessageSection({ user, data, setMessage, conversationMutation }) {
+function TypeMessageSection({
+  user,
+  data,
+  setMessage,
+  conversationMutation
+}: {
+  user: AuthorProps;
+  data: ConversationProps;
+  setMessage: (value: MessageProps) => void;
+  conversationMutation: ConversationMutationProps;
+}) {
   const [value, setValue] = useState(initValue);
 
-  function handleSubmit(e) {
+  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!value?.message?.trim()) return;
@@ -66,7 +78,9 @@ function TypeMessageSection({ user, data, setMessage, conversationMutation }) {
     setMessage(message);
   }
 
-  function handleChange(e) {
+  function handleChange(
+    e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>
+  ) {
     setValue((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
@@ -94,7 +108,7 @@ function TypeMessageSection({ user, data, setMessage, conversationMutation }) {
   );
 }
 
-function ParticipantDetails({ data }) {
+function ParticipantDetails({ data }: { data: ConversationProps }) {
   const participant = getParticipant(data);
 
   return (
@@ -117,7 +131,17 @@ function ParticipantDetails({ data }) {
   );
 }
 
-function MessageCard({ message, data, user, conversationMutation }) {
+function MessageCard({
+  message,
+  data,
+  user,
+  conversationMutation
+}: {
+  message: MessageProps;
+  data: ConversationProps;
+  user: AuthorProps;
+  conversationMutation: ConversationMutationProps;
+}) {
   const router = useRouter();
 
   const isUserMe = message.senderId === user.id;
@@ -155,7 +179,7 @@ function MessageCard({ message, data, user, conversationMutation }) {
 
           {isUserMe && (
             <div className="absolute -bottom-4 right-0 text-xs text-faint">
-              {message.notSent ? <Timer size={15} /> : "Sent"}
+              {message?.notSent ? <Timer size={15} /> : "Sent"}
             </div>
           )}
         </div>
@@ -164,7 +188,15 @@ function MessageCard({ message, data, user, conversationMutation }) {
   );
 }
 
-function MessageList({ data, user, conversationMutation }) {
+function MessageList({
+  data,
+  user,
+  conversationMutation
+}: {
+  data: ConversationProps;
+  user: AuthorProps;
+  conversationMutation: ConversationMutationProps;
+}) {
   const messageListRef = useRef<HTMLDivElement | null>(null);
 
   const messages = data.conversation.messages;
@@ -198,7 +230,10 @@ function MessageList({ data, user, conversationMutation }) {
 }
 
 export function ChatSection({ conversationId }: { conversationId: string }) {
-  const { user } = useContext(AuthContext);
+  const userObj = useContext(AuthContext);
+
+  if (!userObj) return;
+  const user = userObj.user;
 
   const conversationMutation = useConversationMutation(conversationId);
   const receivedConversationMutation =
@@ -224,9 +259,9 @@ export function ChatSection({ conversationId }: { conversationId: string }) {
   useEffect(() => {
     if (!data) return;
 
-    const conversationId = data.conversationId;
+    const conversationId = data?.conversationId;
 
-    function onReceiveMessage(receivedMessage) {
+    function onReceiveMessage(receivedMessage: MessageProps) {
       receivedConversationMutation.mutate({ message: receivedMessage });
     }
 
