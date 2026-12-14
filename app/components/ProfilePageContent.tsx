@@ -346,6 +346,8 @@ export function ProfilePageContent({ username }: { username: string }) {
   useEffect(() => {
     if (!emblaApi) return;
 
+    emblaApi?.scrollTo(activeTab, true);
+
     const onSelect = () => {
       setActiveTab(emblaApi.selectedScrollSnap());
     };
@@ -373,11 +375,14 @@ export function ProfilePageContent({ username }: { username: string }) {
 
   const isUserMe = username === user?.username;
 
-  queryKeys.currentProfile = [username];
+  useEffect(() => {
+    queryKeys.currentProfile = [username];
+  }, [username]);
 
   if (isLoading) return <ProfileSkeleton />;
 
   if (!data) return <UserNameDoNotExist />;
+
 
   return (
     <>
