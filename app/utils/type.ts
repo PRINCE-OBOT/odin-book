@@ -135,9 +135,9 @@ export interface NotificationPost {
     reposts: number;
     bookmarks: number;
   };
-  bookmarks?: Bookmark[];
-  reposts?: Repost[];
-  likes?: PostLike[];
+  bookmarks?: { id: string }[];
+  reposts?: { id: string }[];
+  likes?: { id: string }[];
 }
 export interface NotificationProps {
   from: NotificationAuthorProps;
@@ -173,10 +173,12 @@ export interface CategoryProps {
   queryKey: string[];
 }
 
-
 export interface usePaginationProps {
   observerRef: { current: null | HTMLDivElement };
-  data: { pages: PagesPostProp[] | PagesBookmarkProp[]; pageParams: string | null };
+  data: {
+    pages: PagesPostProp[] | PagesBookmarkProp[];
+    pageParams: string | null;
+  };
   isFetchingNextPage: boolean;
   hasNextPage: boolean;
   isLoading: boolean;

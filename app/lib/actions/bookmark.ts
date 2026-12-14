@@ -1,11 +1,9 @@
 "use server";
 
-import { auth } from "@/auth";
-import { prisma } from "../prisma";
-import { cacheTag, unstable_noStore, updateTag } from "next/cache";
-import { LOGGED_IN_MSG } from "@/app/utils/helper";
-import { AppError } from "../error";
 import { customAuth } from "@/app/utils/helper-server";
+import { unstable_noStore } from "next/cache";
+import { AppError } from "../error";
+import { prisma } from "../prisma";
 
 export type BookmarkState = {
   success: boolean;
@@ -229,7 +227,7 @@ export async function getBookmarks(
     if (error instanceof AppError) {
       return { success: false, error };
     }
-    
+
     throw new Error(`Something went wrong ${error}`);
   }
 }

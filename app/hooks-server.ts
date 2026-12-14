@@ -34,6 +34,12 @@ import {
 } from "./utils/type";
 
 export function queryForYouPosts({}) {
+  
+  // previousPosts is used by ProfilePage, where instead of using current posts which would now be my post,
+  // it use the previousPost, from where the profile was clicked from
+
+  queryKeys.previousPosts = queryKeys.forYou;
+
   return useInfiniteQuery({
     queryKey: queryKeys.forYou,
 
@@ -51,18 +57,16 @@ export function queryForYouPosts({}) {
       }
 
       return response.postsObj!;
-    },
-
-    placeholderData: () => {
-      // previousPosts is used by ProfilePage, where instead of using current posts which would now be my post,
-      // it use the previousPost, from where the profile was clicked from
-
-      queryKeys.previousPosts = queryKeys.forYou;
     }
   });
 }
 
 export function queryFollowingPosts({}) {
+  // previousPosts is used by ProfilePage, where instead of using current posts which would now be my post,
+  // it use the previousPost, from where the profile was clicked from
+
+  queryKeys.previousPosts = queryKeys.following;
+
   return useInfiniteQuery({
     queryKey: queryKeys.following,
 
@@ -80,12 +84,6 @@ export function queryFollowingPosts({}) {
       }
 
       return response.postsObj!;
-    },
-    placeholderData: () => {
-      // previousPosts is used by ProfilePage, where instead of using current posts which would now be my post,
-      // it use the previousPost, from where the profile was clicked from
-
-      queryKeys.previousPosts = queryKeys.following;
     }
   });
 }
@@ -131,6 +129,8 @@ export function queryComments(postId: string) {
 }
 
 export function queryPostsLikedByMe({ profileId }: { profileId: string }) {
+  queryKeys.previousPosts = [...queryKeys.currentPosts];
+
   return useInfiniteQuery({
     queryKey: queryKeys.postsLikedByMe,
 
@@ -151,14 +151,13 @@ export function queryPostsLikedByMe({ profileId }: { profileId: string }) {
       }
 
       return response.postsObj!;
-    },
-    placeholderData: () => {
-      queryKeys.previousPosts = [...queryKeys.currentPosts];
     }
   });
 }
 
 export function queryPostsRepostedByMe({ profileId }: { profileId: string }) {
+  queryKeys.previousPosts = [...queryKeys.currentPosts];
+
   return useInfiniteQuery({
     queryKey: queryKeys.repostedByMe,
 
@@ -179,14 +178,13 @@ export function queryPostsRepostedByMe({ profileId }: { profileId: string }) {
       }
 
       return response.postsObj!;
-    },
-    placeholderData: () => {
-      queryKeys.previousPosts = [...queryKeys.currentPosts];
     }
   });
 }
 
 export function queryPostsRepliedByMe({ profileId }: { profileId: string }) {
+  queryKeys.previousPosts = [...queryKeys.currentPosts];
+
   return useInfiniteQuery({
     queryKey: queryKeys.repliedByMe,
 
@@ -207,9 +205,6 @@ export function queryPostsRepliedByMe({ profileId }: { profileId: string }) {
       }
 
       return response.postsObj!;
-    },
-    placeholderData: () => {
-      queryKeys.previousPosts = [...queryKeys.currentPosts];
     }
   });
 }

@@ -1,8 +1,5 @@
 "use client";
 
-import buildFormatter from "react-timeago/lib/formatters/buildFormatter";
-import englishStrings from "react-timeago/lib/language-strings/en";
-
 import { usePathname } from "next/navigation";
 import { createContext } from "react";
 import { AuthorProps } from "./type";

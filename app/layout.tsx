@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Mountains_of_Christmas } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
-  subsets: ["latin"]
-});
-
-const mountain = Mountains_of_Christmas({
-  weight: "400",
   subsets: ["latin"]
 });
 
@@ -21,7 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${mountain.className} antialiased flex h-dvh justify-center`}
+      className={`${geistMono.className} antialiased flex h-dvh justify-center`}
     >
       <body className="flex-1 max-w-desktop relative px-2">{children}</body>
     </html>
