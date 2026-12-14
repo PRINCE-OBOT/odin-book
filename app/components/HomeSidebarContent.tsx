@@ -1,19 +1,8 @@
 "use client";
 
-import {
-  Bookmark,
-  Circle,
-  LogOut,
-  LucideProps,
-  Moon,
-  User
-} from "lucide-react";
-import { Follow, ProfileImg } from "./Ui";
+import { Bookmark, Circle, LogOut, Moon, User } from "lucide-react";
 import Link from "next/link";
-import { useSidebar } from "./useHomeSidebar";
 import {
-  ForwardRefExoticComponent,
-  RefAttributes,
   useActionState,
   useCallback,
   useContext,
@@ -21,12 +10,12 @@ import {
   useRef,
   useState
 } from "react";
-import { AuthContext } from "../utils/helper";
 import { logoutUser } from "../lib/actions/auth/signup";
-import { ProfileSkeleton } from "./Skeleton";
+import { AuthContext } from "../utils/helper";
 import { AuthorProps, ListProps, LucideIcon } from "../utils/type";
-
-
+import { ProfileSkeleton } from "./Skeleton";
+import { Follow, ProfileImg } from "./Ui";
+import { useSidebar } from "./useHomeSidebar";
 
 function SidebarHeaderContent({ data }: { data: AuthorProps }) {
   const { closeSidebar } = useSidebar();

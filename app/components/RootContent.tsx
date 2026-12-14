@@ -301,6 +301,8 @@ export const HomeEmblaContext = createContext<HomeEmblaContextType | null>(
 export function RootContent({ user, children }: RootContentProps) {
   const queryClient = useQueryClient();
 
+  const pathname = usePathname();
+
   const { activeTab, emblaApi, emblaRef } = useEmbla("/");
 
   const { data: unseenNotificationCount } = queryUnseenNotificationCount();
@@ -411,6 +413,7 @@ export function RootContent({ user, children }: RootContentProps) {
         >
           <HomeSidebar
             activeTab={activeTab}
+            pathname={pathname}
             sidebarContent={<HomeSidebarContent data={data!} />}
           >
             <AnimatePresence>

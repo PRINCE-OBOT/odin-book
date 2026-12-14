@@ -2,12 +2,12 @@
 
 import {
   createContext,
+  ReactNode,
   useCallback,
   useContext,
   useEffect,
   useRef,
-  useState,
-  ReactNode
+  useState
 } from "react";
 
 const SIDEBAR_WIDTH = 320;
@@ -29,6 +29,7 @@ export function useSidebar() {
 interface HomeSidebarProps {
   children: ReactNode;
   activeTab: number;
+  pathname: string;
   /** Your actual sidebar content (profile, links, etc.) */
   sidebarContent: ReactNode;
 }
@@ -36,6 +37,7 @@ interface HomeSidebarProps {
 export function HomeSidebar({
   activeTab,
   children,
+  pathname,
   sidebarContent
 }: HomeSidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -85,7 +87,7 @@ export function HomeSidebar({
     const x = e.touches[0].clientX;
     startX.current = x;
 
-    const isOnForYou = activeTab === 0;
+    const isOnForYou = activeTab === 0 && pathname === "/";
     const isNearLeft = x < 80; // small safety edge
 
     // Allow sidebar drag when:
@@ -177,4 +179,3 @@ export function HomeSidebar({
     </SidebarContext.Provider>
   );
 }
-
