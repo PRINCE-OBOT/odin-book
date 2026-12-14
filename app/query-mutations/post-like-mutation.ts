@@ -120,23 +120,6 @@ export function usePostLikeMutation({
         );
       }
 
-      queryClient.setQueryData<InfinitePostProps>(
-        queryKeys.postsLikedByMe,
-        (postsObj) => {
-          if (!postsObj) return postsObj;
-
-          return {
-            ...postsObj,
-            pages: postsObj?.pages?.map((page) => {
-              return {
-                ...page,
-                posts: page.posts.filter((post) => post?.id !== postId)
-              };
-            })
-          } as InfinitePostProps;
-        }
-      );
-
       mutatedBookmarks({
         queryClient,
         actionDone: liked,
@@ -147,6 +130,7 @@ export function usePostLikeMutation({
       queryClient.setQueryData<{ pages: { posts: Post[] }[] }>(
         queryKeys.postsLikedByMe,
         (postsObj) => {
+          console.log(isUserMe);
           if (!postsObj || !isUserMe) return postsObj;
 
           return filterPostsAfterPostAction({ postsObj, postId });

@@ -1,15 +1,15 @@
 "use client";
 
-import Link from "next/link";
-import { Pathname, ProfileImg } from "./Ui";
 import { MessageCirclePlus } from "lucide-react";
-import { queryChats } from "../hooks-server";
-import { TimeAgoFormatter, trim } from "../utils/helper";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useRef } from "react";
-import { useLongPress } from "use-long-press";
 import TimeAgo from "react-timeago";
+import { useLongPress } from "use-long-press";
+import { queryChats } from "../hooks-server";
+import { TimeAgoFormatter, trim } from "../utils/helper";
 import { ConversationProps } from "../utils/type";
+import { Pathname, ProfileImg } from "./Ui";
 
 function ChatCard({
   chat,
@@ -20,20 +20,15 @@ function ChatCard({
 }) {
   const chatCardRef = useRef<HTMLAnchorElement | null>(null);
 
-  const bindHandleDisplayOptions = useLongPress(
-    (e) => {
-      e.preventDefault();
+  const bindHandleDisplayOptions = useLongPress((e) => {
+    e.preventDefault();
 
-      const chatCardY = chatCardRef.current?.getBoundingClientRect();
+    const chatCardY = chatCardRef.current?.getBoundingClientRect();
 
-      router.push(
-        `/chats/options/${chat.conversationId}?chatCardY=${chatCardY?.bottom}`
-      );
-    },
-    {
-      threshold: 200
-    }
-  );
+    router.push(
+      `/chats/options/${chat.conversationId}?chatCardY=${chatCardY?.bottom}`
+    );
+  });
   const conversation = chat?.conversation;
   const [message] = conversation?.messages.slice(-1);
   const user = conversation?.participants[0].user;

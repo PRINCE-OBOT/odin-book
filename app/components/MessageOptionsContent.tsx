@@ -23,8 +23,8 @@ export function MessageOptionsContent({ messageId }: { messageId: string }) {
   const isUserMe = data.senderId === user.id;
 
   const msgBg = {
-    true: " bg-pri self-end",
-    false: "bg-gray-800 self-start"
+    true: "self-end bg-pri text-white",
+    false: "bg-black self-start text-white"
   };
 
   const msgAlign = {

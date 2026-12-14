@@ -109,7 +109,7 @@ function CommentButton({
   return (
     <Link
       href={`/compose/comment?postId=${data.id}`}
-      className="flex-1 items-center"
+      className="items-center"
     >
       <PostActionButton buttonId="comment" isLayoutAnimating={false}>
         <MessageCircle size={iconSize} />

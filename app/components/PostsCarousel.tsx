@@ -95,8 +95,8 @@ export function PostCard({ post, profileId }: PostCardProps) {
 
   const isUserMe = profileId === user?.id;
 
-  const postLikeMutation = usePostLikeMutation({ profileId: profileId || "" });
-  const repostMutation = useRepostMutation({ profileId: profileId || "" });
+  const postLikeMutation = usePostLikeMutation({ profileId: profileId || "", isUserMe });
+  const repostMutation = useRepostMutation({ profileId: profileId || "", isUserMe });
   const bookmarkMutation = useBookmarkMutation();
 
   useEffect(() => {

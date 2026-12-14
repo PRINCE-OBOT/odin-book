@@ -217,7 +217,7 @@ export function PostActionButton({
     <button
       data-testid={buttonId}
       onClick={() => onClick && onClick()}
-      className="flex flex-1 items-center gap-x-1 text-post-action"
+      className="flex items-center gap-x-1 text-post-action"
       disabled={isLayoutAnimating}
     >
       {children}
