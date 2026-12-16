@@ -2,8 +2,6 @@
 
 import { motion } from "motion/react";
 
-import { useContext, useEffect, useRef } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import {
   ComposeHeader,
   ComposeMain,
@@ -17,8 +15,10 @@ import {
 } from "@/app/compose-hook";
 import { queryPost } from "@/app/hooks-server";
 import Link from "next/link";
-import { ServerActionContext } from "./RootContent";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useContext, useEffect, useRef } from "react";
 import { AuthContext } from "../utils/helper";
+import { ServerActionContext } from "./RootContent";
 
 function ReplyTo({ username }: { username: String }) {
   return (
@@ -50,8 +50,13 @@ export function ComposeCommentContent() {
     setTextLengthError
   } = useTextLengthIndicator();
 
-  const { handleRemoveMedia, handleFileChange, mediaRef, mediaPreview } =
-    useMedia();
+  const {
+    handleRemoveMedia,
+    handleFileChange,
+    mediaRef,
+    mediaPreview,
+    mediaType
+  } = useMedia();
 
   const { contentRef } = useContentFocus();
 
@@ -114,6 +119,7 @@ export function ComposeCommentContent() {
 
       <ComposeMediaPreview
         mediaPreview={mediaPreview}
+        mediaType={mediaType}
         handleRemoveMedia={handleRemoveMedia}
       />
 

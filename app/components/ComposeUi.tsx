@@ -73,31 +73,40 @@ export function ComposeMain({
 
 export function ComposeMediaPreview({
   mediaPreview,
+  mediaType,
   handleRemoveMedia
 }: {
   mediaPreview: string;
+  mediaType: "image" | "video" | null;
   handleRemoveMedia: () => void;
 }) {
+  if (!mediaPreview) return null;
+
   return (
-    <>
-      {mediaPreview && (
-        <div className="relative max-w-fit">
-          <img
-            src={mediaPreview}
-            className="max-h-37.5 object-contain"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = "none";
-            }}
-          />
-          <button
-            onClick={handleRemoveMedia}
-            className="absolute top-1 right-1 text-error bg-black-trans p-2 rounded-full h-7 w-7 flex justify-center items-center"
-          >
-            x
-          </button>
-        </div>
+    <div className="relative max-w-fit">
+      {mediaType === "video" ? (
+        <video
+          src={mediaPreview}
+          controls
+          muted
+          playsInline
+          className="max-h-37.5 object-contain"
+        />
+      ) : (
+        <img
+          src={mediaPreview}
+          alt="Selected media preview"
+          className="max-h-37.5 object-contain"
+        />
       )}
-    </>
+      <button
+        type="button"
+        onClick={handleRemoveMedia}
+        className="absolute top-1 right-1 text-error bg-black-trans p-2 rounded-full h-7 w-7 flex justify-center items-center"
+      >
+        x
+      </button>
+    </div>
   );
 }
 

@@ -45,31 +45,33 @@ export function useTextLengthIndicator() {
 }
 
 export function useMedia() {
-  const mediaRef = useRef<HTMLInputElement>(null);
-
+  const mediaRef = useRef<HTMLInputElement | null>(null);
   const [mediaPreview, setMediaPreview] = useState("");
+  const [mediaType, setMediaType] = useState<"image" | "video" | null>(null);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const objectUrl = URL.createObjectURL(file);
-    setMediaPreview(objectUrl);
+    if (mediaPreview) URL.revokeObjectURL(mediaPreview); // avoid memory leaks
+
+    setMediaPreview(URL.createObjectURL(file));
+    setMediaType(file.type.startsWith("video/") ? "video" : "image");
   }
 
   function handleRemoveMedia() {
+    if (mediaPreview) URL.revokeObjectURL(mediaPreview);
     setMediaPreview("");
-
-    if (mediaRef.current) {
-      mediaRef.current.value = "";
-    }
+    setMediaType(null);
+    if (mediaRef.current) mediaRef.current.value = ""; // so the same file can be re-picked
   }
 
   return {
-    handleRemoveMedia,
-    handleFileChange,
     mediaRef,
     mediaPreview,
+    mediaType,
+    handleFileChange,
+    handleRemoveMedia
   };
 }
 

@@ -36,8 +36,13 @@ export default function ComposePostPage() {
     setTextLengthError
   } = useTextLengthIndicator();
 
-  const { handleRemoveMedia, handleFileChange, mediaRef, mediaPreview } =
-    useMedia();
+  const {
+    handleRemoveMedia,
+    handleFileChange,
+    mediaRef,
+    mediaPreview,
+    mediaType
+  } = useMedia();
   const { contentRef } = useContentFocus();
 
   const serverActionContext = useContext(ServerActionContext);
@@ -92,6 +97,7 @@ export default function ComposePostPage() {
 
       <ComposeMediaPreview
         mediaPreview={mediaPreview}
+        mediaType={mediaType}
         handleRemoveMedia={handleRemoveMedia}
       />
 
