@@ -15,6 +15,7 @@ import { createNotification } from "./notification";
 
 export type CommentState = {
   success: boolean;
+  error?: AppError | string;
   post?: Post;
   comment?: {
     id: string;
@@ -115,10 +116,12 @@ export async function createComment(
 
     return { success: true, post, comment };
   } catch (error) {
+    console.error("Create comment failed", error);
+
     if (error instanceof AppError) {
-      return { success: false };
+      return { success: false, error };
     }
-    throw new Error("Something went wrong");
+    return { success: false, error: "Something went wrong" };
   }
 }
 

@@ -7,7 +7,11 @@ import { uploadToCloudinary } from "../cloudinary";
 import { AppError } from "../error";
 import { prisma } from "../prisma";
 
-export type PostState = { success: boolean; error?: AppError; post?: Post };
+export type PostState = {
+  success: boolean;
+  error?: AppError | string;
+  post?: Post;
+};
 
 export async function createPost(
   _prevState: null | PostState,
@@ -22,11 +26,13 @@ export async function createPost(
 
     return { success: true, post };
   } catch (error) {
+    console.error("Create post failed", error);
+
     if (error instanceof AppError) {
       return { success: false, error };
     }
 
-    throw new Error(`Something went wrong ${error}`);
+    return { success: false, error: "Something went wrong" };
   }
 }
 

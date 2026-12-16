@@ -125,10 +125,15 @@ export async function editProfile(
 
     return { success: true };
   } catch (error) {
+    console.error("Edit profile failed", error);
+
     if (error instanceof AppError) {
       return { success: false, error };
     }
 
-    throw new Error("Something went wrong while updating user profile");
+    return {
+      success: false,
+      error: "Something went wrong while updating user profile"
+    };
   }
 }
