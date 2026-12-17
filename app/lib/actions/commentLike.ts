@@ -27,6 +27,8 @@ async function commentLikeCreation({
   to_id: string;
   postId: string;
 }) {
+  updateTag(`comments-${postId}`);
+
   const isCommentLike = await prisma.commentLike.findMany({
     where: {
       AND: [
@@ -57,7 +59,6 @@ async function commentLikeCreation({
     });
   }
 
-  updateTag(`comments-${postId}`);
   updateTag(`notifications-${to_id}`);
 }
 
@@ -119,6 +120,8 @@ async function commentLikeUndo({
   userId: string;
   postId: string;
 }) {
+  updateTag(`comments-${postId}`);
+
   const where = {
     AND: [
       {
@@ -134,8 +137,6 @@ async function commentLikeUndo({
   if (isCommentLike.length === 0) return;
 
   await prisma.commentLike.deleteMany({ where });
-
-  updateTag(`comments-${postId}`);
 }
 
 export async function undoCommentLike(

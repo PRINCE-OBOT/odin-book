@@ -138,7 +138,7 @@ function CommentCard({
         exit={{ scale: 0 }}
         className="flex flex-1 gap-x-2 py-2"
       >
-        <Link href={comment?.author?.username!} className="flex">
+        <Link href={`/${comment?.author?.username!}`} className="flex">
           <ProfileImg profileImgUrl={comment?.author?.profileImgUrl!} />
         </Link>
 

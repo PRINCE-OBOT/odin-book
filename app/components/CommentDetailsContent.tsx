@@ -3,7 +3,7 @@
 import { format } from "date-fns";
 import useEmblaCarousel from "embla-carousel-react";
 import Link from "next/link";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { useLockScroll } from "../hooks";
 import { queryComment, queryPost } from "../hooks-server";
 import { useBookmarkMutation } from "../query-mutations/bookmark-mutation";
@@ -214,11 +214,12 @@ export function CommentDetailContent({ commentId }: { commentId: string }) {
 
   const isUserMe = post?.author?.username === user?.username;
 
+  useEffect(() => {
+    queryKeys.currentPost = [postId];
+    queryKeys.currentComment = ["comment", commentId];
+  }, [postId, commentId]);
+
   if (!data) return <CommentSkeleton />;
-
-  queryKeys.currentPost = [postId];
-
-  queryKeys.currentComment = ["comment", commentId];
 
   return (
     <div

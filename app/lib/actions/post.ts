@@ -9,14 +9,20 @@ import { prisma } from "../prisma";
 
 export type PostState = {
   success: boolean;
-  error?: AppError | string;
+  error?: AppError ;
   post?: Post;
 };
 
+interface CreatePostState {
+  success: boolean;
+  error?: AppError | string;
+  post?: Post;
+}
+
 export async function createPost(
-  _prevState: null | PostState,
+  _prevState: null | CreatePostState,
   formData: FormData
-): Promise<PostState> {
+): Promise<CreatePostState> {
   try {
     const session = await customAuth("create post");
 

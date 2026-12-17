@@ -86,7 +86,11 @@ export default function LoginView() {
         >
           <AnimatePresence initial={false}>
             {showLoginGuestToast && (
-              <Toast id="login-guest" message={loginState?.error} color="error" />
+              <Toast
+                id="login-guest"
+                message={loginState?.error}
+                color="error"
+              />
             )}
           </AnimatePresence>
 
@@ -95,14 +99,14 @@ export default function LoginView() {
             name="email"
             type="email"
             readOnly={true}
-            value="john@gmail.com"
+            value="demo@example.com"
             hidden={true}
           />
           <Input
             placeholder="Password"
             name="password"
             type="password"
-            value="123456Pp"
+            value="password123"
             readOnly={true}
             hidden={true}
           />
@@ -123,7 +127,11 @@ export default function LoginView() {
         >
           <AnimatePresence initial={false}>
             {showLoginToast && (
-              <Toast id="login-toast" message={loginState?.error} color="error" />
+              <Toast
+                id="login-toast"
+                message={loginState?.error}
+                color="error"
+              />
             )}
           </AnimatePresence>
 
