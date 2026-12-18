@@ -99,7 +99,7 @@ export default function LoginView() {
             name="email"
             type="email"
             readOnly={true}
-            value="demo@example.com"
+            value="guest123@gmail.com"
             hidden={true}
           />
           <Input

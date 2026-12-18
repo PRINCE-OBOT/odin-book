@@ -7,8 +7,9 @@
  * Needs:    npm i @faker-js/faker bcryptjs @prisma/adapter-pg pg dotenv
  *           npm i -D tsx
  *
- * Demo login for every user: password = "password123"
- * The first user is a known account: demo@example.com
+ * Demo login: guest123@gmail.com  (username guest123, name "Guest User")
+ * Password comes from the SEED_GUEST_PASSWORD env var (default "password123").
+ * All other seeded users get random passwords nobody knows (safe for production).
  */
 import "dotenv/config";
 import { faker } from "@faker-js/faker";
@@ -31,7 +32,7 @@ const CONFIG = {
   // Change these if your app uses different strings for mediaType
   imageType: "image",
   videoType: "video",
-  password: "password123",
+  guestPassword: process.env.SEED_GUEST_PASSWORD ?? "password123",
 };
 
 faker.seed(42); // reproducible data; remove for fresh randomness each run
@@ -129,6 +130,19 @@ async function insertAll<T>(rows: T[], fn: (batch: T[]) => Promise<unknown>) {
 // ---------------------------------------------------------------- main
 async function main() {
   const reset = process.argv.includes("--reset");
+  const force = process.argv.includes("--force");
+  const dbUrl = process.env.DATABASE_URL ?? "";
+  const isLocal = /localhost|127\.0\.0\.1/.test(dbUrl);
+
+  // Safety: never wipe a non-local database unless explicitly forced
+  if (reset && !isLocal && !force) {
+    console.error(
+      "Refusing to --reset a non-local database. If you really mean it, add --force.\n" +
+        "This DELETES all users, posts, comments, etc.",
+    );
+    process.exit(1);
+  }
+
   const existing = await prisma.user.count();
 
   if (existing > 0 && !reset) {
@@ -144,7 +158,8 @@ async function main() {
 
   // ------------------------------------------------------------ users
   console.log("👤 Creating users…");
-  const passwordHash = await bcrypt.hash(CONFIG.password, 10);
+  const guestHash = await bcrypt.hash(CONFIG.guestPassword, 10);
+  const otherHash = await bcrypt.hash(faker.internet.password({ length: 24 }), 10); // nobody can log in as these
   const usedUsernames = new Set<string>();
 
   const userRows = Array.from({ length: CONFIG.users }, (_, i) => {
@@ -153,7 +168,7 @@ async function main() {
     const lastName = faker.person.lastName();
     let username =
       i === 0
-        ? "demo"
+        ? "guest123"
         : faker.internet
             .username({ firstName, lastName })
             .toLowerCase()
@@ -165,13 +180,13 @@ async function main() {
 
     return {
       username,
-      email: i === 0 ? "demo@example.com" : `${username}@example.com`,
-      name: i === 0 ? "Demo User" : `${firstName} ${lastName}`,
+      email: i === 0 ? "guest123@gmail.com" : `${username}@example.com`,
+      name: i === 0 ? "Guest User" : `${firstName} ${lastName}`,
       bio: chance(0.9) ? pick(BIOS)() : null,
       profileImgUrl: portrait,
       image: portrait,
       coverImgUrl: coverUrl(),
-      passwordHash,
+      passwordHash: i === 0 ? guestHash : otherHash,
       emailVerified: new Date(),
       createdAt: dateBetween(
         new Date(startOfHistory.getTime() - 60 * 86_400_000),
@@ -183,7 +198,9 @@ async function main() {
   await prisma.user.createMany({ data: userRows });
   const users = await prisma.user.findMany({ select: { id: true, createdAt: true, name: true } });
   const userIds = users.map((u) => u.id);
-  const popular = sample(userIds, 6); // "influencers" get more follows/likes
+  const guestId = users.find((u) => u.name === "Guest User")!.id;
+  // "influencers" get more follows/likes. The guest account is one so its feed looks busy.
+  const popular = [guestId, ...sample(userIds.filter((id) => id !== guestId), 5)];
 
   await prisma.unseenNotificationCount.createMany({
     data: userIds.map((userId) => ({ userId, count: 0 })),
@@ -219,16 +236,33 @@ async function main() {
     createdAt: Date;
   }[] = [];
 
+  // "Creators" post lots of photos and short videos
+  const creators = sample(userIds.filter((id) => id !== guestId), 8);
+
   for (const u of users) {
-    const count = rnd(...CONFIG.postsPerUser) + (popular.includes(u.id) ? 4 : 0);
+    const isGuest = u.id === guestId;
+    const isCreator = creators.includes(u.id);
+    const count = isGuest
+      ? 12
+      : rnd(...CONFIG.postsPerUser) + (popular.includes(u.id) ? 4 : 0) + (isCreator ? 4 : 0);
+    const videoP = isCreator ? 0.4 : 0.1;
+    const imageP = isCreator ? 0.45 : 0.4;
+
     for (let i = 0; i < count; i++) {
-      const roll = Math.random();
+      let kind: "image" | "video" | "text";
+      if (isGuest && i < 5) {
+        // guarantee the guest account shows photos AND videos
+        kind = (["image", "video", "image", "video", "image"] as const)[i];
+      } else {
+        const r = Math.random();
+        kind = r < videoP ? "video" : r < videoP + imageP ? "image" : "text";
+      }
       let mediaUrl: string | null = null;
       let mediaType: string | null = null;
-      if (roll < 0.4) {
-        mediaUrl = imageUrl(1080, pick([720, 1080, 1350]));
+      if (kind === "image") {
+        mediaUrl = imageUrl();
         mediaType = CONFIG.imageType;
-      } else if (roll < 0.55) {
+      } else if (kind === "video") {
         mediaUrl = pick(VIDEOS);
         mediaType = CONFIG.videoType;
       }
@@ -403,7 +437,7 @@ async function main() {
   console.log("✉️  Creating conversations…");
   const pairSet = new Set<string>();
   // make sure the demo user has a few chats
-  const demoId = users.find((u) => u.name === "Demo User")!.id;
+  const demoId = guestId;
   const pairs: [string, string][] = [];
   const tryPair = (a: string, b: string) => {
     const key = [a, b].sort().join(":");
@@ -453,7 +487,7 @@ async function main() {
     notifications: notifRows.length,
     conversations: pairs.length,
   });
-  console.log(`\nLogin with demo@example.com / ${CONFIG.password}`);
+  console.log(`\nLogin with guest123@gmail.com / ${CONFIG.guestPassword}`);
 }
 
 main()
