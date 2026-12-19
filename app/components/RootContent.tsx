@@ -235,6 +235,8 @@ function UnseenNotificationCount({
 }: {
   unseenNotificationCount: { count: number } | undefined;
 }) {
+  if (unseenNotificationCount?.count === 0) return;
+
   return (
     <div className="absolute top-[-5] right-[-5] text-black rounded-full min-w-5 h-5 bg-pri flex items-center justify-center text-sm px-1.5">
       {unseenNotificationCount?.count}
@@ -279,12 +281,11 @@ function FooterContent({
                   size={postActionButtonSize}
                   className={`${isActive ? "fill-black" : "fill-white"}`}
                 />
-                {href === "/notifications" &&
-                  unseenNotificationCount?.count !== 0 && (
-                    <UnseenNotificationCount
-                      unseenNotificationCount={unseenNotificationCount}
-                    />
-                  )}
+                {href === "/notifications" && (
+                  <UnseenNotificationCount
+                    unseenNotificationCount={unseenNotificationCount}
+                  />
+                )}
               </Link>
             );
           })}
