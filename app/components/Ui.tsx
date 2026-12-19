@@ -176,7 +176,7 @@ export function ButtonCarousel({
 }: ButtonCarouselProps) {
   return (
     <button
-      className={`flex-[0_0_auto] flex justify-center items-center gap-x-2 border-black ${activeTab === tab && "font-bold dark:border-pri border-pri border-white"} border-b-4 py-2 px-4 active:bg-white-trans text-sm`}
+      className={`flex-[0_0_auto] flex justify-center items-center gap-x-2 border-black ${activeTab === tab && "font-bold dark:border-pri border-pri"} border-b-4 py-2 px-4 active:bg-white-trans text-sm`}
       onClick={() => emblaApi?.scrollTo(tab)}
     >
       {Icon && activeTab === tab && <Icon size={15} />}
