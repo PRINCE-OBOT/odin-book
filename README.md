@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<h1 align="center">Odin Book</h1>
 
-## Getting Started
+<p align="center">
+    <img src="assets/login.png" width="400"/>
+</p>
 
-First, run the development server:
+<p align="center"><a href="https://www.theodinproject.com/lessons/node-path-nodejs-odin-book">Odin Book</a> - <a href="https://www.theodinproject.com">The Odin Projects</a> final node.js project (A Social Media Clone)</p>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Live
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[Live Preview](https://odin-book-9v6v.onrender.com)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Built With
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js
+- TypeScript
+- Node.js
+- PostgreSQL
+- React Query
+- Socket.io
 
-## Learn More
+### Features
 
-To learn more about Next.js, take a look at the following resources:
+**Responsive**
+**Posts**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Create posts with text and media
+- Like posts
+- Comment on posts
+- Repost posts
+- Bookmark posts
+- Optimistic UI - likes, reposts, and bookmarks update instantly with no delay
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Feeds**
 
-## Deploy on Vercel
+- For You feed - posts from all users
+- Following feed - posts only from people you follow
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Notifications (Real-time)**
+Instant notification when someone:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Likes your post
+- Likes your comment
+- Follows you
+- Comments on your post
+
+**Messaging**
+
+- Real-time messaging between users
+
+**Profile**
+
+- Update profile name, bio, profile picture and cover image
+- View follower count and following count
+- "Follows you" badge on profiles
+- Profile tabs for your Posts, Reposts, Likes, and Comments
+
+**Authentication**
+
+- Login with Google
+- Login with GitHub
+- Guest login - explore without creating an account
+- Manual login and signup
+
+---
+
+### Screenshots
+
+<img src="assets/forYou-posts.png" width="400"/>
+<img src="assets/home-sidebar.png" width="400"/>
+<img src="assets/profile.png" width="400"/>
+<img src="assets/edit-profile.png" width="400"/>
+<img src="assets/post-details-with-comments.png" width="400"/>
+<img src="assets/comment-detail-with-post.png" width="400"/>
+<img src="assets/chats.png" width="400"/>
+<img src="assets/conversation.png" width="400"/>
+<img src="assets/delete-message-in-conversation.png" width="400"/>
+
+### Acknowledgements
+
+To The Odin Project: Thank you for giving me the mindset that I can do more🙏.
