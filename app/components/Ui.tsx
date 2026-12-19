@@ -1,15 +1,15 @@
 "use client";
 
+import { motion } from "motion/react";
 import React from "react";
-import { AnimatePresence, motion } from "motion/react";
 
 import { SvgIconProps } from "../utils/type";
 
-import { X, type LucideIcon } from "lucide-react";
-import type { ComponentType, Dispatch, RefObject, SetStateAction } from "react";
 import type { EmblaCarouselType } from "embla-carousel";
-import { useRouter } from "next/navigation";
+import { X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import type { ComponentType, Dispatch, RefObject, SetStateAction } from "react";
 
 interface ButtonProps {
   CustomIcon?: ComponentType<SvgIconProps>;
@@ -311,7 +311,15 @@ export function Pathname({
 
 // Animation
 
-export function AnimateCountWrap({ boolean, style, children }: { boolean: boolean; style: string; children: React.ReactNode}) {
+export function AnimateCountWrap({
+  boolean,
+  style,
+  children
+}: {
+  boolean: boolean;
+  style: string;
+  children: React.ReactNode;
+}) {
   return (
     <div
       className={`relative flex items-center h-5 w-8 overflow-hidden ${boolean && style}`}
@@ -331,28 +339,32 @@ export function AnimateCount({
   setIsLayoutAnimating: Dispatch<SetStateAction<boolean>>;
 }) {
   return (
-    <AnimatePresence mode="popLayout">
-      <motion.span
-        key={count}
-        initial={{ y: boolean ? 10 : -10, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: boolean ? -10 : 10, opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className={`absolute left-0`}
-        onAnimationStart={() => {
-          setIsLayoutAnimating(true);
-        }}
-        onAnimationComplete={() => {
-          setIsLayoutAnimating(false);
-        }}
-      >
-        {count}
-      </motion.span>
-    </AnimatePresence>
+    <motion.span
+      key={count}
+      initial={{ y: boolean ? 10 : -10, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      exit={{ y: boolean ? -10 : 10, opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className={`absolute left-0`}
+      onAnimationStart={() => {
+        setIsLayoutAnimating(true);
+      }}
+      onAnimationComplete={() => {
+        setIsLayoutAnimating(false);
+      }}
+    >
+      {count}
+    </motion.span>
   );
 }
 
-export function AnimateHeartSpring({ boolean, children }: { boolean: boolean; children: React.ReactNode}) {
+export function AnimateHeartSpring({
+  boolean,
+  children
+}: {
+  boolean: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <motion.div
       key={boolean ? "liked" : "unLiked"}

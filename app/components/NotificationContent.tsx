@@ -1,22 +1,20 @@
 "use client";
 
 import { Heart, User } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import TimeAgo from "react-timeago";
+import { JSX } from "react/jsx-runtime";
+import { Period } from "../components/Ui";
+import { queryNotifications } from "../hooks-server";
+import { TimeAgoFormatter, trim } from "../utils/helper";
 import {
-  AuthorProps,
   Comment,
   NotificationAuthorProps,
   NotificationPost,
-  NotificationProps,
-  Post
+  NotificationProps
 } from "../utils/type";
-import Link from "next/link";
-import { Period } from "../components/Ui";
-import { useRouter } from "next/navigation";
-import { queryNotifications } from "../hooks-server";
-import { TimeAgoFormatter, trim } from "../utils/helper";
-import TimeAgo from "react-timeago";
 import { NotificationListSkeleton } from "./Skeleton";
-import { JSX } from "react/jsx-runtime";
 
 function NotificationCardDetails({ children }: { children: JSX.Element }) {
   return <div className="flex flex-1 flex-col gap-y-2">{children}</div>;
@@ -54,10 +52,12 @@ function FollowedNotification({
 }
 
 function PostLikeNotification({
+  from,
   post,
   notificationId,
   createdAt
 }: {
+  from: NotificationAuthorProps;
   post: NotificationPost;
   notificationId: string;
   createdAt: Date;
@@ -75,7 +75,7 @@ function PostLikeNotification({
           <div className="flex justify-between">
             <div className="flex flex-col">
               <div className="">
-                <span className="font-bold">Fred Hall</span>
+                <span className="font-bold">{from?.name}</span>
                 <span className="font-normal"> liked your post</span> <Period />
                 <span className="text-faint">
                   {" "}
@@ -103,10 +103,12 @@ function PostLikeNotification({
 }
 
 function CommentLikeNotification({
+  from,
   comment,
   id,
   createdAt
 }: {
+  from: NotificationAuthorProps;
   comment: Comment;
   id: string;
   createdAt: Date;
@@ -123,7 +125,7 @@ function CommentLikeNotification({
         <NotificationCardDetails>
           <div>
             <div className="">
-              <span className="font-bold">John</span>
+              <span className="font-bold">{from?.name}</span>
               <span className="font-normal"> liked your reply</span>
               <Period />
               <span className="text-faint">
@@ -242,12 +244,14 @@ function NotificationCardManager({
         />
       ) : type === "POST_LIKE" && post ? (
         <PostLikeNotification
+          from={from}
           post={post}
           notificationId={id}
           createdAt={createdAt}
         />
       ) : type === "COMMENT_LIKE" && comment ? (
         <CommentLikeNotification
+          from={from}
           comment={comment}
           id={id}
           createdAt={createdAt}

@@ -180,9 +180,8 @@ function MessageAndFollow({
   handleMutation: FollowMutationProps;
   router: AppRouterInstance;
 }) {
-  const followQueryKeys = { postsQueryKey: queryKeys.previousPosts };
 
-  const [conversationState, conversationAction, conversationPending] =
+  const [conversationState, conversationAction, _conversationPending] =
     useActionState(createConversation, null);
 
   function handleNavigateToConversation() {
@@ -197,6 +196,8 @@ function MessageAndFollow({
 
   useEffect(() => {
     if (conversationState?.success) {
+      conversationState.success = false
+      
       const conversationId = conversationState.conversation?.id;
 
       router.push(`/chats/${conversationId}`);
