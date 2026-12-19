@@ -1,10 +1,10 @@
-import NextAuth from "next-auth";
-import GitHub from "next-auth/providers/github";
-import Credentials from "next-auth/providers/credentials";
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import Google from "next-auth/providers/google";
-import { prisma } from "@/app/lib/prisma";
 import { authorizeCredentials } from "@/app/lib/auth/login";
+import { prisma } from "@/app/lib/prisma";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
+import GitHub from "next-auth/providers/github";
+import Google from "next-auth/providers/google";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
@@ -17,10 +17,32 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   providers: [
     Google({
-      allowDangerousEmailAccountLinking: true
+      allowDangerousEmailAccountLinking: true,
+      profile(profile) {
+        return {
+          id: profile.sub,
+          name: profile.name ?? profile.email.split("@")[0],
+          email: profile.email,
+          image: profile.picture,
+          profileImgUrl: "/profile_placeholder.svg",
+          coverImgUrl: "/cover_photo_placeholder.svg",
+          username: profile.email.split("@")[0]
+        };
+      }
     }),
     GitHub({
-      allowDangerousEmailAccountLinking: true
+      allowDangerousEmailAccountLinking: true,
+      profile(profile) {
+        return {
+          id: profile.id.toString(),
+          name: profile.name ?? profile.login,
+          email: profile.email ?? `${profile.login}@users.noreply.github.com`,
+          image: profile.avatar_url,
+          profileImgUrl: "/profile_placeholder.svg",
+          coverImgUrl: "/cover_photo_placeholder.svg",
+          username: profile.login
+        };
+      }
       // authorization: {
       //   params: { prompt: "consent" }
       // }
@@ -42,6 +64,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.username = (user as { username?: string }).username;
         token.name = `${user.name}`;
       }
+
+      if (token.id && !token.username) {
+        let dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { username: true, email: true }
+        });
+
+        if (dbUser && !dbUser.username) {
+          const base = (dbUser.email?.split("@")[0] ?? "user").toLowerCase();
+          const username = `${base}${Math.floor(1000 + Math.random() * 9000)}`;
+          dbUser = await prisma.user.update({
+            where: { id: token.id as string },
+            data: { username },
+            select: { username: true, email: true }
+          });
+        }
+        token.username = dbUser?.username ?? undefined;
+      }
+
       return token;
     },
     async session({ session, token }) {
