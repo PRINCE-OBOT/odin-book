@@ -1,21 +1,17 @@
 "use client";
 
 import {
-  EditProfileField,
   EditProfileClose,
-  Toast,
+  EditProfileField,
   InputUploader
 } from "@/app/components/Ui";
-import { Camera, LucideIcon, X } from "lucide-react";
-import React, { useActionState, useContext, useEffect, useState } from "react";
-import { editProfile } from "../lib/actions/profile";
-import { useRouter } from "next/navigation";
-import { AnimatePresence } from "motion/react";
-import { queryProfile } from "../hooks-server";
-import { AuthContext, queryKeys } from "../utils/helper";
-import { useQueryClient } from "@tanstack/react-query";
-import { ServerActionContext } from "./RootContent";
+import { Camera, LucideIcon } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import React, { useContext, useState } from "react";
+import { queryProfile } from "../hooks-server";
+import { AuthContext } from "../utils/helper";
+import { ServerActionContext } from "./RootContent";
 
 function EditIcon({ Icon }: { Icon: LucideIcon }) {
   return (
@@ -42,15 +38,7 @@ export function EditProfileContent() {
 
   const { data } = queryProfile(username, { notificationId: "", postId: "" });
 
-  const [initField, setInitField] = useState(data);
   const [field, setField] = useState(data);
-
-  useEffect(() => {
-    if (!data) return;
-
-    setField({ ...data });
-    setInitField({ ...data });
-  }, [data]);
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
@@ -71,7 +59,7 @@ export function EditProfileContent() {
   if (!field) return;
 
   const isSaveBtnDisabled =
-    JSON.stringify(initField) === JSON.stringify(field) || !field.name;
+    JSON.stringify(data) === JSON.stringify(field) || !field.name;
 
   function handleSubmit(e: React.SubmitEvent) {
     setShowEditToast("show-profile-edit-toast");
