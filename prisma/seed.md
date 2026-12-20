@@ -32,7 +32,7 @@ const CONFIG = {
   // Change these if your app uses different strings for mediaType
   imageType: "image",
   videoType: "video",
-  guestPassword: process.env.SEED_GUEST_PASSWORD ?? "password123",
+  guestPassword: process.env.SEED_GUEST_PASSWORD 
 };
 
 faker.seed(42); // reproducible data; remove for fresh randomness each run

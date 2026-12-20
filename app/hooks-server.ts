@@ -34,7 +34,6 @@ import {
 } from "./utils/type";
 
 export function queryForYouPosts({}) {
-  
   // previousPosts is used by ProfilePage, where instead of using current posts which would now be my post,
   // it use the previousPost, from where the profile was clicked from
 
@@ -90,7 +89,7 @@ export function queryFollowingPosts({}) {
 
 export function queryPosts({ profileId }: { profileId: string }) {
   return useInfiniteQuery({
-    queryKey: queryKeys.myPosts,
+    queryKey: [...queryKeys.myPosts, profileId],
 
     initialPageParam: "",
 
@@ -132,7 +131,7 @@ export function queryPostsLikedByMe({ profileId }: { profileId: string }) {
   queryKeys.previousPosts = [...queryKeys.currentPosts];
 
   return useInfiniteQuery({
-    queryKey: queryKeys.postsLikedByMe,
+    queryKey: [...queryKeys.postsLikedByMe, profileId],
 
     initialPageParam: "",
 
@@ -159,7 +158,7 @@ export function queryPostsRepostedByMe({ profileId }: { profileId: string }) {
   queryKeys.previousPosts = [...queryKeys.currentPosts];
 
   return useInfiniteQuery({
-    queryKey: queryKeys.repostedByMe,
+    queryKey: [...queryKeys.repostedByMe, profileId],
 
     initialPageParam: "",
 
@@ -186,7 +185,7 @@ export function queryPostsRepliedByMe({ profileId }: { profileId: string }) {
   queryKeys.previousPosts = [...queryKeys.currentPosts];
 
   return useInfiniteQuery({
-    queryKey: queryKeys.repliedByMe,
+    queryKey: [...queryKeys.repliedByMe, profileId],
 
     initialPageParam: "",
 

@@ -180,7 +180,6 @@ function MessageAndFollow({
   handleMutation: FollowMutationProps;
   router: AppRouterInstance;
 }) {
-
   const [conversationState, conversationAction, _conversationPending] =
     useActionState(createConversation, null);
 
@@ -196,8 +195,8 @@ function MessageAndFollow({
 
   useEffect(() => {
     if (conversationState?.success) {
-      conversationState.success = false
-      
+      conversationState.success = false;
+
       const conversationId = conversationState.conversation?.id;
 
       router.push(`/chats/${conversationId}`);
@@ -384,7 +383,6 @@ export function ProfilePageContent({ username }: { username: string }) {
 
   if (!data) return <UserNameDoNotExist />;
 
-
   return (
     <>
       <AnimatePresence>
@@ -457,7 +455,7 @@ export function ProfilePageContent({ username }: { username: string }) {
                   <PostList
                     category={{
                       query: queryPosts,
-                      queryKey: queryKeys.myPosts
+                      queryKey: [...queryKeys.myPosts, data?.id]
                     }}
                     profileId={data?.id}
                   />
@@ -471,7 +469,7 @@ export function ProfilePageContent({ username }: { username: string }) {
                   <PostList
                     category={{
                       query: queryPostsRepliedByMe,
-                      queryKey: queryKeys.repliedByMe
+                      queryKey: [...queryKeys.repliedByMe, data?.id]
                     }}
                     profileId={data.id}
                   />
@@ -485,7 +483,7 @@ export function ProfilePageContent({ username }: { username: string }) {
                   <PostList
                     category={{
                       query: queryPostsRepostedByMe,
-                      queryKey: queryKeys.repostedByMe
+                      queryKey: [...queryKeys.repostedByMe, data?.id]
                     }}
                     profileId={data?.id}
                   />
@@ -499,7 +497,7 @@ export function ProfilePageContent({ username }: { username: string }) {
                   <PostList
                     category={{
                       query: queryPostsLikedByMe,
-                      queryKey: queryKeys.postsLikedByMe
+                      queryKey: [...queryKeys.postsLikedByMe, data?.id]
                     }}
                     profileId={data?.id}
                   />
