@@ -231,8 +231,6 @@ function ProfileDetailData({
   data: AuthorProps;
   isUserMe: boolean;
 }) {
-  if (!data?.followings) return;
-
   const followsYou = data?.followings?.length > 0;
 
   return (
