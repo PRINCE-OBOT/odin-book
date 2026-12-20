@@ -127,8 +127,8 @@ export function usePostLikeMutation({
         postId
       });
 
-      queryClient.setQueryData<{ pages: { posts: Post[] }[] }>(
-        queryKeys.postsLikedByMe,
+      queryClient.setQueriesData<{ pages: { posts: Post[] }[] }>(
+        { queryKey: queryKeys.postsLikedByMe },
         (postsObj) => {
           console.log(isUserMe);
           if (!postsObj || !isUserMe) return postsObj;

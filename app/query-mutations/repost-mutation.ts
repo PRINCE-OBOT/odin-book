@@ -132,8 +132,8 @@ export function useRepostMutation({
         postId
       });
 
-      queryClient.setQueryData<InfinitePostProps>(
-        queryKeys.repostedByMe,
+      queryClient.setQueriesData<InfinitePostProps>(
+        { queryKey: queryKeys.repostedByMe },
         (postsObj) => {
           if (!postsObj || !isUserMe) return postsObj;
           return filterPostsAfterPostAction({
