@@ -113,7 +113,7 @@ export default function LoginView() {
 
           <Button
             CustomIcon={Icon.Guest}
-            text="Signup as guest (Readonly)"
+            text="Signup as guest"
             pending={loginGuestPending}
           />
         </form>
